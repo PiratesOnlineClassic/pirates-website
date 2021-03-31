@@ -1,0 +1,60 @@
+* {
+    line-height: 1.2;
+    margin: 0
+}
+
+html {
+    color: #fff!important;
+    display: table;
+    font-family: sans-serif;
+    height: 100%;
+    text-align: center;
+    width: 100%
+}
+
+body {
+    display: table-cell;
+    vertical-align: middle;
+    background-image: url(../img/backgrounds/general_frame_bg.jpg)
+}
+
+.error-message {}
+
+a {
+    color: #DAA520;
+}
+a:hover {
+    color: #FFD700;
+}
+
+.error-message > h1 {
+    color: #fff;
+    font-size: 2em;
+    font-weight: 400
+}
+
+.error-message > p {
+    width: 80%;
+    margin: 0 auto;
+}
+
+.error-message > a > img {
+    width: 100%;
+    height: auto;
+    max-width: 774px;
+}
+
+@media only screen and (max-width:280px) {
+    body,
+    .error-message > p {
+        width: 95%;
+    }
+    .error-message > h1 {
+        font-size: 1.5em;
+        margin: 0 0 .3em;
+    }
+    .error-message > a > img {
+        width: 50%;
+        height: auto;
+    }
+}

@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ static_url("css/home.css") }}">
+{% end %}
+
+{% block precontent %}
+<!-- Home Page Gallery -->
+<div class="top-gallery hidden-xs">
+    <div id="carousel" class="carousel slide" data-ride="carousel">
+
+        <!-- Menu -->
+        <ol class="carousel-indicators">
+            <li data-target="#carousel" data-slide-to="0" class="active"></li>
+            <li data-target="#carousel" data-slide-to="1"></li>
+            <li data-target="#carousel" data-slide-to="2"></li>
+        </ol>
+            
+        <!-- Items -->
+        <div class="carousel-inner">
+            <div class="item active">
+                <img src="{{ static_url("img/home/port_royal.jpg") }}" alt="Slide 1" />
+                <p class="carousel-caption"></p>
+            </div>
+            <div class="item">
+                <img src="{{ static_url("img/home/test.jpg") }}" alt="Slide 2" />
+                <h2 class="carousel-caption"></h2>
+            </div>
+            <div class="item">
+                <img src="{{ static_url("img/home/test.jpg") }}" alt="Slide 3" />
+                <h2 class="carousel-caption"></h2>
+            </div>
+        </div> 
+    </div>  
+</div>
+{% end %}
+
+{% block content %}
+    <!-- News -->
+    <div class="home-section" id="home-news">
+        <center><h2>Yar, There be no news to be seen. Come back soon!</h2></center>
+    </div>
+
+    <!-- About -->
+    <div class="home-section" id="home-about">
+        <div class="row">
+            <div class="col-sm-6">
+                <h2>What is Pirates of the Caribbean Online?</h2>
+                <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nulla finibus tortor id mi tristique, quis aliquam erat mollis. Sed at consequat libero. Pellentesque rhoncus iaculis dolor id convallis. Vivamus finibus nulla nec ante sagittis accumsan. Ut ac tempus ex. Nam sed pulvinar nisi. Etiam vulputate velit sed odio sollicitudin, ut ultrices risus rutrum. Vivamus luctus tempor quam, sit amet scelerisque ex tempus quis. Curabitur accumsan massa sit amet felis pharetra, vel rhoncus dolor rutrum. Curabitur est nibh, tempus ut pharetra volutpat, semper in felis. Donec vestibulum aliquet turpis non sagittis. Nullam varius interdum congue. Duis eu aliquam enim, posuere feugiat nunc. Praesent et orci ante. Nunc quis tortor sit amet mi rutrum aliquet nec eu massa. Pellentesque volutpat orci et est sodales scelerisque.</p>
+            </div>
+            <div class="col-sm-6">
+                <div class="home-video">
+                    <iframe width="560" height="315" src="https://www.youtube.com/embed/oB71NZ36sd4?rel=0&amp;showinfo=0" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="home-section" id="home-news">
+        <p>
+            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nulla finibus tortor id mi tristique, quis aliquam erat mollis. Sed at consequat libero. Pellentesque rhoncus iaculis dolor id convallis. Vivamus finibus nulla nec ante sagittis accumsan. Ut ac tempus ex. Nam sed pulvinar nisi. Etiam vulputate velit sed odio sollicitudin, ut ultrices risus rutrum. Vivamus luctus tempor quam, sit amet scelerisque ex tempus quis. Curabitur accumsan massa sit amet felis pharetra, vel rhoncus dolor rutrum. Curabitur est nibh, tempus ut pharetra volutpat, semper in felis. Donec vestibulum aliquet turpis non sagittis. Nullam varius interdum congue. Duis eu aliquam enim, posuere feugiat nunc. Praesent et orci ante. Nunc quis tortor sit amet mi rutrum aliquet nec eu massa. Pellentesque volutpat orci et est sodales scelerisque.
+            Ut scelerisque nibh vehicula, sodales purus scelerisque, consectetur quam. Fusce tincidunt euismod magna posuere posuere. Nunc imperdiet leo eget porttitor iaculis. In vehicula justo vitae varius lacinia. Donec non orci placerat, mattis risus quis, rutrum dolor. Praesent eget dapibus massa. Etiam venenatis ultricies lorem vitae vehicula. Fusce venenatis, lorem sit amet placerat placerat, urna ipsum bibendum tellus, a dapibus ipsum ante et massa. Praesent commodo, nisl in elementum imperdiet, lectus massa auctor velit, at luctus arcu purus at sapien. Quisque non aliquam turpis, tincidunt iaculis velit. Proin lacinia ligula non tristique congue. Cras vel arcu elit. Sed sed augue at libero mattis posuere. Aliquam iaculis nisl aliquam purus aliquet tincidunt. Donec quis auctor massa, vel consequat tellus.
+        </p>
+    </div>
+
+    {% if game_stats %}
+    <!-- Game Stats -->
+    <div class="home-section stats-container">
+        <div id="game-stats">
+            <div class="row">
+                <div class="col-sm-6">
+                    <div class="home-stats-item">
+                        <i class="fa fa-user-circle"></i>
+                        <p id="accounts_registered" class="number">{{ game_stats.accounts_registered }}</p>
+                        <p class="label">Accounts Registered</p>
+                    </div>
+                </div>
+                <div class="col-sm-6">
+                    <div class="home-stats-item">
+                        <i class="fa fa-server"></i>
+                        <p id="users_online" class="number">{{ game_stats.users_online }}</p>
+                        <p class="label">Users Online</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% end %}
+{% end %}

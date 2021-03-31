@@ -1,0 +1,412 @@
+* {
+    padding: 0;
+    margin: 0
+}
+
+body,html {
+    max-width: 100%;
+    height: 100%;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column
+}
+
+body {
+    background-color: #8c7e5c;
+    background-image: url(../img/backgrounds/bg_global.jpg)
+}
+
+body>* {
+    flex-shrink: 0
+}
+
+.gold-button,.navbar {
+    text-align: center;
+    border: 0
+}
+
+.gold-button {
+    background-image: url(../img/buttons/shipskulls_woodbutton.png)!important;
+    background-position: 0 -45px;
+    background-color: transparent;
+    cursor: pointer;
+    font-weight: 700;
+    width: 197px;
+    height: 45px;
+    outline: 0;
+    display: block;
+    line-height: 45px;
+    background-repeat: no-repeat;
+    margin: 10px
+}
+
+.gold-button,.gold-button:active,.gold-button:link,.gold-button:visited {
+    color: #ffff;
+    text-decoration: none
+}
+
+.gold-button:hover {
+    background-position: 0 0
+}
+
+.gold-button.disabled {
+    background-position: 0 -45px;
+    cursor: default;
+    color: #949494
+}
+
+.navbar {
+    background-image: url(../img/backgrounds/general_frame_bg.jpg);
+    background-repeat: repeat;
+    margin: 0;
+    vertical-align: middle;
+    border-radius: 0;
+    border-width: 0 0 10px;
+    border-style: solid;
+    border-image: url(../img/borders/shipskulls_horizontalline.jpg) 30 30 round;
+    z-index: 12
+}
+
+.navbar-default .navbar-toggle:focus,.navbar-default .navbar-toggle:hover {
+    background-color: transparent
+}
+
+.game-notice,.navbar-collapse {
+    border: 0;
+    border-radius: 0;
+    border-style: solid;
+    border-image: url(../img/borders/shipskulls_horizontalline.jpg) 30 30 round
+}
+
+.navbar-collapse {
+    border-width: 10px 0 0
+}
+
+.game-notice {
+    background-color: #df0e19;
+    background-image: url(../img/backgrounds/handmade-paper.png);
+    margin: 0;
+    height: 40px;
+    text-align: center;
+    vertical-align: middle;
+    border-top-width: 0;
+    border-bottom-width: 10px;
+    z-index: 11;
+    color: #ffff;
+    line-height: 30px;
+    font-size: 110%;
+    white-space: nowrap
+}
+
+.game-notice>a {
+    color: #000;
+    font-weight: 700;
+    text-decoration: none
+}
+
+.game-notice>a:hover {
+    color: #fff
+}
+
+@media (max-width:767px) {
+    .game-notice {
+        font-size: 80%
+    }
+}
+
+.wood-bar,.wood-box {
+    background-image: url(../img/backgrounds/general_frame_bg.jpg);
+    margin: 0;
+    text-align: center;
+    vertical-align: middle;
+    border: 0;
+    border-radius: 0;
+    border-style: solid;
+    border-image: url(../img/borders/shipskulls_horizontalline.jpg) 30 30 round
+}
+
+.wood-bar {
+    border-top-width: 0;
+    border-bottom-width: 10px
+}
+
+.wood-box {
+    border-width: 10px
+}
+
+.navbar-header .navbar-brand {
+    color: #ffff
+}
+
+.navbar .login-btn {
+    position: absolute;
+    top: 0;
+    right: 15px
+}
+
+.nav>li>a {
+    color: #ffff!important;
+    line-height: 45px
+}
+
+.nav>li>a:hover {
+    color: rgba(174,174,174,.96)!important
+}
+
+.navbar-brand {
+    padding: 0;
+}
+
+.navbar-brand>.game-logo {
+    height: 100%;
+    padding: 15px;
+    width: auto;
+    border: 0;
+    background: url(../img/logos/potco_logo_scroll.png) center/contain no-repeat;
+    clear: both;
+}
+
+@media (max-width:1210px) {
+    .navbar-brand>.game-logo {
+        /*background: url(../img/logos/potco_logo_skull.png) center/contain no-repeat;*/
+        background: none;
+        width: auto;
+        border: 0;
+    }
+}
+
+
+@media (min-width:765px) {
+    .navbar-collapse {
+        border-top-width: 0
+    }
+
+    .navbar-brand>.game-logo {
+        transform: translateX(-50%);
+        left: 50%;
+        position: absolute;
+        height: 100px;
+        width: 100%
+    }
+
+    .navbar {
+        height: 70px
+    }
+}
+
+@media (max-width: 765px) {
+    .navbar-brand {
+        float: none;
+        position: relative;
+        top: 20px;
+        height: 0px;
+    }
+}
+
+.right-nav {
+    position: absolute;
+    right: 10%;
+}
+
+.left-nav {
+    position: absolute;
+    left: 10%;
+}
+
+@media (max-width:1000px) {
+    .left-nav,.right-nav {
+        position: relative;
+        left: auto;
+        right: 0;
+    }
+
+    .desktop-logo {
+        position: relative;
+        height: auto;
+        left: 0;
+    }
+}
+
+@media (max-width:767px) {
+    .navbar .login-btn {
+        right: 75px
+    }
+}
+
+.body {
+    padding-left: 0;
+    padding-right: 0;
+    font-size: 15px;
+}
+
+.footer {
+    border-width: 10px 0 0;
+    border-style: solid;
+    border-image: url(../img/borders/shipskulls_horizontalline.jpg) 30 30 round;
+    padding: 10px 0 50px;
+    color: #f0f9ff;
+    background-image: url(../img/backgrounds/general_frame_bg.jpg);
+    flex-grow: 1;
+}
+
+.footer h3 {
+    margin-top: 0;
+    margin-bottom: 12px;
+    font-weight: 700;
+    font-size: 16px;
+}
+
+.footer ul {
+    padding: 0;
+    list-style: none;
+    line-height: 1.6;
+    font-size: 14px;
+    margin-bottom: 0;
+}
+
+.footer ul a {
+    color: inherit;
+    text-decoration: none;
+    opacity: .6;
+}
+
+.footer ul a:hover {
+    opacity: .8;
+}
+
+.footer .item.text {
+    margin-bottom: 36px
+}
+
+@media (max-width:767px) {
+    .footer .item:not(.social) {
+        text-align: center;
+        padding-bottom: 20px;
+    }
+
+    .footer .item.text {
+        margin-bottom: 0;
+    }
+}
+
+.footer .item.text p {
+    opacity: .6;
+    margin-bottom: 0
+}
+
+.footer .item.social {
+    text-align: center
+}
+
+@media (max-width:991px) {
+    .footer .item.social {
+        text-align: center;
+        margin-top: 20px
+    }
+}
+
+.footer .item.social>a {
+    font-size: 20px;
+    width: 36px;
+    height: 36px;
+    line-height: 36px;
+    display: inline-block;
+    text-align: center;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px rgba(255,255,255,.4);
+    margin: 0 8px;
+    color: #fff;
+    opacity: .75
+}
+
+.footer .item.social>a:hover {
+    opacity: .9
+}
+
+.footer .copyright,.footer .terms {
+    text-align: center;
+    padding-top: 10px;
+    font-size: 13px;
+    margin-bottom: 0
+}
+
+.footer .terms {
+    padding-top: 24px
+}
+
+.footer .terms>a,.footer .terms>a:active {
+    color: #ffff;
+    text-decoration: underline
+}
+
+.footer .terms>a:hover {
+    color: #fded05
+}
+
+.header-title {
+    border-bottom: double
+}
+
+.col-centered {
+    float: none;
+    margin-right: auto;
+    margin-left: auto
+}
+
+.parchment {
+    background-color: #8c7e5c;
+    background-image: url(../img/backgrounds/handmade-paper.png)
+}
+
+.panel-wood-box {
+    border-width: 10px 0 0;
+    border-style: solid;
+    background-image: url(../img/backgrounds/general_frame_bg.jpg);
+    color: #ffff;
+    border-radius: 10px
+}
+
+.panel-wood-box>.panel-heading,.panel-wood-box>hr,.shipskulls-line,.treasure-line {
+    border-width: 0 0 10px;
+    border-style: solid;
+    border-image: url(../img/borders/shipskulls_horizontalline.jpg) 30 30 round
+}
+
+.panel-wood-box>.panel-heading {
+    text-align: center;
+    font-size: 20px;
+    color: #fff;
+    background-image: url(../img/backgrounds/general_frame_bg_c.jpg);
+    margin-top: -10px
+}
+
+.panel-wood-box>hr,.shipskulls-line,.treasure-line {
+    padding: 0;
+    margin: 0
+}
+
+.shipskulls-line,.treasure-line {
+    border-radius: 5px
+}
+
+.treasure-line {
+    border-image: url(../img/borders/treasure_horizontalline.jpg) 30 30 round
+}
+
+.no-padding {
+    padding: 0
+}
+
+.center {
+    text-align: center
+}
+
+.panel-shadow {
+    -webkit-box-shadow: 3px 3px 5px 6px #00000098;
+    -moz-box-shadow: 3px 3px 5px 6px #00000098;
+    box-shadow: 3px 3px 5px 6px #00000098
+}
+
+.rounded {
+    border-radius: 15px
+}

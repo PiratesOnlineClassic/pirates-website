@@ -1,0 +1,14 @@
+{
+    "tornado": {
+        "cookie_secret": "_poc7vvkwl%6i7=_0f58y@v6st_tcr4v1n2i2w_gdba0-&ew%j(zd#",
+        "port": 8888,
+        "settings": {}
+    },
+    "logging": {
+        "log_path": "logs/",
+        "file_logging": false
+    },
+    "cluster": {
+        "rpc_url": "http://127.0.0.1:6484/PRPC2"
+    }
+}

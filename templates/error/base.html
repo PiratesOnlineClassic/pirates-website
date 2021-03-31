@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>{% block page-title %}Interal Error{% end %}</title>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">       
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta name="keywords" content="Pirates of the Caribbean Online, game, games, Disney, fun, Pirate, entertainment, children, multiplayer, multi-player, multi, player, cooperative, massive, mmorpg, morpg, mmo, rpg, action, strategy, adventure, online, battle, ship, ocean, seas, cannons, swords, voodoo, pirates, online, classic, por, potco, potc, poc, tlopo, rewritten">
+    <meta name="title" content="{% block page-title %}Interal Error{% end %}">
+    <meta name="description" content="">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+    <meta name="robots" content="all">
+    <meta name="author" content="Pirates Online Classic">
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="{% block page-title %}Interal Error{% end %}"/>
+    <meta property="og:type" content="website"/>
+    <meta property="og:url" content="http://piratesclassic.com/"/>
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="en_GB" />
+    <meta property="og:image" content="{{ static_url("img/logos/potco_logo_skull.png") }}"/>
+    <meta property="og:description" content="A fan-made recreation of Disney's Pirates of the Caribbean Online. Play for Free Today!"/>
+    <meta property="og:site_name" content="Pirates Online Classic"/>
+    <meta property="fb:app_id" content="1933473143590458"/>
+
+    <!-- Icons -->
+    <link rel="icon" type="image/png" href="{{ static_url("img/logos/potco_logo_skull.png") }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ static_url("img/logos/logo-32x32.png") }}">
+    <link rel="icon" type="image/png" sizes="16x16" href="{{ static_url("img/logos/logo-16x16.png") }}">
+    <link rel="apple-touch-icon" href="{{ static_url("img/logos/logo.png") }}">
+    <link rel="manifest" href="{{ static_url("manifest.json") }}">
+
+      <!-- Stylesheets -->
+      <link rel="stylesheet" href="{{ static_url("css/error.css") }}">
+</head>
+<body>
+    <div class="error-message">
+        <a href="/"><img src="{{ static_url("img/logos/poc_logo.png") }}"></a>
+        {% block error_contents %}
+        <h1>Interal Error</h1>
+        <p>Sorry, but the page you were trying to view seems to be broken.</p>
+        {% end %}
+        Click <a href="/">here</a> to return to the home page.
+    </div>
+</body>
+</html>

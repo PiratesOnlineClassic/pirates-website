@@ -1,0 +1,49 @@
+.team-list-element {
+    margin: 0px;  
+}
+
+.team-container {
+    background-image: url(../img/backgrounds/treasure_tile_wood.jpg);
+    border-width: 0px;
+    border-top-width: 10px;
+    border-style: solid;
+    border-image: url(../img/borders/treasure_horizontalline.jpg) 30 30 round; 
+    padding: 5px; 
+    width: 100%;
+    border-bottom-left-radius: 15px;
+    border-bottom-right-radius: 15px;
+}
+
+#team-info {
+    padding: 10px;
+    margin-bottom: 20px;
+}
+
+.team-list-element > .row {
+    margin: 20px;
+}
+
+.team-col {
+    min-height: 226px;
+    min-width: 232px;
+}
+
+.team-element {
+    padding: 15px;
+}
+
+.team-element > img {
+    display: block;
+    margin: 0 auto;
+}
+
+.team-element > h3 {
+    margin-top: 2px;
+    padding-top: 2px;
+    text-align: center;
+}
+
+.team-element > p {
+    text-align: center;
+    white-space: nowrap;
+}

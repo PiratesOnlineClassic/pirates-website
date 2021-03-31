@@ -1,0 +1,144 @@
+.top-gallery {
+    margin: 0px;
+    height: 400px;
+    z-index: 11;
+    background-image: url(../img/backgrounds/general_frame_bg.jpg);
+}
+
+.carousel {
+    height: 410px;
+    margin-bottom: 60px;
+    border-top-width: 0px;
+    border-bottom-width: 10px;
+    border-style: solid;
+    border-image: url(../img/borders/shipskulls_horizontalline.jpg) 30 30 round;
+}
+
+.carousel-caption {
+    z-index: 10;
+}
+
+.carousel .item {
+    width: 100%;
+    height: 400px;
+    text-align: center;
+}
+
+.carousel-inner {
+    width: 110%;
+    left: -1%;
+}
+
+.carousel-inner > .item > img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    min-width: 100%;
+    height: 400px; 
+    margin: 0px;
+    margin-bottom: 15px;
+}
+
+.carousel-caption {
+    display: inline-block;
+    width:100%;
+    left: -3%;
+}
+
+@media (min-width: 768px) {
+    .carousel-caption p {
+        margin-bottom: 20px;
+        font-size: 21px;
+        line-height: 1.4;
+    }
+}
+
+.home-section {
+    padding: 10px;
+    padding-top: 30px;
+    text-align: center;
+    min-height: 100px;
+    vertical-align: middle;
+} 
+
+.home-section > p {
+    margin-bottom: 0px;
+}
+
+.home-section:nth-of-type(even) {
+    border-width: 0px;
+    border-top-width: 10px;
+    border-bottom-width: 10px;
+    border-style: solid;
+    border-image: url(../img/borders/shipskulls_horizontalline.jpg) 30 30 round; 
+    background-image: url(../img/backgrounds/general_frame_bg_d.jpg);
+    color: #ffff;
+}
+
+.home-section:nth-of-type(odd) {
+    background-color: #8c7e5c;
+    background-image: url(../img/backgrounds/handmade-paper.png);
+}
+
+.home-section :last-child { /* Broken */
+    border-bottom-width: 0px !important;
+}
+
+#game-stats {
+    margin: auto; max-width: 300px;
+}
+  
+.home-stats-item {
+    padding-top: 35px;
+    width: 100%;
+}
+  
+.home-stats-item p.number{
+    font-size: 40px;
+    font-weight: bold;
+}
+  
+.home-stats-item p {
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 18px;
+    margin: 0;
+    font-family: 'Open Sans';
+}
+
+.home-stats-item .number {
+    float: left;
+}
+
+.home-stats-item .label {
+    float: right;
+}
+  
+.home-stats-item i{
+    vertical-align: middle;
+    font-size: 50px;
+    color: rgba(255, 255, 255, 0.8);
+}
+  
+@media (max-width: 786px){
+    .home-stats-item {
+       flex: 0 0 50%;
+    }
+}
+  
+.home-video {
+    overflow: hidden;
+    border-radius: 15px;
+    background-color: rgb(0, 0, 0);
+    border:5px solid rgb(0, 0, 0);
+    box-shadow: 7px 7px 1px rgba(10,10,10,0.25);
+    min-height: 350px;
+    max-width: 580px;
+}
+
+.dark-wood-framed {
+    border-width: 0px;
+    border-top-width: 10px;
+    border-style: solid;
+    border-image: url(../img/borders/shipskulls_horizontalline.jpg) 30 30 round; 
+    background-image: url(../img/backgrounds/general_frame_bg.jpg);
+}

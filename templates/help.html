@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block page_title %}Pirates Online Classic | Help {% end %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ static_url("css/help.css") }}">
+{% end %}
+
+{% block content %}
+
+<div class="container mt-5">
+    <br/><br/><br/><br/>
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="panel panel-wood-box panel-shadow">
+                <div class="panel-heading">Help/FAQs</div>
+                <div class="panel-body no-padding">
+                    <!-- Contact Info -->
+                    <div class="container contact-container">
+                        <h2>Questions?</h2>
+                        <p>Have a question or concern? Take a look at the FAQs below for answers to some of the more common questions. If you still can't find what your looking for feel? Free to email our support team and we will get back to you as soon as we can!</p>
+                        <p>Email: support@piratesclassic.com</p>
+                    </div>
+
+                    <!-- FAQS -->
+                    <div class="container"></div><h2>FAQs</h2></div>
+                    <div class="container faq-container">
+                        <ul class="faqs">
+                            <li class="faq faq_active">
+                                <span class="faq_title">What is Pirates of the Caribbean Online Classic?</span>
+                                <div class="faq_answer">Pirates of the Caribbean Online Classic is a fan-made revival of Disney's closed MMO, Pirates of the Caribbean Online. Built from the ground up to be as close to the original game as possible.</div>
+                            </li>
+                            <li class="faq">
+                                <span class="faq_title">Can I use my old pirates from the original game?</span>
+                                <div class="faq_answer">Unfortunately, Disney never released the database files and likely never will. This makes it impossible to transfer pirates.</div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% end %}
+
+{% block bottom_scripts %}
+<script>
+    $('body').delegate('.faq', 'click', function(){
+        $('.faq').removeClass('faq_active');
+        $(this).addClass('faq_active');
+    });
+</script>
+{% end %}

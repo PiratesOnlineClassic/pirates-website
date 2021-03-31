@@ -1,6 +1,6 @@
 <img src="https://avatars3.githubusercontent.com/u/29313215?v=3&s=200" align="right">
 
-Pirates of the Caribbean Online Rewritten Website
+Pirates Online Classic
 =================================================
 The official website for the Disney's Pirates of the Caribbean Online remake Pirates Online Classic
 

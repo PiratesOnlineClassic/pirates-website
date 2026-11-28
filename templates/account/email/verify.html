@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Verify your email | {{ site_name }}{% end %}
+{% block preheader %}One last step before your next adventure.{% end %}
+{% block eyebrow %}Welcome aboard{% end %}
+{% block heading %}Confirm your email address{% end %}
+{% block content %}
+<p style="margin:0 0 18px;">Ahoy {{ username }},</p>
+<p style="margin:0 0 24px;">Welcome to the crew! Confirm your email address to keep your account ready for adventure.</p>
+<p style="margin:0 0 24px;"><a href="{{ link }}" style="display:inline-block;background:#8b5528;border:1px solid #70401e;border-radius:4px;color:#fff4d7;padding:13px 24px;text-decoration:none;font:700 14px Arial,sans-serif;">Verify email address</a></p>
+<p style="margin:0 0 14px;color:#5f4b35;font:13px/1.6 Arial,sans-serif;">This link expires in 48 hours. If you did not create an account, you can safely ignore this message.</p>
+<p style="margin:0;color:#5f4b35;font:13px/1.6 Arial,sans-serif;overflow-wrap:anywhere;">Button not working? Copy this link:<br><a href="{{ link }}" style="color:#75451f;">{{ link }}</a></p>
+{% end %}

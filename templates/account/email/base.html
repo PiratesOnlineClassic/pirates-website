@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ site_name }}{% end %}</title>
+</head>
+<body style="margin:0;padding:0;background:#17120e;color:#342314;">
+  <div style="display:none;font-size:1px;color:#17120e;line-height:1px;max-height:0;overflow:hidden;">{% block preheader %}{% end %}</div>
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:#17120e;">
+    <tr><td align="center" style="padding:32px 12px;">
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:600px;background:#f4e8cc;border:1px solid #987746;">
+        <tr><td align="center" style="background:#261b14;border-bottom:4px solid #bc914e;padding:30px 24px;">
+          <p style="margin:0 0 8px;color:#c8a86d;font:700 11px Arial,sans-serif;letter-spacing:3px;text-transform:uppercase;">A message from the crew</p>
+          <a href="{{ home_url }}" style="color:#f4e3b8;text-decoration:none;font:700 26px Georgia,serif;">{{ site_name }}</a>
+        </td></tr>
+        <tr><td style="padding:38px 36px 32px;font:16px/1.65 Georgia,serif;">
+          <p style="margin:0 0 12px;color:#926132;font:700 11px Arial,sans-serif;letter-spacing:2px;text-transform:uppercase;">{% block eyebrow %}Account dispatch{% end %}</p>
+          <h1 style="margin:0 0 24px;color:#312014;font:700 30px/1.15 Georgia,serif;">{% block heading %}{% end %}</h1>
+          {% block content %}{% end %}
+          <p style="margin:28px 0 0;">Fair winds,<br><strong>The {{ site_name }} crew</strong></p>
+        </td></tr>
+        <tr><td style="background:#e8d8b7;border-top:1px solid #c8ae7f;padding:22px 36px;color:#6b563d;font:12px/1.6 Arial,sans-serif;">
+          This is an account message from {{ site_name }}. Need a hand? <a href="{{ help_url }}" style="color:#75451f;">Visit the help page</a>.
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>

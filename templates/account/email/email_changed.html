@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Email address changed | {{ site_name }}{% end %}
+{% block preheader %}The email address on your account was changed.{% end %}
+{% block eyebrow %}Account security{% end %}
+{% block heading %}Your email address was changed{% end %}
+{% block content %}
+<p style="margin:0 0 18px;">Ahoy {{ username }},</p>
+<p style="margin:0 0 18px;">The email address on your account was changed to <strong>{{ new_email }}</strong>.</p>
+<p style="margin:0 0 24px;">If this was not you, contact the crew immediately through our <a href="{{ help_url }}" style="color:#75451f;">help page</a>.</p>
+<p style="margin:0;"><a href="{{ help_url }}" style="display:inline-block;background:#8b5528;border:1px solid #70401e;border-radius:4px;color:#fff4d7;padding:13px 24px;text-decoration:none;font:700 14px Arial,sans-serif;">Get help</a></p>
+{% end %}

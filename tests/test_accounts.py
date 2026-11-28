@@ -36,8 +36,9 @@ class AccountTestCase(WebsiteTestCase):
         return self.outbox[count - 1]
 
     def link_in(self, message, path):
-        match = re.search(re.escape(path) + r'([A-Za-z0-9_-]+)', message.get_content())
-        self.assertIsNotNone(match, message.get_content())
+        content = message.get_body(preferencelist=('plain',)).get_content()
+        match = re.search(re.escape(path) + r'([A-Za-z0-9_-]+)', content)
+        self.assertIsNotNone(match, content)
         return path + match.group(1)
 
     def user(self, user_id):
@@ -69,6 +70,7 @@ class RegisterTests(AccountTestCase):
 
         message = self.wait_for_mail()
         self.assertEqual(message['To'], 'jack@example.com')
+        self.assertIn('Verify email address', message.get_body(preferencelist=('html',)).get_content())
         link = self.link_in(message, '/account/verify/')
 
         # only the hash of the token is stored:
@@ -154,6 +156,33 @@ class DisabledMailTests(AccountTestCase):
     def test_links_are_not_flashed_outside_debug_mode(self):
         self.register()
         self.assertNotIn('/account/verify/', self.body(self.get('/account')))
+
+class ResendAccountTests(WebsiteTestCase):
+    config_overrides = {'mail': {'enabled': True, 'provider': 'resend', 'resend_api_key': 'test-key'}}
+
+    @mock.patch.dict('os.environ', {}, clear=True)
+    @mock.patch('pirates.mail.requests.post')
+    def test_registration_sends_resend_html_and_usable_verification_link(self, post):
+        post.return_value.status_code = 200
+        post.return_value.json.return_value = {'id': 'message-id'}
+        response = self.post('/account/register', {
+            'username': 'jacksparrow', 'email': 'jack@example.com', 'password': 'black pearl forever',
+            'confirm_password': 'black pearl forever', 'age': '1', 'agree': '1',
+        })
+        self.assertEqual(response.code, 302)
+        deadline = time.time() + 5
+        while not post.called and time.time() < deadline:
+            self.io_loop.run_sync(lambda: tornado.gen.sleep(0.01))
+        post.assert_called_once()
+        payload = post.call_args.kwargs['json']
+        self.assertEqual(payload['to'], ['jack@example.com'])
+        self.assertIn('Verify email address', payload['html'])
+        match = re.search(r'/account/verify/([A-Za-z0-9_-]+)', payload['text'])
+        self.assertIsNotNone(match)
+        self.assertIn(match.group(0), payload['html'])
+        self.get(match.group(0))
+        self.assertTrue(self.database.query_one("SELECT email_verified FROM users WHERE username = 'jacksparrow'")
+                        ['email_verified'])
 
 
 class LoginTests(AccountTestCase):
@@ -283,6 +312,9 @@ class PasswordResetTests(AccountTestCase):
         self.assertIsNone(self.database.query_one('SELECT * FROM sessions'))
         self.assertEqual(self.get('/account').code, 302)
         self.assertEqual(self.sign_in(password='a brand new password').code, 302)
+        notice = self.wait_for_mail(2)
+        self.assertEqual(notice['Subject'], 'Your password was changed')
+        self.assertIn('Your password was changed', notice.get_body(preferencelist=('html',)).get_content())
 
         # single use:
         response = self.post(link, {'password': 'another new password', 'confirm_password': 'another new password'})

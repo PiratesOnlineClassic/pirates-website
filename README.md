@@ -24,12 +24,48 @@ and merged over whichever config you start with; copy `config/local.example.json
 |---|---|
 | `tornado.cookie_secret` | Signs session cookies. Long and random, and never committed. |
 | `game.account_server_secret` | Shared with the game, see below. |
-| `mail.*` | SMTP for verification and password reset emails. With `mail.enabled` off they're logged instead. |
+| `mail.*` | Resend or SMTP for account emails. With `mail.enabled` off they're logged instead. |
 | `site.url` | The site's public address, used in emailed links. |
 | `site.downloads.{windows,mac,linux}` | `{"url", "version", "size", "sha256"}` for the download page; defaults link to the latest public launcher release. Missing entries show "Coming soon". |
 
 Data lives in a SQLite database at `database.path` (`data/website.db`); each section of the site adds its tables
 with migrations on start up.
+
+## Account email with Resend
+
+The site sends verification, password reset and account-change notices with
+branded HTML and plain-text alternatives. To enable Resend:
+
+1. Add and verify your sending domain in [Resend](https://resend.com/docs/dashboard/domains/introduction)
+   using its DNS instructions. The sender below must use that verified domain.
+   Disable click tracking for security links.
+2. Add the following `mail` section to the existing, git-ignored `config/local.json`,
+   preserving its other secrets. Use your actual Resend key and verified sender:
+
+   ```json
+   "mail": {
+       "enabled": true,
+       "provider": "resend",
+       "resend_api_key": "YOUR_RESEND_API_KEY",
+       "from_address": "Pirates Online Classic <noreply@piratesclassic.online>"
+   }
+   ```
+
+   This is a JSON fragment, not a complete file. Never commit the key or post it
+   in chat. Restrict the file to the website service account and administrators.
+   Alternatively, set `RESEND_API_KEY` in the website service's environment; it
+   takes precedence over `mail.resend_api_key`.
+3. Ensure `site.url` is the public HTTPS address, restart the website service,
+   then register or request a reset for an address you control. Check the inbox,
+   spam folder, Resend dashboard and website logs. Provider acceptance does not
+   guarantee inbox delivery. Account pages intentionally give the same response
+   for password resets regardless of whether an account exists.
+
+Existing SMTP installations remain supported: omit `mail.provider` or set it to
+`smtp` and configure `mail.host`, `mail.port`, `mail.username`, `mail.password`
+and `mail.use_tls`/`mail.use_ssl`. Until Resend is configured, production keeps
+its existing SMTP behavior. When mail is disabled, message contents including
+one-use links are logged; only use that mode for local development.
 
 ## Tests
 
@@ -64,7 +100,7 @@ rpc-whitelist-ip <the website's address>
 proxy), email verification, mail and file logging. Before launch:
 
 * set a fresh `tornado.cookie_secret` and `game.account_server_secret` in `config/local.json`,
-* set `site.url` to the real address and fill in `mail.*`,
+* set `site.url` to the real address and configure Resend or SMTP as described above,
 * publish launcher 2.1.0 before deploying the download links and 2.1.0
   minimum launcher version; older launchers cannot read GitHub release manifests,
 * publish a game `vMAJOR.MINOR.PATCH` tag with the updated game build workflow;

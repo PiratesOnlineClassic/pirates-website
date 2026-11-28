@@ -2,7 +2,7 @@
 
 The email address on your {{ site_name }} account was changed to {{ new_email }}.
 
-If you didn't make this change, reset your password straight away and contact the staff team on Discord.
+If you didn't make this change, contact the staff team on Discord straight away.
 
 Fair winds,
 The {{ site_name }} crew

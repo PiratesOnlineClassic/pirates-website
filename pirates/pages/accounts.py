@@ -383,7 +383,10 @@ class AccountHandlerBase(page.WebsiteHandlerBase):
         """
 
         body = self.render_email(template, link=link, **kwargs)
-        tornado.ioloop.IOLoop.current().spawn_callback(mail.send_mail, self.config, to_address, subject, body)
+        html = self.render_email(template.replace('.txt', '.html'), link=link,
+            home_url=self.site_url('/'), help_url=self.site_url('/help'),
+            recovery_url=self.site_url('/account/forgot'), **kwargs)
+        tornado.ioloop.IOLoop.current().spawn_callback(mail.send_mail, self.config, to_address, subject, body, html)
         if link and not mail.is_enabled(self.config) and self.debug:
             self.flash('Mail is disabled, so here is the link we would have emailed: %s' % link, 'info')
 
@@ -676,6 +679,8 @@ class ResetPasswordHandler(AccountHandlerBase):
         self.limiters['login_account'].reset('user:%d' % row['id'])
         self.clear_cookie(page.SESSION_COOKIE)
         self.logger.info('Password reset for account %d from %s', row['id'], self.client_ip)
+        self.send_account_email(row['email'], 'Your password was changed', 'account/email/password_changed.txt',
+            username=row['username'])
         self.flash('Your password has been changed and every device was signed out. Sign in with your new '
             'password.', 'success')
         self.redirect('/account/login')

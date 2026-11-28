@@ -38,8 +38,8 @@
     },
     "game": {
         "account_server_secret": "",
-        "rpc_url": "http://127.0.0.1:6484/PRPC2",
-        "gameserver": "127.0.0.1",
+        "rpc_url": "http://74.208.25.109:6484/PRPC2",
+        "gameserver": "74.208.25.109",
         "server_version": "pirates-dev"
     },
     "logging": {

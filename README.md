@@ -99,10 +99,14 @@ install -o root -g pirates-web -m 640 /opt/pirates-website/config/local.example.
 ```
 
 Before starting, edit `/opt/pirates-website/config/local.json` to set fresh,
-long random cookie and shared game secrets, the public site URL, the actual game
-RPC URL and server address, and working SMTP settings. Never commit or share the
-file. Configure HTTPS with a reverse proxy and firewall the Tornado port 8888
-from public access; the production configuration trusts forwarded headers.
+long random cookie and shared game secrets, the public site URL, and working SMTP
+settings. The production game address defaults to `74.208.25.109`; local settings
+override it if necessary. The game's RPC listener must allow the website server
+(`66.179.208.91`), and its firewall must restrict port 6484 to that server.
+RPC uses unencrypted HTTP by default, so use a private network, VPN, or TLS
+tunnel to protect the connection. Never commit or share the local config.
+Configure HTTPS with a reverse proxy and firewall the Tornado port 8888 from
+public access; the production configuration trusts forwarded headers.
 Arrange regular, tested SQLite backups of `/var/lib/pirates-website/data` and
 protect the config separately. The updater does not back up or reverse database
 migrations.

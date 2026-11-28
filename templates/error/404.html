@@ -1,11 +1,23 @@
 {% extends "../base.html" %}
 {% block page_title %}Page not found - {{ site_name }}{% end %}
+{% block page_meta %}<meta name="robots" content="noindex">{% end %}
+{% block page_css %}<link rel="stylesheet" href="{{ static_url("css/error.css") }}">{% end %}
+{% block body_class %}error-page{% end %}
 {% block content %}
-<div class="container-narrow">
+<div class="container">
     <div class="panel error-panel">
-        <h1 class="panel-title">Page not found</h1>
-        <p>This page has sunk to Davy Jones' locker, or never existed at all.</p>
-        <p><a class="btn btn-gold" href="/">Back to port</a></p>
+        <img class="error-art error-art-figure" src="{{ static_url("img/characters/potco_skeleton_d.png") }}" alt="" width="442" height="507">
+        <div class="error-text">
+            <span class="error-code" aria-hidden="true">404</span>
+            <h1 class="panel-title">Page not found</h1>
+            <p class="lede">This page has sunk to Davy Jones' Locker, or it never existed at all.</p>
+            <p>Check the address for a stray letter, or chart a new course from one of these ports:</p>
+            <div class="btn-row">
+                <a class="btn btn-gold" href="/">Back to port</a>
+                <a class="btn btn-secondary" href="/news">Latest news</a>
+                <a class="btn btn-secondary" href="/help">Help &amp; FAQ</a>
+            </div>
+        </div>
     </div>
 </div>
 {% end %}

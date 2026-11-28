@@ -56,7 +56,7 @@ class DownloadPageTests(WebsiteTestCase):
         for name in ('Windows', 'macOS', 'Linux'):
             self.assertIn(name, body)
         self.assertIn('System requirements', body)
-        self.assertIn('Account Token', body)
+        self.assertIn('automatically downloads changed files', body)
 
 
 class ConfiguredDownloadPageTests(WebsiteTestCase):
@@ -72,6 +72,27 @@ class ConfiguredDownloadPageTests(WebsiteTestCase):
         self.assertIn('1.4 GB', body)
         self.assertIn('href="https://example.com/poc-mac.zip"', body)
         self.assertEqual(body.count('Coming soon'), 1)
+
+
+class LatestLauncherDownloadTests(WebsiteTestCase):
+    with open(os.path.join(os.path.dirname(__file__), '..', 'config', 'config_production.json')) as config_file:
+        config_overrides = {'site': {'downloads': json.load(config_file)['site']['downloads']}}
+
+    def test_links_to_latest_launcher_release_for_each_platform(self):
+        body = self.body(self.get('/download'))
+        base = 'https://github.com/PiratesOnlineClassic/releases/releases/latest/download/'
+        assets = {'windows': 'PiratesOnlineClassicLauncher-windows-x86_64.zip',
+                  'mac': 'PiratesOnlineClassicLauncher-macos.zip',
+                  'linux': 'PiratesOnlineClassicLauncher-linux-x86_64.AppImage'}
+        for asset in assets.values():
+            self.assertIn('href="' + base + asset + '"', body)
+        self.assertNotIn('Coming soon', body)
+        config_dir = os.path.join(os.path.dirname(__file__), '..', 'config')
+        for name in ('config.json', 'config_development.json', 'config_production.json'):
+            with open(os.path.join(config_dir, name)) as config_file:
+                downloads = json.load(config_file)['site']['downloads']
+            self.assertEqual({key: value['url'] for key, value in downloads.items()},
+                             {key: base + asset for key, asset in assets.items()}, name)
 
 
 class HelpPageTests(WebsiteTestCase):

@@ -3,7 +3,12 @@
         "name": "Pirates Online Classic",
         "url": "http://127.0.0.1:8888",
         "notice": "",
-        "discord_url": "https://discord.gg/A3Aap5"
+        "discord_url": "https://discord.gg/A3Aap5",
+        "downloads": {
+            "windows": {"url": "https://github.com/PiratesOnlineClassic/releases/releases/latest/download/PiratesOnlineClassicLauncher-windows-x86_64.zip"},
+            "mac": {"url": "https://github.com/PiratesOnlineClassic/releases/releases/latest/download/PiratesOnlineClassicLauncher-macos.zip"},
+            "linux": {"url": "https://github.com/PiratesOnlineClassic/releases/releases/latest/download/PiratesOnlineClassicLauncher-linux-x86_64.AppImage"}
+        }
     },
     "tornado": {
         "cookie_secret": "",
@@ -42,13 +47,13 @@
         "file_logging": false
     },
     "launcher": {
-        "version": "2.0.0",
-        "minimum_version": "2.0.0",
+        "version": "2.1.0",
+        "minimum_version": "2.1.0",
         "report_bug_url": "",
         "manifest_urls": {
-            "windows": "https://download.piratesclassic.online/windows/manifest.json",
-            "mac": "https://download.piratesclassic.online/mac/manifest.json",
-            "linux": "https://download.piratesclassic.online/linux/manifest.json"
+            "windows": "https://github.com/PiratesOnlineClassic/pirates-online-classic/releases/latest/download/windows-manifest.json",
+            "mac": "https://github.com/PiratesOnlineClassic/pirates-online-classic/releases/latest/download/mac-manifest.json",
+            "linux": "https://github.com/PiratesOnlineClassic/pirates-online-classic/releases/latest/download/linux-manifest.json"
         }
     }
 }

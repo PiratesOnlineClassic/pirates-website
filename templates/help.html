@@ -73,7 +73,7 @@
                 <details class="faq">
                     <summary>What do I need to start playing?</summary>
                     <div class="faq-answer">
-                        <p>A free account, the game client for Windows, macOS or Linux, and a play token from the website each time you log in. The <a href="/download">download page</a> walks you through it step by step and lists the system requirements.</p>
+                        <p>A free account and the launcher for Windows, macOS or Linux. The launcher downloads the game and signs you in. The <a href="/download">download page</a> walks you through it step by step and lists the system requirements.</p>
                     </div>
                 </details>
             </section>
@@ -147,13 +147,13 @@
                 <details class="faq">
                     <summary>The launcher won't run on Linux.</summary>
                     <div class="faq-answer">
-                        <p>Mark it as executable first: open a terminal in the game folder and run <code>chmod +x</code> on the launcher, then start it from that terminal so you can see any messages it prints. Make sure your graphics drivers are installed and up to date.</p>
+                        <p>Mark the downloaded AppImage executable with <code>chmod +x PiratesOnlineClassicLauncher-linux-x86_64.AppImage</code>, then start it from a terminal to see any messages it prints. AppImages may need FUSE installed; make sure your graphics drivers are up to date.</p>
                     </div>
                 </details>
                 <details class="faq">
                     <summary>How do I update the game?</summary>
                     <div class="faq-answer">
-                        <p>When a new version comes out we'll announce it in the <a href="/news">news</a> and on Discord. Download the new version from the <a href="/download">download page</a> and replace your old game folder with it. Your pirates are stored on our servers, not your computer, so you won't lose anything.</p>
+                        <p>The launcher checks for updates when you press Play and downloads only missing or changed files. Your pirates are stored on our servers, not your computer.</p>
                     </div>
                 </details>
             </section>
@@ -163,13 +163,13 @@
                 <details class="faq">
                     <summary>What is a play token?</summary>
                     <div class="faq-answer">
-                        <p>A play token is a one-time pass that logs the game into your account. You get one by signing in on this website and opening <a href="/play">Play</a>. When the launcher asks for your <strong>Account Token</strong>, paste it in. The game never sees your password, so it can't leak from the game.</p>
+                        <p>A play token is a short-lived pass that logs the game into your account without giving it your password. The launcher gets a fresh token automatically after updating. You can also get one by signing in on this website and opening <a href="/play">Play</a>.</p>
                     </div>
                 </details>
                 <details class="faq">
                     <summary>My token was rejected, or the game says my login failed.</summary>
                     <div class="faq-answer">
-                        <p>Each token only lasts <strong>30 minutes</strong>. Go back to <a href="/play">Play</a>, get a fresh token and paste it in again. Copy the whole token with no spaces before or after it. If a fresh token still fails, check the <a href="/status">server status</a> page in case the game is down for maintenance.</p>
+                        <p>Each token only lasts <strong>30 minutes</strong>. Restart the launcher and sign in again to get a fresh token. If that still fails, check the <a href="/status">server status</a> page in case the game is down for maintenance.</p>
                     </div>
                 </details>
                 <details class="faq">
@@ -181,7 +181,7 @@
                 <details class="faq">
                     <summary>Do I need a new token every time?</summary>
                     <div class="faq-answer">
-                        <p>Yes, get a new one each time you start the game. It only takes a moment: keep the website signed in and the <a href="/play">Play</a> page is one click away.</p>
+                        <p>Yes. The launcher gets a new one automatically each time you start the game.</p>
                     </div>
                 </details>
             </section>
@@ -254,7 +254,7 @@
                 <details class="faq">
                     <summary>The game can't connect to the server.</summary>
                     <div class="faq-answer">
-                        <p>First check the <a href="/status">server status</a> page; the game may be down for maintenance. If the servers are up, make sure your firewall or antivirus allows the game to reach the internet (it connects on port 6667), and that you chose the live server in the launcher. Restarting your router can help with odd network trouble.</p>
+                        <p>First check the <a href="/status">server status</a> page; the game may be down for maintenance. If the servers are up, make sure your firewall or antivirus allows the game to reach the internet (it connects on port 6667). Restarting your router can help with odd network trouble.</p>
                     </div>
                 </details>
                 <details class="faq">
@@ -272,7 +272,7 @@
                 <details class="faq">
                     <summary>The game crashed or froze.</summary>
                     <div class="faq-answer">
-                        <p>Sorry about that! Restart the launcher with a fresh play token. If it keeps happening, please report it (see below) and include what you were doing and any error text from the launcher window; it helps us find the cause quickly.</p>
+                        <p>Sorry about that! Restart the launcher and sign in again. If it keeps happening, please report it (see below) and include what you were doing and any error text from the launcher window; it helps us find the cause quickly.</p>
                     </div>
                 </details>
                 <details class="faq">

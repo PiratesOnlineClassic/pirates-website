@@ -8,9 +8,9 @@
 
 {% block content %}
 {% set platforms = [
-    ('windows', 'Windows', 'Windows 10 or 11, 64-bit'),
-    ('mac', 'macOS', 'macOS 11 Big Sur or newer'),
-    ('linux', 'Linux', 'Any recent 64-bit distribution'),
+    ('windows', 'Windows', 'Windows 10 or 11, x86-64'),
+    ('mac', 'macOS', 'Apple silicon, macOS 11 Big Sur or newer'),
+    ('linux', 'Linux', 'Recent x86-64 distribution'),
 ] %}
 <div class="container">
     <header class="page-header page-header-center">
@@ -71,27 +71,26 @@
                 <li class="step">
                     <span class="seal" aria-hidden="true">2</span>
                     <div class="step-body">
-                        <h3>Download and unpack the game</h3>
-                        <p>Pick your system above and download the game. Unzip the whole folder somewhere easy to find, like your Documents or Desktop, and keep everything inside it together; the game won't find its models and sounds if files are moved out of it.</p>
+                        <h3>Download the launcher</h3>
+                        <p>Pick your system above and download the launcher. On Windows and macOS, unpack the zip somewhere easy to find; on Linux, keep the AppImage file.</p>
                     </div>
                 </li>
                 <li class="step">
                     <span class="seal" aria-hidden="true">3</span>
                     <div class="step-body">
-                        <h3>Get your play token</h3>
-                        <p>Sign in on this website and open <a href="/play">Play</a>. You'll be given a play token: a one-time pass that lets the game log you in without ever seeing your password. Each token works for <strong>30 minutes</strong>, so get a fresh one whenever you sit down to play, and never share it with anyone.</p>
+                        <h3>Start the launcher</h3>
+                        <ul class="step-os">
+                            <li><strong>Windows:</strong> open the launcher. If Windows SmartScreen warns you, choose <em>More info</em>, then <em>Run anyway</em>.</li>
+                            <li><strong>macOS:</strong> right-click the launcher and choose <em>Open</em> the first time, so Gatekeeper lets it run.</li>
+                            <li><strong>Linux:</strong> mark the AppImage executable once with <code>chmod +x PiratesOnlineClassicLauncher-linux-x86_64.AppImage</code>, then run it.</li>
+                        </ul>
                     </div>
                 </li>
                 <li class="step">
                     <span class="seal" aria-hidden="true">4</span>
                     <div class="step-body">
-                        <h3>Start the launcher</h3>
-                        <ul class="step-os">
-                            <li><strong>Windows:</strong> open the game folder and double-click the launcher. If Windows SmartScreen warns you, choose <em>More info</em>, then <em>Run anyway</em>.</li>
-                            <li><strong>macOS:</strong> open the game folder, right-click the launcher and choose <em>Open</em> the first time, so Gatekeeper lets it run. It opens in a Terminal window.</li>
-                            <li><strong>Linux:</strong> open a terminal in the game folder, mark the launcher as executable once with <code>chmod +x</code>, then run it.</li>
-                        </ul>
-                        <p>The launcher asks a couple of questions in its window. If it asks which server to use, choose the live (production) server. When it asks for your <strong>Account Token</strong>, paste the play token from step 3 and press <kbd>Enter</kbd>.</p>
+                        <h3>Sign in and play</h3>
+                        <p>Enter your account username or email and password, then press <strong>Play</strong>. The launcher downloads the game on first use and automatically downloads changed files when an update is available.</p>
                     </div>
                 </li>
                 <li class="step">

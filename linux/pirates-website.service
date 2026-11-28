@@ -1,0 +1,18 @@
+[Unit]
+Description=Pirates Online Classic website
+Wants=network-online.target
+After=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=pirates-web
+Group=pirates-web
+WorkingDirectory=/opt/pirates-website
+ExecStart=/opt/pirates-website/.venv/bin/python application.py --config=config/config_production.json
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

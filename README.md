@@ -76,6 +76,64 @@ links follow its latest release and return 404 until the first release is publis
 Avoid publishing unrelated releases there as latest. `config/local.json` can override
 the links if a different distribution host is needed.
 
+### Ubuntu service and automatic updates
+
+The files in `linux/` provide a systemd service that starts at boot and restarts
+the website after an exit, plus a timer that checks `origin/master` every 15
+minutes. This restarts the **service**, not the VPS. Follow these steps on the
+website VPS as root; they assume a new installation at `/opt/pirates-website`.
+If an installation already exists, back it up and adapt the paths and ownership
+instead of replacing it.
+
+```bash
+apt-get update
+apt-get install -y git python3 python3-venv
+adduser --system --group --home /nonexistent pirates-deploy
+adduser --system --group --home /nonexistent pirates-web
+install -d -o pirates-deploy -g pirates-deploy /opt/pirates-website /opt/pirates-website-venvs
+install -d -o pirates-web -g pirates-web /var/lib/pirates-website/data /var/log/pirates-website
+runuser -u pirates-deploy -- git clone --branch master https://github.com/PiratesOnlineClassic/pirates-website.git /opt/pirates-website
+runuser -u pirates-deploy -- ln -s /var/lib/pirates-website/data /opt/pirates-website/data
+runuser -u pirates-deploy -- ln -s /var/log/pirates-website /opt/pirates-website/logs
+install -o root -g pirates-web -m 640 /opt/pirates-website/config/local.example.json /opt/pirates-website/config/local.json
+```
+
+Before starting, edit `/opt/pirates-website/config/local.json` to set fresh,
+long random cookie and shared game secrets, the public site URL, the actual game
+RPC URL and server address, and working SMTP settings. Never commit or share the
+file. Configure HTTPS with a reverse proxy and firewall the Tornado port 8888
+from public access; the production configuration trusts forwarded headers.
+Arrange regular, tested SQLite backups of `/var/lib/pirates-website/data` and
+protect the config separately. The updater does not back up or reverse database
+migrations.
+
+Then install and start the units:
+
+```bash
+install -o root -g root -m 755 /opt/pirates-website/linux/update-website.sh /usr/local/sbin/pirates-website-update
+install -o root -g root -m 644 /opt/pirates-website/linux/pirates-website.service /opt/pirates-website/linux/pirates-website-update.service /opt/pirates-website/linux/pirates-website-update.timer /etc/systemd/system/
+systemctl daemon-reload
+systemctl start pirates-website-update.service
+systemctl enable --now pirates-website.service pirates-website-update.timer
+systemctl status pirates-website.service pirates-website-update.timer --no-pager
+curl -fsS http://127.0.0.1:8888/ -o /dev/null
+```
+
+The first update builds a virtual environment and starts the website. Later
+checks fetch `master`, reject tracked local changes or non-fast-forward history,
+install the target commit's dependencies in a separate environment, then
+fast-forward and restart only when the commit changed. Failures are reported in
+`journalctl -u pirates-website-update.service`; the timer retries on its next
+run. `journalctl -u pirates-website.service` shows service failures. A successful
+systemd restart does not prove the application is healthy; monitor the site and
+its logs. Updates are not automatically rolled back if the new version fails.
+
+Only trusted maintainers should push to `master`: their changes deploy
+automatically. Old environments under `/opt/pirates-website-venvs` are retained
+and should be pruned manually after verifying the current environment. Unit and
+updater changes are **not** installed automatically: after reviewing them,
+repeat the two `install` commands above and run `systemctl daemon-reload`.
+
 ## Layout
 
 | Path | What |

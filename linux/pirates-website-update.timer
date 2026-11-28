@@ -1,0 +1,11 @@
+[Unit]
+Description=Periodically update Pirates Online Classic website
+
+[Timer]
+OnBootSec=2min
+OnUnitInactiveSec=15min
+Persistent=true
+Unit=pirates-website-update.service
+
+[Install]
+WantedBy=timers.target

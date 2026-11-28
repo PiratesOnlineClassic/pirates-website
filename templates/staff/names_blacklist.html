@@ -1,0 +1,56 @@
+{% extends "../base.html" %}
+{% block page_title %}{{ site_name }} | Name Blacklist{% end %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ static_url("css/staff.css") }}">
+{% end %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1>Name Blacklist</h1>
+        <p>Words no typed name may contain. Names in the queue that contain one are flagged.</p>
+    </div>
+
+    {% set names_section = 'blacklist' %}
+    {% include "names_nav.html" %}
+
+    <div class="grid grid-2">
+        <section class="panel">
+            <h2 class="panel-title">Add words</h2>
+            <form class="form" method="post" action="/staff/names/blacklist">
+                {% module xsrf_form_html() %}
+                <input type="hidden" name="action" value="add">
+                <div class="form-group">
+                    <label for="blacklist-words">Words</label>
+                    <textarea id="blacklist-words" class="staff-textarea-short" name="words" required></textarea>
+                    <div class="form-help">Separate words with spaces, commas or new lines.</div>
+                </div>
+                <button class="btn btn-gold" type="submit">Add to the blacklist</button>
+            </form>
+            <p class="muted staff-note">The game reads this list from <code>names/blacklist.json</code> on the account server API, once its <code>judgeName</code> blacklist check is turned on.</p>
+        </section>
+
+        <section class="panel">
+            <h2 class="panel-title">{{ len(words) }} word{{ '' if len(words) == 1 else 's' }}</h2>
+            {% if words %}
+            <ul class="staff-list">
+                {% for word in words %}
+                <li>
+                    <code>{{ word }}</code>
+                    <form method="post" action="/staff/names/blacklist">
+                        {% module xsrf_form_html() %}
+                        <input type="hidden" name="action" value="remove">
+                        <input type="hidden" name="word" value="{{ word }}">
+                        <button class="btn btn-secondary btn-small" type="submit">Remove</button>
+                    </form>
+                </li>
+                {% end %}
+            </ul>
+            {% else %}
+            <p class="muted">The blacklist is empty.</p>
+            {% end %}
+        </section>
+    </div>
+</div>
+{% end %}

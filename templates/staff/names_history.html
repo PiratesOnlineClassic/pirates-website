@@ -1,0 +1,77 @@
+{% extends "../base.html" %}
+{% block page_title %}{{ site_name }} | Name History{% end %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ static_url("css/staff.css") }}">
+{% end %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1>Name History</h1>
+        <p>Every typed name the game has sent, newest first.</p>
+    </div>
+
+    {% set names_section = 'history' %}
+    {% include "names_nav.html" %}
+
+    <section class="panel">
+        <form class="form staff-search" method="get" action="/staff/names/history">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="history-q">Name or avatar id</label>
+                    <input id="history-q" type="search" name="q" value="{{ query }}">
+                </div>
+                <div class="form-group">
+                    <label for="history-status">Status</label>
+                    <select id="history-status" name="status">
+                        <option value="">Any</option>
+                        {% for option in statuses %}
+                        <option value="{{ option }}" {{ 'selected' if option == status else '' }}>{{ option.title() }}</option>
+                        {% end %}
+                    </select>
+                </div>
+            </div>
+            <button class="btn btn-small" type="submit">Search</button>
+        </form>
+
+        {% if rows %}
+        <div class="staff-table-wrap">
+            <table class="table staff-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Name</th>
+                        <th scope="col">Avatar</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Requested</th>
+                        <th scope="col">Reviewed</th>
+                        <th scope="col">Reason</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in rows %}
+                    <tr>
+                        <td class="staff-name">{{ row['name'] }}</td>
+                        <td>{{ row['avatar_id'] }}</td>
+                        <td>
+                            <span class="badge {{ {'PENDING': 'badge-warning', 'APPROVED': 'badge-success', 'REJECTED': 'badge-danger'}.get(row['status'], 'badge-muted') }}">{{ row['status'].title() }}</span>
+                            {% if row['removed_at'] %}<span class="badge badge-muted" title="The game is done with this request (the name was taken, replaced, or the pirate deleted)">Closed</span>{% end %}
+                        </td>
+                        <td class="staff-nowrap">{{ format_timestamp(row['created_at']) }}</td>
+                        <td class="staff-nowrap">{% if row['reviewed_at'] %}{{ format_timestamp(row['reviewed_at']) }}<br><span class="muted">by {{ row['reviewer'] or 'a removed user' }}</span>{% else %}<span class="muted">&ndash;</span>{% end %}</td>
+                        <td>{{ row['reason'] }}</td>
+                    </tr>
+                    {% end %}
+                </tbody>
+            </table>
+        </div>
+        <nav class="pagination" aria-label="Pages">
+            {% if page_number > 1 %}<a class="btn btn-secondary btn-small" href="/staff/names/history?{{ urlencode({"q": query, "status": status, "page": page_number - 1}) }}">Newer</a>{% end %}
+            {% if has_more %}<a class="btn btn-secondary btn-small" href="/staff/names/history?{{ urlencode({"q": query, "status": status, "page": page_number + 1}) }}">Older</a>{% end %}
+        </nav>
+        {% else %}
+        <p class="muted">No names match.</p>
+        {% end %}
+    </section>
+</div>
+{% end %}

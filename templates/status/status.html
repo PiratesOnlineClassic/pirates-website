@@ -1,0 +1,82 @@
+{% extends "../base.html" %}
+{% block page_title %}{{ site_name }} | Server Status{% end %}
+{% block page_description %}Is {{ site_name }} up? The game servers, their districts and any planned maintenance.{% end %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ static_url("css/status.css") }}">
+{% end %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1>Server Status</h1>
+        <p>The state of the Caribbean, checked every half a minute.</p>
+    </div>
+
+    {% if notices %}
+    <section class="status-notices stack" aria-label="Planned maintenance">
+        {% for notice in notices %}
+        <div class="alert {{ 'alert-warning' if notice['starts_at'] <= now else 'alert-info' }} status-notice">
+            <strong>{{ 'Maintenance underway' if notice['starts_at'] <= now else 'Planned maintenance' }}: {{ notice['title'] }}</strong>
+            <div class="status-notice-when">
+                <time datetime="{{ iso_timestamp(notice['starts_at']) }}">{{ format_timestamp(notice['starts_at']) }}</time>
+                {% if notice['ends_at'] %}
+                to <time datetime="{{ iso_timestamp(notice['ends_at']) }}">{{ format_timestamp(notice['ends_at']) }}</time>
+                {% end %}
+            </div>
+            {% if notice['body'] %}
+            <p class="status-notice-body">{{ notice['body'] }}</p>
+            {% end %}
+        </div>
+        {% end %}
+    </section>
+    {% end %}
+
+    <div class="grid grid-2 status-grid">
+        <section class="panel status-summary" aria-labelledby="status-game-title">
+            <h2 class="panel-title" id="status-game-title">The game</h2>
+            {% if status is None %}
+            <p class="status-state status-state-unknown"><span class="status-light" aria-hidden="true"></span> Checking&hellip;</p>
+            <p class="muted">The website hasn't heard from the game servers yet, check back in a moment.</p>
+            {% elif status['online'] %}
+            <p class="status-state status-state-online"><span class="status-light" aria-hidden="true"></span> Online</p>
+            <p class="status-population"><span class="status-population-count">{{ status['population'] }}</span>
+                pirate{{ '' if status['population'] == 1 else 's' }} sailing right now</p>
+            {% else %}
+            <p class="status-state status-state-offline"><span class="status-light" aria-hidden="true"></span> Offline</p>
+            <p class="muted">The game servers can't be reached right now. If there's no maintenance planned above, keep an eye on our Discord for news.</p>
+            {% end %}
+            {% if status is not None %}
+            <p class="muted status-checked">Last checked
+                <time datetime="{{ iso_timestamp(status['updated_at']) }}" title="{{ format_timestamp(status['updated_at']) }}">{{ format_age(status['updated_at'], now) }}</time>.</p>
+            {% end %}
+        </section>
+
+        <section class="panel status-districts" aria-labelledby="status-districts-title">
+            <h2 class="panel-title" id="status-districts-title">Districts</h2>
+            {% if status and status['districts'] %}
+            <table class="table">
+                <thead>
+                    <tr><th scope="col">District</th><th scope="col">Pirates</th><th scope="col">Status</th></tr>
+                </thead>
+                <tbody>
+                    {% for district in status['districts'] %}
+                    <tr>
+                        <td>{{ district['name'] }}</td>
+                        <td>{{ district['population'] }}</td>
+                        <td><span class="badge {{ {'open': 'badge-success', 'busy': 'badge-warning', 'full': 'badge-danger'}.get(district['status'], 'badge-muted') }}">{{ status_labels.get(district['status'], district['status']) }}</span></td>
+                    </tr>
+                    {% end %}
+                </tbody>
+            </table>
+            {% elif status and status['online'] %}
+            <p class="muted">No districts have reported in yet.</p>
+            {% else %}
+            <p class="muted">No districts are up.</p>
+            {% end %}
+        </section>
+    </div>
+
+    <p class="muted status-api">Building a bot or a launcher? This page is also available as <a href="/api/status">JSON</a>.</p>
+</div>
+{% end %}

@@ -1,0 +1,43 @@
+/* /rules, /terms, /privacy and /styleguide */
+
+.draft-notice { margin-bottom: 28px; max-width: 100%; }
+
+.info-layout { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 32px; align-items: start; }
+
+.info-toc { position: sticky; top: 100px; }
+.info-toc .panel { padding: 20px 22px; }
+.info-toc-title { font-size: 1.3rem; margin-bottom: 8px; }
+.info-toc ol { margin: 0; padding-left: 1.5em; font-size: .95rem; }
+.info-toc li { margin: 0; padding: 3px 0; }
+.info-toc li::marker { color: var(--gold); font-family: var(--font-display); }
+.info-toc a { color: var(--on-dark); text-decoration: none; }
+.info-toc a:hover { color: var(--gold-light); text-decoration: underline; }
+.info-updated { margin: 14px 0 0; font-size: .82rem; font-style: italic; }
+
+.info-body { padding: 40px 48px; max-width: none; }
+.info-body h2 { font-size: 1.7rem; scroll-margin-top: 100px; padding-top: 4px; }
+.info-body h2:first-of-type { margin-top: 0; }
+.info-body h2::before { content: '\2726'; font-size: .55em; color: var(--link); margin-right: .6em; vertical-align: .3em; }
+.info-body h3 { font-size: 1.25rem; margin-bottom: .35em; }
+.info-body .lede { font-size: 1.1rem; margin-bottom: 1.6em; }
+.info-body .table-wrap { margin-bottom: 1em; }
+.info-related { font-size: .92rem; }
+
+@media (max-width: 900px) {
+    .info-layout { grid-template-columns: 1fr; gap: 20px; }
+    .info-toc { position: static; }
+    .info-body { padding: 26px 22px; }
+}
+
+/* /styleguide */
+
+.sg-section + .sg-section { margin-top: 44px; }
+.sg-heading { color: var(--gold-light); text-shadow: 0 2px 6px rgba(0, 0, 0, .85); }
+.sg-heading code { font-size: .55em; vertical-align: .3em; color: var(--on-dark); background: rgba(0, 0, 0, .35); }
+.sg-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+.sg-swatch { border-radius: var(--radius); overflow: hidden; border: 1px solid rgba(0, 0, 0, .3); background: var(--paper); color: var(--ink); font-size: .82rem; }
+.sg-swatch span { display: block; height: 56px; }
+.sg-swatch code { display: block; padding: 6px 8px; background: none; }
+.sg-demo-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.sg-demo-row + .sg-demo-row { margin-top: 14px; }
+.sg-note { font-size: .9rem; }

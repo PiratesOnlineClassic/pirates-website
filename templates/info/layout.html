@@ -1,0 +1,37 @@
+{% extends "../base.html" %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ static_url("css/info.css") }}">
+{% end %}
+
+{% block content %}
+{% set support_email = handler.config.get_value('site.support_email', default='support@piratesclassic.com') %}
+<div class="container">
+    <header class="page-header">
+        <span class="eyebrow">{% block info_eyebrow %}The fine print{% end %}</span>
+        <h1>{% block info_heading %}{% end %}</h1>
+        <p>{% block info_lede %}{% end %}</p>
+    </header>
+
+    <div class="alert alert-warning draft-notice" role="note">
+        <p><strong>Draft for review.</strong> This is a plain-language draft written for the {{ site_name }} team to review and approve before launch. It is not legal advice, and it may change before it takes effect.</p>
+    </div>
+
+    <div class="info-layout">
+        <nav class="info-toc" aria-label="On this page">
+            <div class="panel panel-dark">
+                <h2 class="info-toc-title">On this page</h2>
+                <ol>
+                    {% block info_toc %}{% end %}
+                </ol>
+                <p class="info-updated muted">{% block info_updated %}Draft of 28 November 2026{% end %}</p>
+            </div>
+        </nav>
+        <article class="panel info-body prose">
+            {% block info_body %}{% end %}
+            <hr>
+            <p class="info-related muted">See also: <a href="/rules">Rules</a> &middot; <a href="/terms">Terms of Service</a> &middot; <a href="/privacy">Privacy Policy</a> &middot; <a href="/help">Help &amp; FAQ</a>. Questions? Email <a href="mailto:{{ support_email }}">{{ support_email }}</a>.</p>
+        </article>
+    </div>
+</div>
+{% end %}

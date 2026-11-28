@@ -1,0 +1,243 @@
+{% extends "../base.html" %}
+{% block page_title %}Style guide - {{ site_name }}{% end %}
+{% block page_meta %}<meta name="robots" content="noindex, nofollow">{% end %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ static_url("css/info.css") }}">
+{% end %}
+
+{% block content %}
+{% set buttons = '<a class="btn btn-gold" href="#">Gold</a> <a class="btn" href="#">Default</a> <a class="btn btn-secondary" href="#">Secondary</a> <button class="btn btn-danger" type="button">Danger</button> <button class="btn" type="button" disabled>Disabled</button>' %}
+<div class="container">
+    <header class="page-header">
+        <span class="eyebrow">For the crew building this site</span>
+        <h1>Style guide</h1>
+        <p>Every shared component from <code>static/css/main.css</code>, on each of the surfaces it can sit on. Check new pages against this one. Only visible in debug builds and to staff.</p>
+    </header>
+
+    <section class="sg-section">
+        <h2 class="sg-heading">Colours</h2>
+        <div class="sg-swatches">
+            {% for token in ['ink', 'ink-soft', 'parchment', 'parchment-dark', 'paper', 'wood', 'wood-light', 'wood-dark', 'gold', 'gold-light', 'gold-dark', 'brass', 'sea', 'sea-deep', 'link', 'danger', 'success', 'warning', 'on-dark-soft'] %}
+            <div class="sg-swatch"><span style="background: var(--{{ token }})"></span><code>--{{ token }}</code></div>
+            {% end %}
+        </div>
+    </section>
+
+    <section class="sg-section">
+        <h2 class="sg-heading">Typography <code>.lede .eyebrow .prose kbd code</code></h2>
+        <div class="grid grid-2">
+            <div class="panel prose">
+                <span class="eyebrow">Eyebrow label</span>
+                <h1>Heading one</h1>
+                <h2>Heading two</h2>
+                <h3>Heading three</h3>
+                <h4>Heading four</h4>
+                <p class="lede">A lede paragraph introduces a page or section in slightly larger type.</p>
+                <p>Body text is Bitter, set for comfortable reading on parchment. Here is <a href="#">a link</a>, some <strong>bold</strong> and <em>italic</em> text, inline <code>code</code>, and a key: <kbd>Ctrl</kbd> + <kbd>Tab</kbd>.</p>
+                <ul><li>An unordered list item</li><li>Another item</li></ul>
+                <ol><li>An ordered list item</li><li>Another item</li></ol>
+                <p class="muted">Muted text, for less important details.</p>
+            </div>
+            <div class="panel panel-dark prose">
+                <span class="eyebrow">Eyebrow label</span>
+                <h1>Heading one</h1>
+                <h2>Heading two</h2>
+                <h3>Heading three</h3>
+                <p class="lede">The same type on dark wood switches to light text automatically.</p>
+                <p>Body text with <a href="#">a link</a>, <strong>bold</strong>, <code>code</code> and <kbd>Esc</kbd>.</p>
+                <p class="muted">Muted text on wood.</p>
+                <hr class="divider">
+                <p class="text-gold">.text-gold for a highlighted line.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="sg-section">
+        <h2 class="sg-heading">Panels <code>.panel .panel-dark .panel-sea .panel-flush .panel-title .panel-subtitle .panel-footer</code></h2>
+        <div class="grid grid-3">
+            <div class="panel">
+                <h2 class="panel-title">Parchment</h2>
+                <p class="panel-subtitle">.panel with a .panel-subtitle</p>
+                <p>The default surface for content, forms and reading.</p>
+                <div class="panel-footer"><a class="btn btn-gold btn-small" href="#">Footer action</a></div>
+            </div>
+            <div class="panel panel-dark">
+                <h2 class="panel-title">Dark wood</h2>
+                <p class="panel-subtitle">.panel.panel-dark</p>
+                <p>For highlights, sidebars and cards that should stand out from parchment.</p>
+            </div>
+            <div class="panel panel-sea">
+                <h2 class="panel-title">Moonlit sea</h2>
+                <p class="panel-subtitle">.panel.panel-sea</p>
+                <p>For calls to action and announcements.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="sg-section">
+        <h2 class="sg-heading">Buttons <code>.btn .btn-gold .btn-secondary .btn-danger .btn-small .btn-lg .btn-block .btn-row</code></h2>
+        <div class="stack">
+            <div class="panel">
+                <div class="sg-demo-row">{% raw buttons %}</div>
+                <div class="sg-demo-row"><a class="btn btn-gold btn-lg" href="#">Large</a> <a class="btn btn-gold btn-small" href="#">Small</a> <a class="btn btn-secondary btn-small" href="#">Small secondary</a> <button class="btn-link" type="button">.btn-link</button></div>
+                <div class="sg-demo-row" style="max-width: 320px"><a class="btn btn-gold btn-block" href="#">Block button</a></div>
+            </div>
+            <div class="panel panel-dark"><div class="sg-demo-row">{% raw buttons %}</div></div>
+            <div class="panel panel-sea"><div class="sg-demo-row">{% raw buttons %}</div></div>
+        </div>
+    </section>
+
+    <section class="sg-section">
+        <h2 class="sg-heading">Forms <code>.form .form-group .form-row .form-help .form-error .checkbox</code></h2>
+        <div class="grid grid-2">
+            <form class="panel form" onsubmit="return false">
+                <h2 class="panel-title">Sign up</h2>
+                <div class="form-group">
+                    <label for="sg-username">Username</label>
+                    <input type="text" id="sg-username" placeholder="captain_jack" autocomplete="off">
+                    <p class="form-help">3 to 20 letters, numbers or underscores.</p>
+                </div>
+                <div class="form-group">
+                    <label for="sg-email">Email</label>
+                    <input type="email" id="sg-email" value="not-an-email" aria-invalid="true">
+                    <p class="form-error">Please enter a valid email address.</p>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="sg-password">Password</label>
+                        <input type="password" id="sg-password" value="hunter22">
+                    </div>
+                    <div class="form-group">
+                        <label for="sg-date">Date</label>
+                        <input type="date" id="sg-date">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="sg-select">Select</label>
+                    <select id="sg-select"><option>Port Royal</option><option>Tortuga</option><option>Padres del Fuego</option></select>
+                </div>
+                <div class="form-group">
+                    <label for="sg-text">Textarea</label>
+                    <textarea id="sg-text">Ahoy!</textarea>
+                </div>
+                <div class="form-group checkbox">
+                    <input type="checkbox" id="sg-check" checked>
+                    <label for="sg-check">Keep me signed in for 30 days</label>
+                </div>
+                <div class="btn-row"><button class="btn btn-gold" type="submit">Create account</button><a class="btn btn-secondary" href="#">Cancel</a></div>
+            </form>
+            <form class="panel panel-dark form" onsubmit="return false">
+                <h2 class="panel-title">On dark wood</h2>
+                <div class="form-group">
+                    <label for="sg-search">Search</label>
+                    <input type="search" id="sg-search" placeholder="Search pirates">
+                    <p class="form-help">Help text stays readable on wood.</p>
+                </div>
+                <div class="form-group">
+                    <label for="sg-number">Number</label>
+                    <input type="number" id="sg-number" value="5000">
+                    <p class="form-error">Must be 1,000 or less.</p>
+                </div>
+                <div class="form-group checkbox">
+                    <input type="checkbox" id="sg-check2">
+                    <label for="sg-check2">I have read the <a href="/rules">rules</a></label>
+                </div>
+                <button class="btn btn-gold btn-block" type="submit">Submit</button>
+            </form>
+        </div>
+    </section>
+
+    <section class="sg-section">
+        <h2 class="sg-heading">Alerts <code>.alert .alert-info .alert-success .alert-warning .alert-danger</code></h2>
+        <div class="alert alert-info" role="alert">The servers restart for maintenance at 9pm UTC. <a href="#">Read more</a></div>
+        <div class="alert alert-success" role="alert">Your account was created. Welcome aboard!</div>
+        <div class="alert alert-warning" role="alert">Your play token expires in 5 minutes.</div>
+        <div class="alert alert-danger" role="alert">That username and password don't match.</div>
+    </section>
+
+    <section class="sg-section">
+        <h2 class="sg-heading">Data <code>.table .table-wrap .table-compact .badge .pagination .stat</code></h2>
+        <div class="grid grid-2">
+            <div class="panel panel-flush">
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead><tr><th scope="col">Pirate</th><th scope="col">Level</th><th scope="col">Status</th></tr></thead>
+                        <tbody>
+                            <tr><td>Jack Sparrow</td><td>50</td><td><span class="badge badge-success">Online</span></td></tr>
+                            <tr><td>Elizabeth Swann</td><td>42</td><td><span class="badge badge-warning">Away</span></td></tr>
+                            <tr><td>Hector Barbossa</td><td>48</td><td><span class="badge badge-danger">Banned</span></td></tr>
+                            <tr><td>Will Turner</td><td>37</td><td><span class="badge badge-muted">Offline</span></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="panel panel-dark panel-flush">
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead><tr><th scope="col">District</th><th scope="col">Population</th><th scope="col">State</th></tr></thead>
+                        <tbody>
+                            <tr><td>Abassa</td><td>120</td><td><span class="badge badge-success">Up</span></td></tr>
+                            <tr><td>Fragata</td><td>64</td><td><span class="badge badge-gold">Event</span></td></tr>
+                            <tr><td>Cortola</td><td>0</td><td><span class="badge badge-danger">Down</span></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="panel" style="margin-top: 24px">
+            <div class="sg-demo-row">
+                <span class="badge">Default</span>
+                <span class="badge badge-success">Success</span>
+                <span class="badge badge-warning">Warning</span>
+                <span class="badge badge-danger">Danger</span>
+                <span class="badge badge-muted">Muted</span>
+                <span class="badge badge-gold">Gold</span>
+                <span class="badge badge-sea">Sea</span>
+            </div>
+            <nav class="pagination" aria-label="Pagination example">
+                <a href="#">&laquo; Newer</a>
+                <a href="#">1</a>
+                <span class="active" aria-current="page">2</span>
+                <a href="#">3</a>
+                <span class="disabled">&hellip;</span>
+                <a href="#">Older &raquo;</a>
+            </nav>
+        </div>
+        <div class="grid grid-3" style="margin-top: 24px">
+            <div class="panel text-center"><span class="stat">1,204</span><span class="stat-label">Pirates online</span></div>
+            <div class="panel panel-dark text-center"><span class="stat">7</span><span class="stat-label">Districts</span></div>
+            <div class="panel panel-sea text-center"><span class="stat">99.9%</span><span class="stat-label">Uptime</span></div>
+        </div>
+    </section>
+
+    <section class="sg-section">
+        <h2 class="sg-heading">Odds and ends <code>.seal .divider .empty-state .page-header-center</code></h2>
+        <div class="grid grid-2">
+            <div class="panel">
+                <div class="sg-demo-row"><span class="seal">1</span><span class="seal">2</span><span class="seal">3</span></div>
+                <hr class="divider">
+                <div class="empty-state"><p>No news yet. Check back soon!</p></div>
+            </div>
+            <div class="panel panel-dark">
+                <header class="page-header page-header-center" style="margin: 0">
+                    <span class="eyebrow">Eyebrow</span>
+                    <h1>Centered header</h1>
+                    <p>.page-header.page-header-center</p>
+                </header>
+            </div>
+        </div>
+    </section>
+
+    <section class="sg-section">
+        <h2 class="sg-heading">Layout <code>.grid-2 .grid-3 .grid-4 .split .stack</code></h2>
+        <div class="grid grid-4">
+            <div class="panel">One</div><div class="panel">Two</div><div class="panel">Three</div><div class="panel">Four</div>
+        </div>
+        <div class="split" style="margin-top: 24px">
+            <div class="panel">.split main column (2fr)</div>
+            <div class="panel panel-dark">.split aside (1fr)</div>
+        </div>
+    </section>
+</div>
+{% end %}

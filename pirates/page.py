@@ -34,6 +34,32 @@ class WebsitePageDecorator(object):
 website_page = WebsitePageDecorator
 
 
+_start_hooks = []
+
+
+def on_application_start(callback):
+    """
+    Registers callback(application) to run once for every application, as it
+    handles its first request. The IOLoop is running by then, so a hook may
+    schedule work on it (such as a background poll).
+    """
+
+    _start_hooks.append(callback)
+    return callback
+
+
+def run_start_hooks(application):
+    if getattr(application, '_start_hooks_run', False):
+        return
+
+    application._start_hooks_run = True
+    for callback in _start_hooks:
+        try:
+            callback(application)
+        except Exception:
+            logging.getLogger().exception('Application start hook %r failed!' % callback)
+
+
 # The game's access levels (see otp/ai/MagicWordGlobal.py), the website uses
 # the same ones for its staff pages:
 ACCESS_PLAYER = 100
@@ -76,6 +102,10 @@ def require_access(access_level):
 class WebsiteHandlerBase(tornado.web.RequestHandler):
     logger = logging.getLogger()
     SidebarEnabled = False
+
+    def __init__(self, application, request, **kwargs):
+        run_start_hooks(application)
+        super().__init__(application, request, **kwargs)
 
     @property
     def config(self):

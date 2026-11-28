@@ -1,0 +1,17 @@
+{% extends "../base.html" %}
+{% block page_title %}Delete post - Staff - {{ site_name }}{% end %}
+
+{% block content %}
+<div class="container-narrow">
+    <div class="panel">
+        <h1 class="panel-title">Delete this post?</h1>
+        <p><strong>{{ post['title'] }}</strong></p>
+        <p>The post is removed from the site and its feed for good, this can't be undone. To only hide it, save it as a draft instead.</p>
+        <form method="post" action="/staff/news/{{ post['id'] }}/delete" class="form">
+            {% module xsrf_form_html() %}
+            <button class="btn btn-danger" type="submit">Delete post</button>
+            <a class="btn btn-secondary" href="/staff/news/{{ post['id'] }}/edit">Cancel</a>
+        </form>
+    </div>
+</div>
+{% end %}

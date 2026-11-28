@@ -1,0 +1,54 @@
+{% extends "../base.html" %}
+{% block page_title %}{{ post['title'] }} - {{ site_name }}{% end %}
+{% block page_description %}{{ post['summary'] }}{% end %}
+{% block page_css %}<link rel="stylesheet" href="{{ static_url("css/news.css") }}">{% end %}
+
+{% block content %}
+<div class="container news-post-container">
+    <p class="news-back"><a href="/news">&larr; All news</a></p>
+
+    {% if not public %}
+    <div class="alert alert-warning" role="status">
+        Only staff can see this post, it's {{ 'scheduled for ' + format_datetime(post['published_at']) if post_status == 'scheduled' else 'a draft' }}.
+        {% if has_access(ACCESS_GAME_MASTER) %}<a href="/staff/news/{{ post['id'] }}/edit">Edit it</a>{% end %}
+    </div>
+    {% end %}
+
+    <article class="panel news-post">
+        {% if post['cover_image'] %}
+        <img class="news-post-cover" src="{{ post['cover_image'] }}" alt="">
+        {% end %}
+        <header class="news-post-header">
+            <div class="news-meta">
+                <a class="badge news-badge news-badge-{{ post['category'] }}" href="/news?category={{ url_escape(post['category']) }}">{{ category_name(post['category']) }}</a>
+                {% if post['published_at'] %}
+                <time datetime="{{ iso_datetime(post['published_at']) }}">{{ format_date(post['published_at']) }}</time>
+                {% end %}
+                <span>by {{ post['author_name'] or 'The Crew' }}</span>
+            </div>
+            <h1 class="news-post-title">{{ post['title'] }}</h1>
+        </header>
+
+        <div class="news-body">
+            {% raw render_markup(post['body']) %}
+        </div>
+    </article>
+
+    {% if older or newer %}
+    <nav class="news-post-nav" aria-label="More news">
+        {% if older %}
+        <a class="panel news-post-nav-link news-post-nav-older" href="/news/{{ older['slug'] }}" rel="prev">
+            <span class="muted">&larr; Older</span>
+            <strong>{{ older['title'] }}</strong>
+        </a>
+        {% end %}
+        {% if newer %}
+        <a class="panel news-post-nav-link news-post-nav-newer" href="/news/{{ newer['slug'] }}" rel="next">
+            <span class="muted">Newer &rarr;</span>
+            <strong>{{ newer['title'] }}</strong>
+        </a>
+        {% end %}
+    </nav>
+    {% end %}
+</div>
+{% end %}

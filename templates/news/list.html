@@ -1,0 +1,65 @@
+{% extends "../base.html" %}
+{% block page_title %}{{ category_name(active_category) + ' - ' if active_category else '' }}News - {{ site_name }}{% end %}
+{% block page_description %}The latest news, patch notes and events from {{ site_name }}.{% end %}
+{% block page_css %}<link rel="stylesheet" href="{{ static_url("css/news.css") }}">{% end %}
+
+{% block content %}
+<div class="container">
+    <header class="page-header news-header">
+        <div>
+            <h1>Ship's Log</h1>
+            <p>News, patch notes and events from the crew.</p>
+        </div>
+        <a class="news-feed-link" href="/news/feed.xml">RSS feed</a>
+    </header>
+
+    <nav class="news-categories" aria-label="News categories">
+        <a href="/news" class="{{ 'active' if not active_category else '' }}" {% if not active_category %}aria-current="page"{% end %}>All</a>
+        {% for key, name in categories %}
+        <a href="/news?category={{ url_escape(key) }}" class="{{ 'active' if active_category == key else '' }}" {% if active_category == key %}aria-current="page"{% end %}>{{ name }}</a>
+        {% end %}
+    </nav>
+
+    {% if posts %}
+    <div class="news-list">
+        {% for post in posts %}
+        <article class="panel news-card{{ ' news-card-pinned' if post['pinned'] else '' }}">
+            {% if post['cover_image'] %}
+            <a class="news-card-cover" href="/news/{{ post['slug'] }}" tabindex="-1" aria-hidden="true">
+                <img src="{{ post['cover_image'] }}" alt="" loading="lazy">
+            </a>
+            {% end %}
+            <div class="news-card-body">
+                <div class="news-meta">
+                    <span class="badge news-badge news-badge-{{ post['category'] }}">{{ category_name(post['category']) }}</span>
+                    {% if post['pinned'] %}<span class="badge badge-warning">Pinned</span>{% end %}
+                    <time datetime="{{ iso_datetime(post['published_at']) }}">{{ format_date(post['published_at']) }}</time>
+                </div>
+                <h2 class="news-card-title"><a href="/news/{{ post['slug'] }}">{{ post['title'] }}</a></h2>
+                <p class="news-card-summary">{{ post['summary'] }}</p>
+                <a class="news-read-more" href="/news/{{ post['slug'] }}">Read more<span class="sr-only"> of {{ post['title'] }}</span></a>
+            </div>
+        </article>
+        {% end %}
+    </div>
+
+    {% if pages > 1 %}
+    <nav class="pagination" aria-label="News pages">
+        {% set base = '/news?' + ('category=' + url_escape(active_category) + '&' if active_category else '') + 'page=' %}
+        {% if page_number > 1 %}
+        <a class="btn btn-small" href="{{ base }}{{ page_number - 1 }}" rel="prev">Newer</a>
+        {% end %}
+        <span class="news-page-count">Page {{ page_number }} of {{ pages }}</span>
+        {% if page_number < pages %}
+        <a class="btn btn-small" href="{{ base }}{{ page_number + 1 }}" rel="next">Older</a>
+        {% end %}
+    </nav>
+    {% end %}
+    {% else %}
+    <div class="panel news-empty">
+        <h2>Calm seas</h2>
+        <p>There be no {{ category_name(active_category) if active_category else 'news' }} posts yet. Check back soon!</p>
+    </div>
+    {% end %}
+</div>
+{% end %}

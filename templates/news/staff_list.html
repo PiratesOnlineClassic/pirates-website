@@ -1,0 +1,72 @@
+{% extends "../base.html" %}
+{% block page_title %}News posts - Staff - {{ site_name }}{% end %}
+{% block page_css %}<link rel="stylesheet" href="{{ static_url("css/news.css") }}">{% end %}
+
+{% block content %}
+<div class="container">
+    <header class="page-header news-header">
+        <div>
+            <h1>News posts</h1>
+            <p><a href="/staff">Staff</a> / News</p>
+        </div>
+        {% if can_write %}
+        <a class="btn btn-gold" href="/staff/news/new">Write a post</a>
+        {% end %}
+    </header>
+
+    <div class="panel news-staff-panel">
+        {% if posts %}
+        <div class="news-table-wrap">
+            <table class="table news-staff-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Title</th>
+                        <th scope="col">Category</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Date</th>
+                        <th scope="col">Author</th>
+                        {% if can_write %}<th scope="col"><span class="sr-only">Actions</span></th>{% end %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for post in posts %}
+                    {% set status = display_status(post) %}
+                    <tr>
+                        <td>
+                            <a href="/news/{{ post['slug'] }}">{{ post['title'] }}</a>
+                            {% if post['pinned'] %}<span class="badge badge-warning">Pinned</span>{% end %}
+                            <div class="muted news-staff-slug">/news/{{ post['slug'] }}</div>
+                        </td>
+                        <td>{{ category_name(post['category']) }}</td>
+                        <td>
+                            {% if status == 'published' %}<span class="badge badge-success">Published</span>
+                            {% elif status == 'scheduled' %}<span class="badge badge-warning">Scheduled</span>
+                            {% else %}<span class="badge badge-muted">Draft</span>{% end %}
+                        </td>
+                        <td>
+                            {% if status == 'scheduled' %}{{ format_datetime(post['published_at']) }}
+                            {% elif post['published_at'] %}{{ format_date(post['published_at']) }}
+                            {% else %}<span class="muted">Edited {{ format_date(post['updated_at']) }}</span>{% end %}
+                        </td>
+                        <td>{{ post['author_name'] or 'The Crew' }}</td>
+                        {% if can_write %}
+                        <td class="news-staff-actions">
+                            <a class="btn btn-small" href="/staff/news/{{ post['id'] }}/edit">Edit</a>
+                            <form method="post" action="/staff/news/{{ post['id'] }}/pin">
+                                {% module xsrf_form_html() %}
+                                <button class="btn btn-small btn-secondary" type="submit">{{ 'Unpin' if post['pinned'] else 'Pin' }}</button>
+                            </form>
+                            <a class="btn btn-small btn-danger" href="/staff/news/{{ post['id'] }}/delete">Delete</a>
+                        </td>
+                        {% end %}
+                    </tr>
+                    {% end %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p>No posts yet.</p>
+        {% end %}
+    </div>
+</div>
+{% end %}

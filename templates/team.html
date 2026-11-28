@@ -1,114 +1,68 @@
 {% extends "base.html" %}
-{% block page_title %}Pirates Online Classic | Team {% end %}
+{% block page_title %}The Team - {{ site_name }}{% end %}
+{% block page_description %}Meet the volunteer crew behind {{ site_name }}: the developers, artists, composer and Game Masters bringing the Caribbean back.{% end %}
 
 {% block page_css %}
 <link rel="stylesheet" href="{{ static_url("css/team.css") }}">
 {% end %}
 
 {% block content %}
+{% set crew = [
+    ('JohnnyDaPirate', ['Leadership'], '125x125_ship_dusk.png'),
+    ('Staden', ['Leadership'], '125x125_ship_fogmoonlight.png'),
+    ('Internet Pirate', ['Leadership', 'Developer'], '125x125_skullonwall.png'),
+    ('AnythingTechPro', ['Leadership', 'Developer'], '125x125_ship_red.png'),
+    ('Thetestgame', ['Leadership', 'Developer'], '125x125_anchor.png'),
+    ('PrinceFrizzy', ['Developer'], '125x125_gold.png'),
+    ('Mike', ['Developer'], '125x125_respect_code.png'),
+    ('Daniel Alves', ['Artist'], '125x125_ship_dusk.png'),
+    ('River', ['Composer'], '125x125_ship_fogmoonlight.png'),
+    ('Geo', ['Game Master'], '125x125_skullonwall.png'),
+    ('LuisThePirate', ['Game Master'], '125x125_ship_red.png'),
+] %}
+{% set role_badges = {'Leadership': 'badge-gold', 'Developer': 'badge-sea', 'Artist': 'badge-danger', 'Composer': 'badge-danger', 'Game Master': 'badge-success'} %}
+<div class="container">
+    <header class="page-header page-header-center">
+        <span class="eyebrow">All hands on deck</span>
+        <h1>Meet the Crew</h1>
+        <p>{{ site_name }} is made by volunteers who spent their evenings in the Caribbean years ago and couldn't bear to leave it sunk.</p>
+    </header>
 
-<div class="container mt-5">
-    <br/><br/><br/><br/>
-    <div class="row">
-        <div class="col-sm-12">
-            <div class="panel panel-wood-box panel-shadow">
-                <div class="panel-heading">Pirates Online Classic Team</div>
-                <div class="panel-body no-padding">
-                    <p id="team-info">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Maecenas vitae urna quis orci sollicitudin hendrerit non condimentum sapien. Donec volutpat mi nec iaculis efficitur. Curabitur leo sapien, rhoncus non consectetur sit amet, interdum quis nisi. Suspendisse sodales augue sed nisi tincidunt egestas ac ac orci. Nunc maximus arcu vitae turpis lobortis, eu gravida est sodales. Cras ullamcorper mauris et felis interdum, sit amet mollis velit luctus. Vivamus malesuada eros euismod felis dictum elementum. Phasellus erat orci, efficitur eleifend semper vel, euismod ut leo. Vestibulum sit amet pulvinar massa. Aliquam non massa vitae enim ullamcorper sollicitudin. Etiam hendrerit placerat consequat. Integer scelerisque mollis interdum. Nunc condimentum arcu nec semper posuere. Aliquam sit amet venenatis leo, eu eleifend eros.</p>
-                    <div class="team-list-element">
-                        <h2 class="center">Staff</h2>
-                        <div class="container team-container">
-                            <div clas="row team-row">
-                                <div class="col-xs-6 col-md-3 col-xs-12 team-col">
-                                    <div class="team-element">
-                                        <img src="{{ static_url("img/banners/125x125_ship_dusk.png") }}">
-                                        <h3 class="">JohnnyDaPirate</h3>
-                                        <p>Leadership</p>
-                                    </div>
-                                </div>
-                                <div class="col-xs-6 col-md-3 col-xs-12 team-col">
-                                    <div class="team-element">
-                                        <img src="{{ static_url("img/banners/125x125_ship_dusk.png") }}">
-                                        <h3 class="">Staden</h3>
-                                        <p>Leadership</p>
-                                    </div>
-                                </div>
-                                <div class="col-xs-6 col-md-3 col-xs-12 team-col">
-                                    <div class="team-element">
-                                        <img src="{{ static_url("img/banners/125x125_ship_dusk.png") }}">
-                                        <h3 class="">Internet Pirate</h3>
-                                        <p>Leadership</p>
-                                        <p>Developer</p>
-                                    </div>
-                                </div>
-                                <div class="col-xs-6 col-md-3 col-xs-12 team-col">
-                                    <div class="team-element">
-                                        <img src="{{ static_url("img/banners/125x125_ship_dusk.png") }}">
-                                        <h3 class="">AnythingTechPro</h3>
-                                        <p>Leadership</p>
-                                        <p>Developer</p>
-                                    </div>
-                                </div>
-                            </div>
-                            <div clas="row team-row">
-                                <div class="col-xs-6 col-md-3 col-xs-12 team-col">
-                                    <div class="team-element">
-                                        <img src="{{ static_url("img/banners/125x125_ship_dusk.png") }}">
-                                        <h3>Thetestgame</h3>
-                                        <p>Leadership</p>
-                                        <p>Developer</p>
-                                    </div>
-                                </div>
-                                <div class="col-xs-6 col-md-3 col-xs-12 team-col">
-                                    <div class="team-element">
-                                        <img src="{{ static_url("img/banners/125x125_ship_dusk.png") }}">
-                                        <h3>PrinceFrizzy</h3>
-                                        <p>Developer</p>
-                                    </div>
-                                </div>
-                                <div class="col-xs-6 col-md-3 col-xs-12 team-col">
-                                    <div class="team-element">
-                                        <img src="{{ static_url("img/banners/125x125_ship_dusk.png") }}">
-                                        <h3>Mike</h3>
-                                        <p>Developer</p>
-                                    </div>
-                                </div>
-                                <div class="col-xs-6 col-md-3 col-xs-12 team-col">
-                                    <div class="team-element">
-                                        <img src="{{ static_url("img/banners/125x125_ship_dusk.png") }}">
-                                        <h3>Daniel Alves</h3>
-                                        <p>Artist</p>
-                                    </div>
-                                </div>
-                            </div>
-                            <div clas="row team-row">
-                                <div class="col-xs-6 col-md-3 col-xs-12 team-col">
-                                    <div class="team-element">
-                                        <img src="{{ static_url("img/banners/125x125_ship_dusk.png") }}">
-                                        <h3>River</h3>
-                                        <p>Composer</p>
-                                    </div>
-                                </div>
-                                <div class="col-xs-6 col-md-3 col-xs-12 team-col">
-                                    <div class="team-element">
-                                        <img src="{{ static_url("img/banners/125x125_ship_dusk.png") }}">
-                                        <h3>Geo</h3>
-                                        <p>Game Master</p>
-                                    </div>
-                                </div>
-                                <div class="col-xs-6 col-md-3 col-xs-12 team-col">
-                                    <div class="team-element">
-                                        <img src="{{ static_url("img/banners/125x125_ship_dusk.png") }}">
-                                        <h3>LuisThePirate</h3>
-                                        <p>Game Master</p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+    <section class="panel team-intro">
+        <div class="team-intro-text">
+            <h2 class="panel-title">Who we are</h2>
+            <p>When Pirates of the Caribbean Online closed its ports in 2013, a lot of us lost more than a game: we lost our guilds, our crews and the friends we sailed with every night. This team came together to bring that world back, piece by piece, as faithfully as we can.</p>
+            <p>Nobody here is paid, and nothing in the game is for sale. We write the code, paint the art, compose the music, run the servers and look after the community in our spare time, because we love it. If you'd like to lend a hand, come and say hello on Discord.</p>
+        </div>
+        <img class="team-intro-art" src="{{ static_url("img/characters/potco_jack_high2.png") }}" alt="" width="600" height="800" loading="lazy">
+    </section>
+
+    <section class="section" aria-labelledby="crew-title">
+        <h2 class="team-heading" id="crew-title">The crew</h2>
+        <ul class="team-grid">
+            {% for name, roles, banner in crew %}
+            <li class="team-card">
+                <div class="team-portrait">
+                    <img src="{{ static_url("img/banners/" + banner) }}" alt="" width="125" height="125" loading="lazy">
                 </div>
+                <h3 class="team-name">{{ name }}</h3>
+                <p class="team-roles">
+                    {% for role in roles %}<span class="badge {{ role_badges.get(role, '') }}">{{ role }}</span> {% end %}
+                </p>
+            </li>
+            {% end %}
+        </ul>
+    </section>
+
+    <section class="section team-join text-center">
+        <div class="panel panel-dark">
+            <h2 class="panel-title text-center">Want to join the crew?</h2>
+            <p>We're always glad to meet testers, artists, musicians, moderators and developers. Tell us what you'd like to help with.</p>
+            <div class="btn-row team-join-buttons">
+                <a class="btn btn-gold" href="{{ handler.config.get_value('site.discord_url', default='#') or '#' }}" rel="noopener">Find us on Discord</a>
+                <a class="btn btn-secondary" href="/help#community">More about helping</a>
             </div>
         </div>
-    </div>
+    </section>
 </div>
 {% end %}

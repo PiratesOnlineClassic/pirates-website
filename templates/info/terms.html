@@ -1,0 +1,76 @@
+{% extends "layout.html" %}
+{% block page_title %}Terms of Service - {{ site_name }}{% end %}
+{% block page_description %}The terms you agree to when you create a {{ site_name }} account and play the game.{% end %}
+
+{% block info_heading %}Terms of Service{% end %}
+{% block info_lede %}The agreement between you and the {{ site_name }} team when you make an account, play the game or use this website.{% end %}
+
+{% block info_toc %}
+<li><a href="#about">About these terms</a></li>
+<li><a href="#who">Who we are</a></li>
+<li><a href="#eligibility">Who can play</a></li>
+<li><a href="#account">Your account</a></li>
+<li><a href="#conduct">Behaviour</a></li>
+<li><a href="#free">A free game</a></li>
+<li><a href="#data">Game progress and resets</a></li>
+<li><a href="#availability">Availability</a></li>
+<li><a href="#content">What you post</a></li>
+<li><a href="#ip">Intellectual property</a></li>
+<li><a href="#termination">Suspension and closing accounts</a></li>
+<li><a href="#warranty">No warranty</a></li>
+<li><a href="#liability">Limits on liability</a></li>
+<li><a href="#changes">Changes to these terms</a></li>
+<li><a href="#contact">Contact</a></li>
+{% end %}
+
+{% block info_body %}
+<h2 id="about">1. About these terms</h2>
+<p>By creating an account, downloading the game or using this website, you agree to these Terms of Service, our <a href="/rules">Rules</a> and our <a href="/privacy">Privacy Policy</a>. If you don't agree, please don't use {{ site_name }}. We've tried to write them in plain language; if anything is unclear, ask us.</p>
+
+<h2 id="who">2. Who we are</h2>
+<p>{{ site_name }} is a free, non-commercial fan project run by a team of volunteers ("we", "us"). We are not affiliated with, endorsed by or sponsored by The Walt Disney Company, Disney Interactive or any of their partners. Pirates of the Caribbean and related names and marks belong to their respective owners.</p>
+
+<h2 id="eligibility">3. Who can play</h2>
+<p>You must be at least <strong>13 years old</strong> to create an account. If you are under the age of majority where you live, you need a parent or guardian's permission, and they should read these terms with you. You can't use {{ site_name }} if we have previously banned you.</p>
+
+<h2 id="account">4. Your account</h2>
+<ul>
+    <li>Give us a real email address that you can access, and keep it up to date. We use it for account messages such as password resets.</li>
+    <li>Keep your password and play tokens secret. You are responsible for what happens on your account, so tell us straight away if you think someone else has used it.</li>
+    <li>Accounts are personal. You may not share, sell, trade or transfer your account or anything in it.</li>
+    <li>Choose a username and pirate names that follow the <a href="/rules#names">naming rules</a>.</li>
+</ul>
+
+<h2 id="conduct">5. Behaviour</h2>
+<p>Everyone must follow the <a href="/rules">Rules</a>. In particular you agree not to cheat, use modified clients or bots, exploit bugs, attack or overload our servers, try to get into accounts or systems that aren't yours, or harass other players.</p>
+
+<h2 id="free">6. A free game</h2>
+<p>{{ site_name }} is free. We don't sell subscriptions, items or gold, and we never will. Gold, items, ships and everything else in the game are virtual: they have no real-world value, they belong to the game rather than to you, and they may not be bought, sold or traded for money or anything outside the game.</p>
+
+<h2 id="data">7. Game progress and resets</h2>
+<p>We work hard to keep your pirates safe, but the game is a community project that is still growing. We may need to change, rebalance or remove game content, and in rare cases, such as a serious bug, a security problem or the end of a testing period, we may need to roll back or reset progress. We'll announce planned resets in advance whenever we can.</p>
+
+<h2 id="availability">8. Availability</h2>
+<p>We run the servers in our spare time and at our own cost. The game and website may be unavailable at times for maintenance, updates or problems outside our control. We may change or stop any part of {{ site_name }}, or close the project entirely, at any time. If we ever decide to close, we'll try to give as much notice as we can.</p>
+
+<h2 id="content">9. What you post</h2>
+<p>You're responsible for what you write in chat, names, guild messages and anywhere else on {{ site_name }}. By posting it, you let us store, display and moderate it so the game and community can work. We may remove anything that breaks the Rules. Don't post anything you don't have the right to share.</p>
+
+<h2 id="ip">10. Intellectual property</h2>
+<p>The game is a non-commercial tribute to the original Pirates of the Caribbean Online, and the original names, characters, artwork and music belong to their owners. Your use of {{ site_name }} is personal and non-commercial: you may not sell, rent or charge for access to the game, its client or anything from it. You're welcome to share your own screenshots and videos of the game.</p>
+
+<h2 id="termination">11. Suspension and closing accounts</h2>
+<p>If you break these terms or the Rules, we may warn you, limit your account, or suspend or close it, as explained in <a href="/rules#enforcement">If the Code is broken</a>. You can close your own account at any time from <a href="/account/delete">Delete account</a>.</p>
+
+<h2 id="warranty">12. No warranty</h2>
+<p>{{ site_name }} is provided free, "as is" and "as available". As far as the law allows, we don't promise that it will always work, be error-free or be suitable for any particular purpose, or that your progress will never be lost. Download and run the game at your own discretion, and only from our <a href="/download">download page</a>.</p>
+
+<h2 id="liability">13. Limits on liability</h2>
+<p>As far as the law allows, the {{ site_name }} team and its volunteers are not liable for any indirect or consequential loss, or for any loss of data, game progress or virtual items, arising from your use of {{ site_name }}. Nothing in these terms limits any rights you have that can't legally be limited.</p>
+
+<h2 id="changes">14. Changes to these terms</h2>
+<p>We may update these terms as the project grows. When we make important changes we'll post about them in the news and update the date on this page. If you keep playing after a change, you accept the updated terms.</p>
+
+<h2 id="contact">15. Contact</h2>
+<p>Questions about these terms? Email <a href="mailto:{{ support_email }}">{{ support_email }}</a>.</p>
+{% end %}

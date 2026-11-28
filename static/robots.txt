@@ -1,5 +1,8 @@
-# www.robotstxt.org/
+# Pirates Online Classic - www.robotstxt.org
 
-# Allow crawling of all content
 User-agent: *
-Disallow:
+Disallow: /staff
+Disallow: /account
+Disallow: /api
+Disallow: /play
+Disallow: /styleguide

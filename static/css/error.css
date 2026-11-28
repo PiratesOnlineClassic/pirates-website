@@ -1,60 +1,45 @@
-* {
-    line-height: 1.2;
-    margin: 0
-}
+/* the 403, 404 and 500 pages */
 
-html {
-    color: #fff!important;
-    display: table;
-    font-family: sans-serif;
-    height: 100%;
-    text-align: center;
-    width: 100%
-}
+.error-page .site-main { display: flex; align-items: center; }
+.error-page .site-main > .container { width: 100%; }
 
-body {
-    display: table-cell;
-    vertical-align: middle;
-    background-image: url(../img/backgrounds/general_frame_bg.jpg)
-}
-
-.error-message {}
-
-a {
-    color: #DAA520;
-}
-a:hover {
-    color: #FFD700;
-}
-
-.error-message > h1 {
-    color: #fff;
-    font-size: 2em;
-    font-weight: 400
-}
-
-.error-message > p {
-    width: 80%;
+.error-panel {
+    max-width: 860px;
     margin: 0 auto;
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    gap: 32px;
+    align-items: center;
+    padding: 40px 44px;
+    overflow: hidden;
 }
-
-.error-message > a > img {
-    width: 100%;
-    height: auto;
-    max-width: 774px;
+.error-art { justify-self: center; }
+.error-art-figure { width: 240px; margin: -20px 0 -60px; filter: drop-shadow(0 8px 12px rgba(60, 30, 5, .45)); animation: error-sway 6s ease-in-out infinite; transform-origin: 50% 100%; }
+.error-art-banner {
+    width: 180px;
+    border-radius: 50%;
+    padding: 5px;
+    background: radial-gradient(circle at 40% 30%, #fbe39a, #d8a838 55%, #8a6418);
+    box-shadow: 0 6px 14px rgba(0, 0, 0, .45);
 }
+.error-code {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 4.5rem;
+    line-height: 1;
+    color: rgba(122, 62, 16, .35);
+    letter-spacing: .06em;
+}
+.error-panel .panel-title { font-size: 2.2rem; }
+.error-panel .btn-row { margin-top: 20px; }
 
-@media only screen and (max-width:280px) {
-    body,
-    .error-message > p {
-        width: 95%;
-    }
-    .error-message > h1 {
-        font-size: 1.5em;
-        margin: 0 0 .3em;
-    }
-    .error-message > a > img {
-        width: 50%;
-        height: auto;
-    }
+@keyframes error-sway { 0%, 100% { transform: rotate(-1.5deg); } 50% { transform: rotate(1.5deg); } }
+
+@media (max-width: 700px) {
+    .error-panel { grid-template-columns: 1fr; text-align: center; padding: 28px 22px; gap: 12px; }
+    .error-art-figure { width: 160px; margin: 0; }
+    .error-art-banner { width: 120px; }
+    .error-panel .panel-title { background-image: linear-gradient(90deg, rgba(122, 62, 16, 0), rgba(122, 62, 16, .7), rgba(122, 62, 16, 0)); }
+    .error-panel .panel-title::after { left: 50%; margin-left: -3px; }
+    .error-panel .btn-row { justify-content: center; }
 }

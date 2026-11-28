@@ -1,11 +1,26 @@
 {% extends "../base.html" %}
 {% block page_title %}Off limits - {{ site_name }}{% end %}
+{% block page_meta %}<meta name="robots" content="noindex">{% end %}
+{% block page_css %}<link rel="stylesheet" href="{{ static_url("css/error.css") }}">{% end %}
+{% block body_class %}error-page{% end %}
 {% block content %}
-<div class="container-narrow">
+<div class="container">
     <div class="panel error-panel">
-        <h1 class="panel-title">Off limits</h1>
-        <p>Ye don't have permission to board this ship.</p>
-        <p><a class="btn btn-gold" href="/">Back to port</a></p>
+        <img class="error-art error-art-banner" src="{{ static_url("img/banners/125x125_respect_code.png") }}" alt="" width="125" height="125">
+        <div class="error-text">
+            <span class="error-code" aria-hidden="true">403</span>
+            <h1 class="panel-title">Off limits</h1>
+            <p class="lede">Ye don't have permission to board this ship.</p>
+            {% if current_user %}
+            <p>You're signed in as <strong>{{ current_user['username'] }}</strong>, but this part of the site is for crew members with a higher rank. If you think you should have access, ask a member of the team.</p>
+            {% else %}
+            <p>This page is only for signed in crew members. Sign in and you may find the gangplank lowered.</p>
+            {% end %}
+            <div class="btn-row">
+                <a class="btn btn-gold" href="/">Back to port</a>
+                {% if not current_user %}<a class="btn btn-secondary" href="/account/login">Sign in</a>{% end %}
+            </div>
+        </div>
     </div>
 </div>
 {% end %}

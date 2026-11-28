@@ -1,0 +1,88 @@
+{% extends "layout.html" %}
+{% block page_title %}Rules - {{ site_name }}{% end %}
+{% block page_description %}The Pirate's Code: the rules every player agrees to follow in {{ site_name }}, on the website and on Discord.{% end %}
+
+{% block info_eyebrow %}The Pirate's Code{% end %}
+{% block info_heading %}Rules of the Seas{% end %}
+{% block info_lede %}Pirates may be scoundrels, but on our seas they're friendly ones. These rules keep the game fun and safe for everybody, whatever their age.{% end %}
+
+{% block info_toc %}
+<li><a href="#kind">Be kind</a></li>
+<li><a href="#family">Keep it family friendly</a></li>
+<li><a href="#privacy">Guard your privacy</a></li>
+<li><a href="#fair">Play fair</a></li>
+<li><a href="#accounts">Protect your account</a></li>
+<li><a href="#names">Pirate and guild names</a></li>
+<li><a href="#spam">No spam, scams or advertising</a></li>
+<li><a href="#staff">Staff and impersonation</a></li>
+<li><a href="#enforcement">If the Code is broken</a></li>
+{% end %}
+
+{% block info_body %}
+<p class="lede">These rules apply everywhere {{ site_name }} gathers: in the game, on this website and in our Discord server. By playing you agree to follow them, along with our <a href="/terms">Terms of Service</a>. Staff may act on behaviour that clearly goes against the spirit of the Code even if it isn't listed word for word.</p>
+
+<h2 id="kind">1. Be kind</h2>
+<ul>
+    <li>Treat other players the way you'd want to be treated. Friendly rivalry is part of pirate life; cruelty isn't.</li>
+    <li>No harassment, bullying, threats or stalking, in public chat, private messages or anywhere else.</li>
+    <li>No hate speech or discrimination based on race, ethnicity, nationality, religion, gender, sexual orientation, disability or age.</li>
+    <li>Don't follow, trap or repeatedly target a player who has asked you to leave them alone.</li>
+</ul>
+
+<h2 id="family">2. Keep it family friendly</h2>
+<ul>
+    <li>Players of all ages share these seas. Keep language, jokes and topics suitable for a young audience.</li>
+    <li>No swearing or getting around the chat filter with creative spelling.</li>
+    <li>No sexual content, graphic violence, or talk of drugs, self-harm or other adult themes.</li>
+    <li>Role-play is welcome as long as it stays within these rules.</li>
+</ul>
+
+<h2 id="privacy">3. Guard your privacy</h2>
+<ul>
+    <li>Never share your own personal information in the game: your real full name, address, phone number, school, passwords or social media accounts.</li>
+    <li>Never ask other players for theirs, and never share someone else's.</li>
+    <li>If anyone pressures you to talk privately somewhere else, or makes you uncomfortable, tell a moderator.</li>
+</ul>
+
+<h2 id="fair">4. Play fair</h2>
+<ul>
+    <li>No hacks, cheats, modified game clients, bots or macros that play for you while you're away.</li>
+    <li>Found a bug or an exploit? Report it and don't use it. Players who report exploits quickly are thanked; players who abuse them are not.</li>
+    <li>Don't deliberately disrupt other players' quests, events or games, or crash, lag or overload the servers.</li>
+</ul>
+
+<h2 id="accounts">5. Protect your account</h2>
+<ul>
+    <li>Your account is for you alone. Don't share, sell, trade or lend it, and don't use anyone else's.</li>
+    <li>Never ask anyone for their password or play token. Staff will never ask for yours.</li>
+    <li>Everything in the game is free. Buying, selling or trading gold, items, pirates or accounts for real money or for anything outside the game isn't allowed.</li>
+</ul>
+
+<h2 id="names">6. Pirate and guild names</h2>
+<p>Names are seen by everyone, so they follow the same rules as chat. Names can't be rude, hateful or suggestive, can't contain personal information, and can't pretend to be staff or a real person. Staff may rename or reject a name that breaks these rules.</p>
+
+<h2 id="spam">7. No spam, scams or advertising</h2>
+<ul>
+    <li>Don't flood chat with repeated messages, nonsense or all capitals.</li>
+    <li>Don't advertise other games, servers, websites or services.</li>
+    <li>Don't post suspicious links, run scams, or trick players out of their items or gold.</li>
+</ul>
+
+<h2 id="staff">8. Staff and impersonation</h2>
+<ul>
+    <li>Follow the instructions of Game Masters and moderators. If you disagree with a decision, raise it calmly by email rather than arguing in public.</li>
+    <li>Don't pretend to be a member of staff, a developer or another player.</li>
+    <li>Staff members are players too, and the Code applies to them just the same.</li>
+</ul>
+
+<h2 id="enforcement">9. If the Code is broken</h2>
+<p>Depending on how serious it is and whether it has happened before, staff may:</p>
+<ul>
+    <li>give a friendly reminder or a formal warning,</li>
+    <li>mute chat, rename a pirate or remove items gained unfairly,</li>
+    <li>suspend the account for a period of time, or</li>
+    <li>permanently ban the account, and any others used to get around the ban.</li>
+</ul>
+<p>Serious cases, such as threats, sharing others' personal information or attempts to harm children, may lead to an immediate permanent ban and, where appropriate, a report to the relevant authorities.</p>
+<p>To report someone, see <a href="/help#reporting">how to report a player</a>. If you think a decision about your account was a mistake, email <a href="mailto:{{ support_email }}">{{ support_email }}</a> with your username and we'll take another look.</p>
+{% end %}

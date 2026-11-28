@@ -1,0 +1,111 @@
+{% extends "layout.html" %}
+{% block page_title %}Privacy Policy - {{ site_name }}{% end %}
+{% block page_description %}What information {{ site_name }} collects, why, how long we keep it, and how to delete it.{% end %}
+
+{% block info_heading %}Privacy Policy{% end %}
+{% block info_lede %}We collect as little as we can, we never sell it, and you can delete your account whenever you like. Here are the details.{% end %}
+
+{% block info_toc %}
+<li><a href="#summary">The short version</a></li>
+<li><a href="#collect">What we collect</a></li>
+<li><a href="#use">How we use it</a></li>
+<li><a href="#emails">Emails</a></li>
+<li><a href="#cookies">Cookies</a></li>
+<li><a href="#sharing">Who we share it with</a></li>
+<li><a href="#retention">How long we keep it</a></li>
+<li><a href="#delete">Deleting your data</a></li>
+<li><a href="#children">Age requirement</a></li>
+<li><a href="#security">Keeping it safe</a></li>
+<li><a href="#rights">Your rights</a></li>
+<li><a href="#changes">Changes and contact</a></li>
+{% end %}
+
+{% block info_body %}
+<h2 id="summary">1. The short version</h2>
+<ul>
+    <li>We only collect what we need to run your account and the game, and to keep players safe.</li>
+    <li>We don't show ads, we don't use tracking or analytics cookies, and we never sell or rent your information.</li>
+    <li>You must be 13 or older to make an account.</li>
+    <li>You can delete your account at any time from <a href="/account/delete">Delete account</a>.</li>
+</ul>
+
+<h2 id="collect">2. What we collect</h2>
+<h3>When you create an account</h3>
+<ul>
+    <li><strong>Username</strong>, which other players don't see in the game.</li>
+    <li><strong>Email address</strong>, for account messages and password resets.</li>
+    <li><strong>Password</strong>, which we never store as you typed it. We keep only a salted, one-way hash, so nobody on the team can read it.</li>
+    <li>When the account was created, when you last signed in, and your account's standing (for example, whether it is a staff account or suspended).</li>
+</ul>
+<h3>When you sign in to the website</h3>
+<p>We create a session so you stay signed in. Each session records when it started and expires, the <strong>IP address</strong> you signed in from and your browser's user-agent (the name and version of your browser and system). This helps you and us spot sign-ins that weren't you.</p>
+<h3>When you play</h3>
+<ul>
+    <li>Your pirates and their progress: names, appearance, inventory, quests, ships, friends, crews and guilds.</li>
+    <li>Chat and names, which the game filters and moderators may review when there's a report.</li>
+    <li>Game server logs, which record sign-ins, the IP address you connect from, staff commands, and activity that looks like cheating or abuse.</li>
+</ul>
+<h3>Website logs</h3>
+<p>Like almost every website, our servers keep short-term logs of requests, including the IP address, the page requested, the time and your browser's user-agent. We use these to fix problems and to defend against attacks.</p>
+<h3>When you contact us</h3>
+<p>If you email us or report something, we keep that conversation so we can help you and follow up.</p>
+
+<h2 id="use">3. How we use it</h2>
+<ul>
+    <li>To create and run your account, sign you in, and let you play.</li>
+    <li>To keep accounts secure, for example by spotting suspicious sign-ins.</li>
+    <li>To enforce the <a href="/rules">Rules</a>, investigate reports and prevent banned players from returning.</li>
+    <li>To find and fix bugs and keep the servers running smoothly.</li>
+    <li>To answer you when you contact us.</li>
+</ul>
+<p>We don't use your information for advertising or profiling, and we don't make automated decisions about you beyond the game's chat filter and anti-cheat checks.</p>
+
+<h2 id="emails">4. Emails</h2>
+<p>We send emails only about your account: confirming your email address, resetting your password, and important notices such as security problems or changes to these policies. We don't send marketing emails and we don't give your address to anyone else to send them either.</p>
+
+<h2 id="cookies">5. Cookies</h2>
+<p>We use only the cookies the website needs to work. There are no advertising, analytics or tracking cookies.</p>
+<div class="table-wrap">
+    <table class="table table-compact">
+        <thead><tr><th scope="col">Cookie</th><th scope="col">What it's for</th><th scope="col">How long</th></tr></thead>
+        <tbody>
+            <tr><td><code>session</code></td><td>Keeps you signed in.</td><td>Until you close your browser, or 30 days if you choose to stay signed in</td></tr>
+            <tr><td><code>_xsrf</code></td><td>Protects forms from being submitted by other websites.</td><td>Your browser session</td></tr>
+            <tr><td><code>flash</code></td><td>Shows a one-time message, like "Your password was changed".</td><td>Until the message is shown</td></tr>
+        </tbody>
+    </table>
+</div>
+<p>The website loads its fonts from Google Fonts, so your browser connects to Google's servers, which receive your IP address as part of that request. Google's own privacy policy covers that connection.</p>
+
+<h2 id="sharing">6. Who we share it with</h2>
+<p>We never sell, rent or trade your personal information. We share it only:</p>
+<ul>
+    <li>with the services we need to run {{ site_name }}, such as our server hosting and email delivery providers, who may only use it to provide those services to us;</li>
+    <li>if we're required to by law, or when it's necessary to protect someone's safety, for example in a report involving harm to a child.</li>
+</ul>
+<p>Our Discord server is run on Discord, which has its own privacy policy. Information you share there is covered by Discord's policy as well as our Rules.</p>
+
+<h2 id="retention">7. How long we keep it</h2>
+<ul>
+    <li><strong>Account information</strong>: for as long as your account exists.</li>
+    <li><strong>Sessions</strong>: until they expire (a day, or 30 days if you chose to stay signed in) or you sign out, after which they are removed.</li>
+    <li><strong>Website and game server logs</strong>: for a limited time, normally no more than 90 days, unless we need them longer to investigate a specific security problem or rule break.</li>
+    <li><strong>Moderation records</strong>: notes about serious rule breaks and bans may be kept after an account is deleted, so that the ban can be enforced.</li>
+    <li><strong>Backups</strong>: copies in our backups are overwritten on a regular cycle.</li>
+</ul>
+
+<h2 id="delete">8. Deleting your data</h2>
+<p>You can delete your account yourself at any time: sign in and go to <a href="/account/delete">Delete account</a>. When you do, we delete your account details, your email address and your sessions, and your pirates can no longer be played. Logs and backups that contain your information age out on their normal schedule. If you can't sign in, email us from your account's email address and we'll help.</p>
+
+<h2 id="children">9. Age requirement</h2>
+<p>{{ site_name }} is family friendly, but you must be <strong>at least 13 years old</strong> to create an account. We don't knowingly collect information from children under 13. If we learn that an account belongs to someone under 13, we'll delete it. If you're a parent or guardian and think your child has made an account, please email us and we'll remove it.</p>
+
+<h2 id="security">10. Keeping it safe</h2>
+<p>Passwords are stored only as salted hashes, sign-in cookies are signed and protected from scripts, and the game logs you in with short-lived play tokens so it never handles your password. Access to player information is limited to the team members who need it to run the game and moderate it. No system is perfect, so please use a password you don't use anywhere else.</p>
+
+<h2 id="rights">11. Your rights</h2>
+<p>Depending on where you live, you may have the right to see the personal information we hold about you, correct it, delete it, or ask us to stop using it. You can change your email and password from your <a href="/account">account page</a> and delete your account yourself. For anything else, email us and we'll respond as soon as we can, and within the time the law requires.</p>
+
+<h2 id="changes">12. Changes and contact</h2>
+<p>If we change this policy in an important way, we'll announce it in the news and update the date on this page. Questions or requests about your privacy? Email <a href="mailto:{{ support_email }}">{{ support_email }}</a>.</p>
+{% end %}

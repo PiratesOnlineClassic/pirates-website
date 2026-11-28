@@ -55,6 +55,8 @@ rpc-whitelist-ip <the website's address>
 * Typed pirate names are sent to `/api/csm/names/...` and wait in the staff name queue at `/staff/names`.
 * The site polls the UberDOG's RPC server at `game.rpc_url` (`http://<host>:6484/PRPC2`) every 30 seconds for
   `/status`, `/api/status` and the home page.
+* `/api/launcher/info` includes up to five published news posts. A news database
+  or import failure is logged and returns `news: null` instead of an empty list.
 
 ## Production
 

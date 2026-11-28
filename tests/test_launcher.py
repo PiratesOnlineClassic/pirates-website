@@ -1,5 +1,7 @@
 import json
+import sqlite3
 import urllib.parse
+from unittest.mock import patch
 
 from pirates import security
 from pirates.pages import launcher
@@ -114,6 +116,13 @@ class LauncherInfoTests(LauncherApiTestCase):
         self.assertIn('Welcome Aboard, Pirates!', [post['title'] for post in info['news']])
         self.assertTrue(info['news'][0]['url'].startswith('http://localhost/news/'))
         self.assertIsNone(info['status'])
+
+    def test_news_failure_is_reported_without_disabling_launcher_info(self):
+        with patch('pirates.pages.news.latest_posts', side_effect=sqlite3.OperationalError('database unavailable')):
+            with self.assertLogs('pirates.pages.launcher', level='ERROR'):
+                response = self.get('/api/launcher/info')
+        self.assertEqual(response.code, 200)
+        self.assertIsNone(json.loads(response.body.decode('utf-8'))['news'])
 
     def test_versions(self):
         self.assertFalse(launcher.is_outdated('2.0.10', '2.0.9'))

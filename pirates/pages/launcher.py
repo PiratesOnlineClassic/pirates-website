@@ -13,7 +13,9 @@ verification, with errors that never reveal whether an account exists.
 """
 
 import json
+import logging
 import re
+import sqlite3
 
 from pirates import db, page, security
 from pirates.pages import accounts
@@ -27,6 +29,7 @@ ERROR_UNAVAILABLE = 5
 ERROR_OUTDATED = 6
 
 VERSION_PATTERN = re.compile(r'^\d+(\.\d+)*$')
+logger = logging.getLogger(__name__)
 
 
 def parse_version(version):
@@ -121,8 +124,9 @@ class LauncherInfoHandler(LauncherHandlerBase):
         try:
             from pirates.pages import news
             posts = news.latest_posts(self.db, 5)
-        except Exception:
-            return []
+        except (ImportError, sqlite3.Error):
+            logger.exception('Could not load launcher news')
+            return None
 
         return [{
             'title': post['title'],

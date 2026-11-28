@@ -1,77 +1,146 @@
 {% extends "base.html" %}
-{% block page_title %}Pirates Online Classic | Download {% end %}
+{% block page_title %}Download - {{ site_name }}{% end %}
+{% block page_description %}Download {{ site_name }} for Windows, macOS or Linux, check the system requirements and learn how to start playing for free.{% end %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ static_url("css/download.css") }}">
+{% end %}
 
 {% block content %}
-<div class="container mt-5">
-    <br/><br/><br/><br/>
-    <div class="row">
-        <div class="col-sm-12">
-            <div class="panel panel-wood-box panel-shadow">
-                <!-- System Requirements -->
-                <div class="panel-heading">System Requirements</div>
-                <table class="table">
-                    <thead>
-                    <tr>
-                        <th>Hardware</th>
-                        <th>Minimum</th>
-                        <th>Recommended</th>
-                    </tr>
-                    </thead>
-                    <tbody>
-                    <tr>
-                        <td>Operating System</td>
-                        <td>Windows 7 / macOS Yosemite</td>
-                        <td>Windows 10 or newer / macOS El Capitan (10.11) or newer</td>
-                    </tr>
-                    <tr>
-                        <td>Hard disk space</td>
-                        <td>800 MB</td>
-                        <td>2GB or more</td>
-                    </tr>
-                    <tr>
-                        <td>RAM</td>
-                        <td>2GB</td>
-                        <td>4GB or more</td>
-                    </tr>
-                    <tr>
-                        <td>CPU</td>
-                        <td>Dual-core CPU</td>
-                        <td>Quad-core CPU or better</td>
-                    </tr>
-                    <tr>
-                        <td>Graphics Card</td>
-                        <td>OpenGL-compatible card with at least 256 MB of graphics memory</td>
-                        <td>OpenGL-compatible card with at least 1 GB of graphics memory</td>
-                    </tr>
-                    <tr>
-                        <td>Internet Connection</td>
-                        <td>Any internet connection</td>
-                        <td>Broadband Connection or greater</td>
-                    </tr>
-                    </tbody>
-                </table>
-                <hr>
-                <div class="panel-body">
-                    <!-- Downloads -->
-                    <div class="row">
-                        <div class="col-sm-8 col-centered">
-                            <div class="row">
-                                <div class="col-sm-4">
-                                    <a href="#" class="gold-button disabled" data-toggle="tooltip" title="Coming Soon!"><i class="fa fa-windows"></i>  Windows Download</a>
-                                </div>
-                                <div class="col-sm-4">
-                                    <a href="#" class="gold-button disabled" data-toggle="tooltip" title="Coming Soon!"><i class="fa fa-apple"></i>  Mac Download</a>
-                                </div>
-                                <div class="col-sm-4">
-                                    <a href="#" class="gold-button disabled" data-toggle="tooltip" title="Coming Soon!"><i class="fa fa-linux"></i>  Linux Download</a>
-                                </div>
-                            </div>
-                        </div>
+{% set platforms = [
+    ('windows', 'Windows', 'Windows 10 or 11, 64-bit'),
+    ('mac', 'macOS', 'macOS 11 Big Sur or newer'),
+    ('linux', 'Linux', 'Any recent 64-bit distribution'),
+] %}
+<div class="container">
+    <header class="page-header page-header-center">
+        <span class="eyebrow">Free to play, now and always</span>
+        <h1>Download the Game</h1>
+        <p>Grab the client for your computer, sign in with your {{ site_name }} account and you'll be swinging a cutlass in Port Royal within minutes.</p>
+    </header>
+
+    <section class="download-cards grid grid-3" aria-label="Downloads">
+        {% for key, name, os_note in platforms %}
+        {% set info = handler.config.get_value('site.downloads.' + key, default=None) %}
+        {% set available = bool(info and isinstance(info, dict) and info.get('url')) %}
+        <article class="panel panel-dark download-card {{ 'is-available' if available else 'is-coming-soon' }}" data-os="{{ key }}">
+            <span class="badge badge-gold download-detected" data-os-badge hidden>Your system</span>
+            <div class="download-icon" aria-hidden="true">
+                {% if key == 'windows' %}
+                <svg viewBox="0 0 48 48" width="48" height="48"><path fill="currentColor" d="M5 9.5l16-2.2v15.4H5zm18-2.5L44 4v18.7H23zM5 25.3h16v15.4L5 38.5zm18 0h21V44l-21-3z"/></svg>
+                {% elif key == 'mac' %}
+                <svg viewBox="0 0 48 48" width="48" height="48"><path fill="none" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round" d="M18 18v12h12V18H18zm0 0v-5a5 5 0 1 0-5 5h5zm12 0v-5a5 5 0 1 1 5 5h-5zm0 12v5a5 5 0 1 0 5-5h-5zm-12 0v5a5 5 0 1 1-5-5h5z"/></svg>
+                {% else %}
+                <svg viewBox="0 0 48 48" width="48" height="48"><rect x="4" y="8" width="40" height="32" rx="4" fill="none" stroke="currentColor" stroke-width="3"/><path fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" d="M12 19l6 5-6 5M22 30h12"/></svg>
+                {% end %}
+            </div>
+            <h2 class="download-name">{{ name }}</h2>
+            <p class="download-os muted">{{ os_note }}</p>
+            {% if available %}
+            <dl class="download-meta">
+                {% if info.get('version') %}<div><dt>Version</dt><dd>{{ info['version'] }}</dd></div>{% end %}
+                {% if info.get('size') %}<div><dt>Size</dt><dd>{{ info['size'] }}</dd></div>{% end %}
+            </dl>
+            <a class="btn btn-gold btn-block btn-lg" href="{{ info['url'] }}" rel="nofollow">Download for {{ name }}</a>
+            {% if info.get('sha256') %}
+            <details class="download-checksum">
+                <summary>SHA-256 checksum</summary>
+                <code>{{ info['sha256'] }}</code>
+            </details>
+            {% end %}
+            {% else %}
+            <dl class="download-meta"><div><dt>Status</dt><dd>In the shipyard</dd></div></dl>
+            <span class="btn btn-block btn-lg disabled" aria-disabled="true">Coming soon</span>
+            {% end %}
+        </article>
+        {% end %}
+    </section>
+    <p class="download-note text-center">Downloads are only ever offered on this page. If someone sends you a "{{ site_name }}" installer from anywhere else, don't run it.</p>
+
+    <section class="section download-steps" aria-labelledby="steps-title">
+        <div class="panel">
+            <h2 class="panel-title" id="steps-title">How to start playing</h2>
+            <ol class="steps">
+                <li class="step">
+                    <span class="seal" aria-hidden="true">1</span>
+                    <div class="step-body">
+                        <h3>Create your free account</h3>
+                        <p><a href="/account/register">Sign up</a> with a username, your email address and a password. If we email you a confirmation link, click it before you go on. Your account username is private and is not your pirate's name; you'll name your pirate in the game.</p>
                     </div>
-                </div>
+                </li>
+                <li class="step">
+                    <span class="seal" aria-hidden="true">2</span>
+                    <div class="step-body">
+                        <h3>Download and unpack the game</h3>
+                        <p>Pick your system above and download the game. Unzip the whole folder somewhere easy to find, like your Documents or Desktop, and keep everything inside it together; the game won't find its models and sounds if files are moved out of it.</p>
+                    </div>
+                </li>
+                <li class="step">
+                    <span class="seal" aria-hidden="true">3</span>
+                    <div class="step-body">
+                        <h3>Get your play token</h3>
+                        <p>Sign in on this website and open <a href="/play">Play</a>. You'll be given a play token: a one-time pass that lets the game log you in without ever seeing your password. Each token works for <strong>30 minutes</strong>, so get a fresh one whenever you sit down to play, and never share it with anyone.</p>
+                    </div>
+                </li>
+                <li class="step">
+                    <span class="seal" aria-hidden="true">4</span>
+                    <div class="step-body">
+                        <h3>Start the launcher</h3>
+                        <ul class="step-os">
+                            <li><strong>Windows:</strong> open the game folder and double-click the launcher. If Windows SmartScreen warns you, choose <em>More info</em>, then <em>Run anyway</em>.</li>
+                            <li><strong>macOS:</strong> open the game folder, right-click the launcher and choose <em>Open</em> the first time, so Gatekeeper lets it run. It opens in a Terminal window.</li>
+                            <li><strong>Linux:</strong> open a terminal in the game folder, mark the launcher as executable once with <code>chmod +x</code>, then run it.</li>
+                        </ul>
+                        <p>The launcher asks a couple of questions in its window. If it asks which server to use, choose the live (production) server. When it asks for your <strong>Account Token</strong>, paste the play token from step 3 and press <kbd>Enter</kbd>.</p>
+                    </div>
+                </li>
+                <li class="step">
+                    <span class="seal" aria-hidden="true">5</span>
+                    <div class="step-body">
+                        <h3>Make a pirate and set sail</h3>
+                        <p>Choose a district, create your pirate and the tutorial begins in the jail on Rambleshack. Break out, find Doggerel Dan for your sea chest and catch Captain Bo Beck's boat to Port Royal. The <a href="/help#playing">help page</a> has the controls and a guide to your first quests.</p>
+                    </div>
+                </li>
+            </ol>
+            <div class="panel-footer btn-row">
+                {% if current_user %}
+                <a class="btn btn-gold" href="/play">Get my play token</a>
+                {% else %}
+                <a class="btn btn-gold" href="/account/register">Create an account</a>
+                <a class="btn btn-secondary" href="/account/login">I already have one</a>
+                {% end %}
+                <a class="btn btn-secondary" href="/status">Check server status</a>
             </div>
         </div>
-    </div>
-    <br/><br/><br/><br/>
+    </section>
+
+    <section class="section" aria-labelledby="requirements-title">
+        <div class="panel panel-dark">
+            <h2 class="panel-title" id="requirements-title">System requirements</h2>
+            <p class="panel-subtitle">The game is built on Panda3D and runs well on most computers from the last ten years.</p>
+            <div class="table-wrap">
+                <table class="table requirements-table">
+                    <thead>
+                        <tr><th scope="col">Component</th><th scope="col">Minimum</th><th scope="col">Recommended</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><th scope="row">Operating system</th><td>Windows 10 (64-bit), macOS 11 Big Sur, or a 64-bit Linux distribution</td><td>Windows 11, macOS 13 Ventura or newer, or a current Linux release</td></tr>
+                        <tr><th scope="row">Processor</th><td>Dual-core, 2 GHz</td><td>Quad-core, 3 GHz or faster</td></tr>
+                        <tr><th scope="row">Memory</th><td>4 GB RAM</td><td>8 GB RAM or more</td></tr>
+                        <tr><th scope="row">Graphics</th><td>OpenGL 2.1 support with 512 MB video memory (most integrated graphics)</td><td>OpenGL 3.2 or newer with 1 GB+ video memory and up-to-date drivers</td></tr>
+                        <tr><th scope="row">Storage</th><td>2 GB free space</td><td>4 GB free space</td></tr>
+                        <tr><th scope="row">Internet</th><td>A steady broadband connection</td><td>Broadband with low latency</td></tr>
+                        <tr><th scope="row">Input</th><td>Keyboard and mouse</td><td>Keyboard and a mouse with a scroll wheel</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="muted requirements-note">Port Royal's animated ocean is the most demanding part of the game. If your frame rate drops there, lower the graphics settings in the in-game Options menu (<kbd>Esc</kbd>).</p>
+        </div>
+    </section>
+
+    <section class="section download-help text-center">
+        <h2 class="text-gold">Stuck on the docks?</h2>
+        <p>The <a href="/help">help page</a> answers the most common questions, and the crew is always around on <a href="{{ handler.config.get_value('site.discord_url', default='#') or '#' }}" rel="noopener">Discord</a>.</p>
+    </section>
 </div>
 {% end %}

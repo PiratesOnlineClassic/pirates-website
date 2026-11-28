@@ -1,52 +1,355 @@
 {% extends "base.html" %}
-{% block page_title %}Pirates Online Classic | Help {% end %}
+{% block page_title %}Help &amp; FAQ - {{ site_name }}{% end %}
+{% block page_description %}Answers to common questions about {{ site_name }}: accounts, downloading, the play token, game controls, troubleshooting and reporting problems.{% end %}
 
 {% block page_css %}
 <link rel="stylesheet" href="{{ static_url("css/help.css") }}">
 {% end %}
 
 {% block content %}
+{% set discord_url = handler.config.get_value('site.discord_url', default='') or '#' %}
+{% set support_email = handler.config.get_value('site.support_email', default='support@piratesclassic.com') %}
+<div class="container">
+    <header class="page-header page-header-center">
+        <span class="eyebrow">Ask the old salts</span>
+        <h1>Help &amp; FAQ</h1>
+        <p>Answers to the questions new and returning pirates ask most. Search below, or browse by topic.</p>
+    </header>
 
-<div class="container mt-5">
-    <br/><br/><br/><br/>
-    <div class="row">
-        <div class="col-sm-12">
-            <div class="panel panel-wood-box panel-shadow">
-                <div class="panel-heading">Help/FAQs</div>
-                <div class="panel-body no-padding">
-                    <!-- Contact Info -->
-                    <div class="container contact-container">
-                        <h2>Questions?</h2>
-                        <p>Have a question or concern? Take a look at the FAQs below for answers to some of the more common questions. If you still can't find what your looking for feel? Free to email our support team and we will get back to you as soon as we can!</p>
-                        <p>Email: support@piratesclassic.com</p>
+    <div class="help-search panel panel-dark" role="search">
+        <label for="help-filter" class="help-search-label">Search the FAQ</label>
+        <div class="help-search-field">
+            <svg class="help-search-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15 15l6 6" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+            <input type="search" id="help-filter" placeholder="Try &ldquo;token&rdquo;, &ldquo;password&rdquo; or &ldquo;ship&rdquo;" autocomplete="off"
+                data-filter="#faq" data-filter-items=".faq" data-filter-empty="#faq-empty" data-filter-status="#faq-status">
+        </div>
+        <p class="help-search-status" id="faq-status" role="status" aria-live="polite"></p>
+    </div>
+
+    <div class="help-layout">
+        <nav class="help-topics" aria-label="Help topics">
+            <div class="panel panel-dark">
+                <h2 class="help-topics-title">Topics</h2>
+                <ul>
+                    <li><a href="#getting-started">Getting started</a></li>
+                    <li><a href="#accounts">Your account</a></li>
+                    <li><a href="#downloading">Downloading &amp; installing</a></li>
+                    <li><a href="#play-token">Signing in &amp; the play token</a></li>
+                    <li><a href="#playing">Playing the game</a></li>
+                    <li><a href="#troubleshooting">Troubleshooting</a></li>
+                    <li><a href="#reporting">Reporting bugs &amp; players</a></li>
+                    <li><a href="#community">Discord &amp; contact</a></li>
+                </ul>
+            </div>
+        </nav>
+
+        <div class="help-content" id="faq">
+            <section class="faq-group" id="getting-started" data-filter-group aria-labelledby="getting-started-title">
+                <h2 class="faq-group-title" id="getting-started-title">Getting started</h2>
+                <details class="faq" open>
+                    <summary>What is {{ site_name }}?</summary>
+                    <div class="faq-answer">
+                        <p>{{ site_name }} is a free, fan-made revival of Disney's Pirates of the Caribbean Online, the MMO that sailed from 2007 until it closed in 2013. We're rebuilding the game as faithfully as we can: the same islands, quests, ships, weapons and voodoo, run by volunteers who loved the original.</p>
                     </div>
+                </details>
+                <details class="faq">
+                    <summary>Does it cost anything?</summary>
+                    <div class="faq-answer">
+                        <p>No. The game is completely free. There are no subscriptions, no advertisements and nothing to buy, and every pirate gets full access to everything in the game. If anyone asks you to pay for gold, items or "membership", it isn't us.</p>
+                    </div>
+                </details>
+                <details class="faq">
+                    <summary>Can I get my pirate back from the original game?</summary>
+                    <div class="faq-answer">
+                        <p>Unfortunately not. Disney never released the original game's database, so there's no record of old pirates, gold or items to bring over. Everyone starts fresh, which means everyone starts in the same jail cell on Rambleshack.</p>
+                    </div>
+                </details>
+                <details class="faq">
+                    <summary>How old do I have to be to play?</summary>
+                    <div class="faq-answer">
+                        <p>You need to be at least 13 years old to create an account. The game is family friendly and our <a href="/rules">rules</a> apply to everyone on the seas.</p>
+                    </div>
+                </details>
+                <details class="faq">
+                    <summary>What do I need to start playing?</summary>
+                    <div class="faq-answer">
+                        <p>A free account, the game client for Windows, macOS or Linux, and a play token from the website each time you log in. The <a href="/download">download page</a> walks you through it step by step and lists the system requirements.</p>
+                    </div>
+                </details>
+            </section>
 
-                    <!-- FAQS -->
-                    <div class="container"></div><h2>FAQs</h2></div>
-                    <div class="container faq-container">
-                        <ul class="faqs">
-                            <li class="faq faq_active">
-                                <span class="faq_title">What is Pirates of the Caribbean Online Classic?</span>
-                                <div class="faq_answer">Pirates of the Caribbean Online Classic is a fan-made revival of Disney's closed MMO, Pirates of the Caribbean Online. Built from the ground up to be as close to the original game as possible.</div>
-                            </li>
-                            <li class="faq">
-                                <span class="faq_title">Can I use my old pirates from the original game?</span>
-                                <div class="faq_answer">Unfortunately, Disney never released the database files and likely never will. This makes it impossible to transfer pirates.</div>
-                            </li>
+            <section class="faq-group" id="accounts" data-filter-group aria-labelledby="accounts-title">
+                <h2 class="faq-group-title" id="accounts-title">Your account</h2>
+                <details class="faq">
+                    <summary>How do I create an account?</summary>
+                    <div class="faq-answer">
+                        <p>Go to <a href="/account/register">Join the crew</a> and choose a username, enter your email address and pick a password. If we send you a confirmation email, click the link in it to finish. Your account username stays private; your pirate gets its own name inside the game.</p>
+                    </div>
+                </details>
+                <details class="faq">
+                    <summary>I didn't get the confirmation email.</summary>
+                    <div class="faq-answer">
+                        <p>Give it a few minutes, then check your spam or junk folder and any "Promotions" tab. Make sure the address on your account is spelled correctly. If it still hasn't arrived, sign in and visit your <a href="/account">account page</a> to send it again, or contact us and we'll sort it out.</p>
+                    </div>
+                </details>
+                <details class="faq">
+                    <summary>I forgot my password.</summary>
+                    <div class="faq-answer">
+                        <p>Choose <em>Forgot your password?</em> on the <a href="/account/login">sign in page</a> and enter your email address. We'll send you a link to set a new one. The link only works for a short time, so use it soon.</p>
+                    </div>
+                </details>
+                <details class="faq">
+                    <summary>How do I change my email address or password?</summary>
+                    <div class="faq-answer">
+                        <p>Sign in and open your <a href="/account">account page</a>. You can change both there. If you think someone else knows your password, change it straight away.</p>
+                    </div>
+                </details>
+                <details class="faq">
+                    <summary>How many pirates can I have?</summary>
+                    <div class="faq-answer">
+                        <p>Each account has several pirate slots, just like the original game. Pick an empty slot on the pirate selection screen to create another pirate.</p>
+                    </div>
+                </details>
+                <details class="faq">
+                    <summary>How do I delete my account?</summary>
+                    <div class="faq-answer">
+                        <p>Sign in and go to <a href="/account/delete">Delete account</a>. This permanently removes your account and your personal details, and your pirates can no longer be played. It can't be undone, so be sure before you confirm. See the <a href="/privacy">privacy policy</a> for exactly what is removed.</p>
+                    </div>
+                </details>
+                <details class="faq">
+                    <summary>My account was suspended. What can I do?</summary>
+                    <div class="faq-answer">
+                        <p>If you think a suspension was a mistake, contact the team at <a href="mailto:{{ support_email }}">{{ support_email }}</a> with your account username. Please don't make a new account to get around a suspension; that only makes things worse.</p>
+                    </div>
+                </details>
+            </section>
+
+            <section class="faq-group" id="downloading" data-filter-group aria-labelledby="downloading-title">
+                <h2 class="faq-group-title" id="downloading-title">Downloading &amp; installing</h2>
+                <details class="faq">
+                    <summary>Which download do I need?</summary>
+                    <div class="faq-answer">
+                        <p>Pick the one for the computer you'll play on: Windows, macOS or Linux. The <a href="/download">download page</a> highlights the one that matches your system. The game isn't available for phones, tablets or consoles.</p>
+                    </div>
+                </details>
+                <details class="faq">
+                    <summary>Windows or my antivirus says the game might be unsafe.</summary>
+                    <div class="faq-answer">
+                        <p>Small community projects can't afford the code-signing certificates big studios use, so Windows SmartScreen and some antivirus tools are wary of new, unsigned programs. If you downloaded the game from <a href="/download">our download page</a>, choose <em>More info</em> and then <em>Run anyway</em>. Never run a copy of the game you got from anywhere else.</p>
+                    </div>
+                </details>
+                <details class="faq">
+                    <summary>macOS says the launcher can't be opened.</summary>
+                    <div class="faq-answer">
+                        <p>macOS Gatekeeper blocks programs from outside the App Store the first time. Right-click (or <kbd>Control</kbd>-click) the launcher, choose <em>Open</em>, then confirm with <em>Open</em> again. You only have to do this once.</p>
+                    </div>
+                </details>
+                <details class="faq">
+                    <summary>The launcher won't run on Linux.</summary>
+                    <div class="faq-answer">
+                        <p>Mark it as executable first: open a terminal in the game folder and run <code>chmod +x</code> on the launcher, then start it from that terminal so you can see any messages it prints. Make sure your graphics drivers are installed and up to date.</p>
+                    </div>
+                </details>
+                <details class="faq">
+                    <summary>How do I update the game?</summary>
+                    <div class="faq-answer">
+                        <p>When a new version comes out we'll announce it in the <a href="/news">news</a> and on Discord. Download the new version from the <a href="/download">download page</a> and replace your old game folder with it. Your pirates are stored on our servers, not your computer, so you won't lose anything.</p>
+                    </div>
+                </details>
+            </section>
+
+            <section class="faq-group" id="play-token" data-filter-group aria-labelledby="play-token-title">
+                <h2 class="faq-group-title" id="play-token-title">Signing in &amp; the play token</h2>
+                <details class="faq">
+                    <summary>What is a play token?</summary>
+                    <div class="faq-answer">
+                        <p>A play token is a one-time pass that logs the game into your account. You get one by signing in on this website and opening <a href="/play">Play</a>. When the launcher asks for your <strong>Account Token</strong>, paste it in. The game never sees your password, so it can't leak from the game.</p>
+                    </div>
+                </details>
+                <details class="faq">
+                    <summary>My token was rejected, or the game says my login failed.</summary>
+                    <div class="faq-answer">
+                        <p>Each token only lasts <strong>30 minutes</strong>. Go back to <a href="/play">Play</a>, get a fresh token and paste it in again. Copy the whole token with no spaces before or after it. If a fresh token still fails, check the <a href="/status">server status</a> page in case the game is down for maintenance.</p>
+                    </div>
+                </details>
+                <details class="faq">
+                    <summary>Can I share my token or my account?</summary>
+                    <div class="faq-answer">
+                        <p>No. Anyone with your token can log in as you until it expires. Staff will <strong>never</strong> ask for your password or your play token; if someone does, they're trying to steal your account. Please report them.</p>
+                    </div>
+                </details>
+                <details class="faq">
+                    <summary>Do I need a new token every time?</summary>
+                    <div class="faq-answer">
+                        <p>Yes, get a new one each time you start the game. It only takes a moment: keep the website signed in and the <a href="/play">Play</a> page is one click away.</p>
+                    </div>
+                </details>
+            </section>
+
+            <section class="faq-group" id="playing" data-filter-group aria-labelledby="playing-title">
+                <h2 class="faq-group-title" id="playing-title">Playing the game</h2>
+                <details class="faq">
+                    <summary>What are the controls?</summary>
+                    <div class="faq-answer">
+                        <div class="table-wrap">
+                            <table class="table table-compact controls-table">
+                                <thead><tr><th scope="col">Key</th><th scope="col">What it does</th></tr></thead>
+                                <tbody>
+                                    <tr><td><kbd>&uarr;</kbd> <kbd>&darr;</kbd> <kbd>&larr;</kbd> <kbd>&rarr;</kbd> or <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></td><td>Move and turn</td></tr>
+                                    <tr><td><kbd>R</kbd></td><td>Auto-run (any movement key stops it)</td></tr>
+                                    <tr><td><kbd>Ctrl</kbd></td><td>Draw your weapon, or attack</td></tr>
+                                    <tr><td>Mouse</td><td>Look around, click characters and objects</td></tr>
+                                    <tr><td><kbd>Tab</kbd></td><td>Sea chest: inventory, quests, skills and more</td></tr>
+                                    <tr><td><kbd>`</kbd></td><td>SpeedChat menu</td></tr>
+                                    <tr><td><kbd>Enter</kbd></td><td>Type a chat message</td></tr>
+                                    <tr><td><kbd>Esc</kbd></td><td>Main menu: options, log out, quit</td></tr>
+                                    <tr><td><kbd>F9</kbd> / <kbd>Shift</kbd>+<kbd>F9</kbd></td><td>Take a screenshot / open the screenshot viewer</td></tr>
+                                    <tr><td><kbd>F12</kbd></td><td>Hide or show the interface</td></tr>
+                                    <tr><td><kbd>Shift</kbd>+<kbd>F2</kbd></td><td>Log out</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </details>
+                <details class="faq">
+                    <summary>I'm new. What happens first?</summary>
+                    <div class="faq-answer">
+                        <p>After you make your pirate, the tutorial starts in the jail on Rambleshack. Make your way out, collect your sea chest from Doggerel Dan the bartender, then find Captain Bo Beck at the docks and board his boat. Man the cannon to sink the undead ship that attacks, and after a visit from Jolly Roger himself you'll wash up in Port Royal. Doors lock behind you as you go, so there's no wandering back.</p>
+                    </div>
+                </details>
+                <details class="faq">
+                    <summary>I'm waiting to start the tutorial, then got a connection error.</summary>
+                    <div class="faq-answer">
+                        <p>Only one pirate can be in the tutorial at a time on each server. Others wait in line for up to two minutes; if it's still busy after that you'll see a connection error. Just log in and try again in a minute or two.</p>
+                    </div>
+                </details>
+                <details class="faq">
+                    <summary>Where do I go next? I've lost track of my quest.</summary>
+                    <div class="faq-answer">
+                        <p>A ray of light points the way to your active quest. If you can't see it, open your sea chest with <kbd>Tab</kbd>, go to the Quests page and make the quest you want active. In Port Royal the story goes: get a cutlass from Will Turner, defeat a skeleton, find Tia Dalma in the jungle, recover the Black Pearl's release orders and get the Governor's stamp, then visit Darby Drydock for your first ship.</p>
+                    </div>
+                </details>
+                <details class="faq">
+                    <summary>How do I get a ship?</summary>
+                    <div class="faq-answer">
+                        <p>Your first ship, a light sloop, comes from Darby Drydock during the main story quest <em>Visit Darby Drydock</em>. To sail it, walk up to a dinghy at the docks and launch your ship; take the wheel to steer, or man a cannon to fight.</p>
+                    </div>
+                </details>
+                <details class="faq">
+                    <summary>The shipwright says "Trade timeout!" when I try to buy a ship.</summary>
+                    <div class="faq-answer">
+                        <p>Shipwrights only sell ships to pirates who have finished the <em>Visit Darby Drydock</em> quest. Carry on with the main story until Darby gives you your first ship, and the shipwrights will happily take your gold.</p>
+                    </div>
+                </details>
+                <details class="faq">
+                    <summary>What happens if I'm defeated?</summary>
+                    <div class="faq-answer">
+                        <p>When your health runs out you're thrown in jail. Kick the cell door open to get out and carry on. If you're defeated aboard your ship at sea, you'll end up in the jail of the island you return to.</p>
+                    </div>
+                </details>
+            </section>
+
+            <section class="faq-group" id="troubleshooting" data-filter-group aria-labelledby="troubleshooting-title">
+                <h2 class="faq-group-title" id="troubleshooting-title">Troubleshooting</h2>
+                <details class="faq">
+                    <summary>The game can't connect to the server.</summary>
+                    <div class="faq-answer">
+                        <p>First check the <a href="/status">server status</a> page; the game may be down for maintenance. If the servers are up, make sure your firewall or antivirus allows the game to reach the internet (it connects on port 6667), and that you chose the live server in the launcher. Restarting your router can help with odd network trouble.</p>
+                    </div>
+                </details>
+                <details class="faq">
+                    <summary>The world is grey, or models and textures are missing.</summary>
+                    <div class="faq-answer">
+                        <p>The game can't find its resource files. Make sure you unzipped the <em>whole</em> download and haven't moved files out of the game folder. If in doubt, delete the folder, download the game again and unzip it fresh.</p>
+                    </div>
+                </details>
+                <details class="faq">
+                    <summary>The game runs slowly, especially in Port Royal.</summary>
+                    <div class="faq-answer">
+                        <p>The animated ocean is the biggest cost. Open the main menu with <kbd>Esc</kbd>, go to Options and lower the graphics settings. Updating your graphics drivers and closing other programs while you play also helps, and laptops should be plugged in.</p>
+                    </div>
+                </details>
+                <details class="faq">
+                    <summary>The game crashed or froze.</summary>
+                    <div class="faq-answer">
+                        <p>Sorry about that! Restart the launcher with a fresh play token. If it keeps happening, please report it (see below) and include what you were doing and any error text from the launcher window; it helps us find the cause quickly.</p>
+                    </div>
+                </details>
+                <details class="faq">
+                    <summary>I'm stuck somewhere and can't move.</summary>
+                    <div class="faq-answer">
+                        <p>Try logging out with <kbd>Shift</kbd>+<kbd>F2</kbd> and back in. If you're stuck behind an invisible wall during a quest, check that you're on the right step of your quest. If you're still stuck, ask a Game Master or the crew on Discord.</p>
+                    </div>
+                </details>
+            </section>
+
+            <section class="faq-group" id="reporting" data-filter-group aria-labelledby="reporting-title">
+                <h2 class="faq-group-title" id="reporting-title">Reporting bugs &amp; players</h2>
+                <details class="faq">
+                    <summary>How do I report a bug?</summary>
+                    <div class="faq-answer">
+                        <p>Post it in the bug reports channel on our <a href="{{ discord_url }}" rel="noopener">Discord</a>. The more detail the better:</p>
+                        <ul>
+                            <li>What you were doing, and what you expected to happen</li>
+                            <li>What happened instead, and whether you can make it happen again</li>
+                            <li>Your pirate's name, the district and island, and roughly when it happened</li>
+                            <li>A screenshot (<kbd>F9</kbd> in game) and any error text from the launcher window</li>
+                            <li>Your system: Windows, macOS or Linux</li>
                         </ul>
                     </div>
-                </div>
+                </details>
+                <details class="faq">
+                    <summary>How do I report another player?</summary>
+                    <div class="faq-answer">
+                        <p>If someone is breaking the <a href="/rules">rules</a>, don't argue back. Note their pirate's name, the district, the time, and take a screenshot with <kbd>F9</kbd>. Then contact a moderator on <a href="{{ discord_url }}" rel="noopener">Discord</a> or email <a href="mailto:{{ support_email }}">{{ support_email }}</a>. Reports are kept confidential, and you can ignore a player in game to stop seeing their chat.</p>
+                    </div>
+                </details>
+                <details class="faq">
+                    <summary>I found a security problem or an exploit.</summary>
+                    <div class="faq-answer">
+                        <p>Thank you! Please don't share it publicly or use it. Email <a href="mailto:{{ support_email }}">{{ support_email }}</a> or message a team member directly on Discord so we can fix it before anyone takes advantage of it.</p>
+                    </div>
+                </details>
+            </section>
+
+            <section class="faq-group" id="community" data-filter-group aria-labelledby="community-title">
+                <h2 class="faq-group-title" id="community-title">Discord &amp; contact</h2>
+                <details class="faq">
+                    <summary>Is there a community I can join?</summary>
+                    <div class="faq-answer">
+                        <p>Yes! Our <a href="{{ discord_url }}" rel="noopener">Discord server</a> is where the crew gathers: announcements, events, help, bug reports, and plenty of pirates looking for crewmates and guilds. Discord's own rules apply there, along with ours.</p>
+                    </div>
+                </details>
+                <details class="faq">
+                    <summary>Can I help with the project?</summary>
+                    <div class="faq-answer">
+                        <p>We're a team of volunteers and always glad to hear from people who want to help with testing, art, music, moderation or development. Say hello on Discord and tell us what you'd like to do. You can meet the current crew on the <a href="/team">team page</a>.</p>
+                    </div>
+                </details>
+                <details class="faq">
+                    <summary>How do I contact the team?</summary>
+                    <div class="faq-answer">
+                        <p>For most questions Discord is fastest. For account problems or anything private, email <a href="mailto:{{ support_email }}">{{ support_email }}</a> from the address on your account and include your username. We're volunteers, so please allow a few days for a reply.</p>
+                    </div>
+                </details>
+            </section>
+
+            <div class="panel empty-state" id="faq-empty" hidden>
+                <p><strong>No answers matched your search.</strong></p>
+                <p>Try a different word, or ask the crew on <a href="{{ discord_url }}" rel="noopener">Discord</a>.</p>
             </div>
         </div>
     </div>
-</div>
-{% end %}
 
-{% block bottom_scripts %}
-<script>
-    $('body').delegate('.faq', 'click', function(){
-        $('.faq').removeClass('faq_active');
-        $(this).addClass('faq_active');
-    });
-</script>
+    <section class="section help-contact">
+        <div class="panel panel-sea text-center">
+            <h2 class="panel-title text-center">Still lost at sea?</h2>
+            <p>Our crew of volunteers is happy to help. Drop into Discord, or email us about anything to do with your account.</p>
+            <div class="btn-row help-contact-buttons">
+                <a class="btn btn-gold" href="{{ discord_url }}" rel="noopener">Ask on Discord</a>
+                <a class="btn btn-secondary" href="mailto:{{ support_email }}">Email {{ support_email }}</a>
+            </div>
+        </div>
+    </section>
+</div>
 {% end %}

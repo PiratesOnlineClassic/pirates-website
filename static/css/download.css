@@ -1,0 +1,97 @@
+/* /download */
+
+.download-cards { align-items: stretch; }
+
+.download-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding-top: 36px;
+    transition: transform .25s var(--ease), box-shadow .25s;
+}
+.download-card:hover { transform: translateY(-3px); }
+.download-card.is-detected {
+    border-color: var(--gold);
+    box-shadow:
+        inset 0 0 0 1px rgba(241, 207, 107, .35),
+        inset 0 0 40px rgba(0, 0, 0, .55),
+        0 0 0 2px rgba(241, 207, 107, .55),
+        0 0 32px rgba(241, 207, 107, .25),
+        var(--shadow);
+}
+
+.download-detected { position: absolute; top: 14px; right: 14px; }
+
+.download-icon {
+    width: 88px; height: 88px;
+    display: grid; place-items: center;
+    border-radius: 50%;
+    color: var(--gold-light);
+    background: radial-gradient(circle at 50% 35%, rgba(241, 207, 107, .18), rgba(0, 0, 0, .35) 70%);
+    border: 2px solid rgba(216, 168, 56, .65);
+    box-shadow: inset 0 0 0 4px rgba(0, 0, 0, .35), 0 0 18px rgba(241, 207, 107, .15);
+    margin-bottom: 14px;
+}
+.download-icon svg { filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .6)); }
+
+.download-name { font-size: 2rem; margin: 0; }
+.download-os { margin: 4px 0 14px; font-size: .95rem; }
+
+.download-meta {
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+    margin: 0 0 20px;
+    padding: 10px 0;
+    width: 100%;
+    border-top: 1px solid rgba(241, 207, 107, .18);
+    border-bottom: 1px solid rgba(241, 207, 107, .18);
+}
+.download-meta div { display: flex; flex-direction: column; }
+.download-meta dt { font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; color: var(--on-dark-soft); }
+.download-meta dd { margin: 0; font-weight: 700; }
+
+.download-card .btn { margin-top: auto; }
+.download-card.is-coming-soon .download-icon { color: var(--on-dark-soft); border-color: rgba(216, 168, 56, .3); }
+
+.download-checksum { margin-top: 12px; font-size: .85rem; width: 100%; }
+.download-checksum summary { cursor: pointer; color: var(--on-dark-soft); }
+.download-checksum code { display: block; margin-top: 6px; word-break: break-all; text-align: left; }
+
+.download-note { margin: 20px auto 0; max-width: 60ch; font-size: .92rem; color: var(--on-dark-soft); text-shadow: 0 1px 4px rgba(0, 0, 0, .9); }
+
+/* steps */
+
+.steps { list-style: none; padding: 0; margin: 0; counter-reset: none; }
+.step { display: flex; gap: 20px; align-items: flex-start; position: relative; }
+.step + .step { margin-top: 26px; }
+/* a dotted treasure-map trail between the seals */
+.step:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    left: 23px; top: 54px; bottom: -22px;
+    border-left: 2px dashed rgba(142, 42, 26, .45);
+}
+.step-body { flex: 1; min-width: 0; padding-top: 6px; }
+.step-body h3 { margin-bottom: 6px; }
+.step-os { margin: 0 0 12px; padding-left: 1.2em; }
+.step-os li { margin-bottom: 6px; }
+
+.requirements-table th[scope=row] { white-space: nowrap; color: var(--gold-light); font-weight: normal; font-family: var(--font-display); font-size: 1.08rem; }
+.requirements-note { margin-top: 16px; font-size: .92rem; }
+
+.download-help { padding: 8px 0; text-shadow: 0 2px 6px rgba(0, 0, 0, .9); }
+.download-help h2 { margin-bottom: 6px; }
+
+@media (max-width: 600px) {
+    .step { gap: 14px; }
+    .step .seal { width: 40px; height: 40px; font-size: 1.2rem; }
+    .step:not(:last-child)::before { left: 19px; top: 46px; }
+    .requirements-table th[scope=row] { white-space: normal; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .download-card:hover { transform: none; }
+}
+.download-card .btn-lg { font-size: 1.25rem; padding-left: 16px; padding-right: 16px; }

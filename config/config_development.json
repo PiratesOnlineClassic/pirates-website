@@ -29,7 +29,7 @@
         "username": "",
         "password": "",
         "use_tls": false,
-        "from_address": "Pirates Online Classic <noreply@piratesclassic.com>"
+        "from_address": "Pirates Online Classic <noreply@piratesclassic.online>"
     },
     "game": {
         "account_server_secret": "",
@@ -46,9 +46,9 @@
         "minimum_version": "2.0.0",
         "report_bug_url": "",
         "manifest_urls": {
-            "windows": "https://download.piratesclassic.com/windows/manifest.json",
-            "mac": "https://download.piratesclassic.com/mac/manifest.json",
-            "linux": "https://download.piratesclassic.com/linux/manifest.json"
+            "windows": "https://download.piratesclassic.online/windows/manifest.json",
+            "mac": "https://download.piratesclassic.online/mac/manifest.json",
+            "linux": "https://download.piratesclassic.online/linux/manifest.json"
         }
     }
 }

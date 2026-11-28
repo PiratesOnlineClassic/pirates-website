@@ -101,7 +101,7 @@
             {% end %}
         </main>
 
-        {% set discord_url = handler.config.get_value('site.discord_url', default='') or '' %}
+        {% set footer_discord_url = handler.config.get_value('site.footer_discord_url', default='') or '' %}
         <footer class="site-footer">
             <div class="container footer-grid">
                 <div class="footer-brand">
@@ -109,8 +109,8 @@
                         <img src="{{ static_url("img/logos/potco_logo_scroll.png") }}" alt="{{ site_name }}" width="933" height="225" loading="lazy">
                     </a>
                     <p class="footer-tagline">The Caribbean is calling again. A free, fan-run revival of the game we all grew up sailing.</p>
-                    {% if discord_url and discord_url != '#' %}
-                    <a class="footer-discord" href="{{ discord_url }}" rel="noopener">
+                    {% if footer_discord_url and footer_discord_url != '#' %}
+                    <a class="footer-discord" href="{{ footer_discord_url }}" rel="noopener">
                         <img src="{{ static_url("img/buttons/discord.png") }}" alt="Join the Discord" width="777" height="249" loading="lazy">
                     </a>
                     {% end %}
@@ -129,7 +129,7 @@
                         <h2 class="footer-heading">The crew</h2>
                         <ul>
                             <li><a href="/team">Meet the team</a></li>
-                            <li><a href="{{ discord_url or '#' }}" rel="noopener">Discord</a></li>
+                            <li><a href="{{ footer_discord_url or '#' }}" rel="noopener">Discord</a></li>
                             <li><a href="/rules">Pirate's Code</a></li>
                             {% if current_user %}
                             <li><a href="/account">Your account</a></li>

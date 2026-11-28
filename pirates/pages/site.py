@@ -3,13 +3,6 @@ import tornado.web
 from pirates import page
 
 
-@page.website_page('/')
-class HomePageHandler(page.WebsiteHandlerBase):
-    NavSection = 'home'
-
-    def get(self):
-        self.render_page('index.html', game_stats=None)
-
 @page.website_page('/download')
 class DownloadPageHandler(page.WebsiteHandlerBase):
     NavSection = 'download'

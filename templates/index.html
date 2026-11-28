@@ -1,89 +1,188 @@
 {% extends "base.html" %}
+{% block page_title %}{{ site_name }} - Set sail in the original Pirates of the Caribbean Online{% end %}
+{% block body_class %}home-page{% end %}
 
 {% block page_css %}
 <link rel="stylesheet" href="{{ static_url("css/home.css") }}">
 {% end %}
 
 {% block precontent %}
-<!-- Home Page Gallery -->
-<div class="top-gallery hidden-xs">
-    <div id="carousel" class="carousel slide" data-ride="carousel">
-
-        <!-- Menu -->
-        <ol class="carousel-indicators">
-            <li data-target="#carousel" data-slide-to="0" class="active"></li>
-            <li data-target="#carousel" data-slide-to="1"></li>
-            <li data-target="#carousel" data-slide-to="2"></li>
-        </ol>
-            
-        <!-- Items -->
-        <div class="carousel-inner">
-            <div class="item active">
-                <img src="{{ static_url("img/home/port_royal.jpg") }}" alt="Slide 1" />
-                <p class="carousel-caption"></p>
-            </div>
-            <div class="item">
-                <img src="{{ static_url("img/home/test.jpg") }}" alt="Slide 2" />
-                <h2 class="carousel-caption"></h2>
-            </div>
-            <div class="item">
-                <img src="{{ static_url("img/home/test.jpg") }}" alt="Slide 3" />
-                <h2 class="carousel-caption"></h2>
-            </div>
-        </div> 
-    </div>  
-</div>
+<section class="home-hero">
+    <div class="home-hero-inner">
+        <h1 class="home-hero-logo">
+            <img src="{{ static_url("img/home/hero_logo.png") }}" alt="{{ site_name }}" width="820" height="251">
+        </h1>
+        <p class="home-hero-tagline">The Caribbean be calling again. Sail, fight and plunder your way through the original 2007 Pirates of the Caribbean Online, free forever.</p>
+        <div class="home-hero-actions">
+            {% if current_user %}
+            <a class="btn btn-gold home-hero-btn" href="/play">Play now</a>
+            {% else %}
+            <a class="btn btn-gold home-hero-btn" href="/account/register">Play free</a>
+            {% end %}
+            <a class="btn home-hero-btn home-hero-btn-secondary" href="/download">Download</a>
+        </div>
+    </div>
+</section>
 {% end %}
 
 {% block content %}
-    <!-- News -->
-    <div class="home-section" id="home-news">
-        <center><h2>Yar, There be no news to be seen. Come back soon!</h2></center>
+<div class="container home">
+
+    <div class="home-top">
+        <!-- Latest news -->
+        <section class="home-news" aria-labelledby="home-news-title">
+            <div class="home-section-header">
+                <h2 id="home-news-title">Latest news</h2>
+                <a href="/news">All news &rarr;</a>
+            </div>
+            {% if posts %}
+            <div class="home-news-list">
+                {% for post in posts %}
+                <article class="panel home-news-card">
+                    <a class="home-news-cover{{ '' if post['cover_image'] else ' home-news-cover-default' }}" href="/news/{{ post['slug'] }}" tabindex="-1" aria-hidden="true">
+                        <img src="{{ post['cover_image'] or static_url('img/logos/potco_logo_skull.png') }}" alt="" loading="lazy">
+                    </a>
+                    <div class="home-news-body">
+                        <div class="home-news-meta">
+                            <span class="badge">{{ category_name(post['category']) }}</span>
+                            <time datetime="{{ iso_datetime(post['published_at']) }}">{{ format_date(post['published_at']) }}</time>
+                        </div>
+                        <h3><a href="/news/{{ post['slug'] }}">{{ post['title'] }}</a></h3>
+                        <p>{{ post['summary'] }}</p>
+                    </div>
+                </article>
+                {% end %}
+            </div>
+            {% else %}
+            <div class="panel">
+                <p>Yarr, there be no news to be seen. Come back soon!</p>
+            </div>
+            {% end %}
+        </section>
+
+        <!-- Server status -->
+        <aside class="panel panel-dark home-status" aria-labelledby="home-status-title">
+            <h2 id="home-status-title" class="home-status-title">Server status</h2>
+            {% if status %}
+            {% if status.get('online') %}
+            <p class="home-status-state home-status-online"><span class="home-status-dot" aria-hidden="true"></span> Online</p>
+            <dl class="home-status-stats">
+                <div>
+                    <dt>Pirates sailing</dt>
+                    <dd>{{ '{:,}'.format(int(status.get('population') or 0)) }}</dd>
+                </div>
+                <div>
+                    <dt>Districts</dt>
+                    <dd>{{ len(status.get('districts') or []) }}</dd>
+                </div>
+            </dl>
+            {% else %}
+            <p class="home-status-state home-status-offline"><span class="home-status-dot" aria-hidden="true"></span> Offline</p>
+            <p class="home-status-note">The seas be closed for now. Check our Discord for news of when we set sail again.</p>
+            {% end %}
+            {% if status.get('updated_at') %}
+            <p class="home-status-note">Checked {{ format_datetime(status['updated_at']) }}</p>
+            {% end %}
+            {% else %}
+            <p class="home-status-state home-status-unknown"><span class="home-status-dot" aria-hidden="true"></span> Status unavailable</p>
+            <p class="home-status-note">We can't see the game servers from here right now.</p>
+            {% end %}
+            <a class="btn btn-small btn-block" href="/status">Full server status</a>
+        </aside>
     </div>
 
     <!-- About -->
-    <div class="home-section" id="home-about">
-        <div class="row">
-            <div class="col-sm-6">
-                <h2>What is Pirates of the Caribbean Online?</h2>
-                <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nulla finibus tortor id mi tristique, quis aliquam erat mollis. Sed at consequat libero. Pellentesque rhoncus iaculis dolor id convallis. Vivamus finibus nulla nec ante sagittis accumsan. Ut ac tempus ex. Nam sed pulvinar nisi. Etiam vulputate velit sed odio sollicitudin, ut ultrices risus rutrum. Vivamus luctus tempor quam, sit amet scelerisque ex tempus quis. Curabitur accumsan massa sit amet felis pharetra, vel rhoncus dolor rutrum. Curabitur est nibh, tempus ut pharetra volutpat, semper in felis. Donec vestibulum aliquet turpis non sagittis. Nullam varius interdum congue. Duis eu aliquam enim, posuere feugiat nunc. Praesent et orci ante. Nunc quis tortor sit amet mi rutrum aliquet nec eu massa. Pellentesque volutpat orci et est sodales scelerisque.</p>
-            </div>
-            <div class="col-sm-6">
-                <div class="home-video">
-                    <iframe width="560" height="315" src="https://www.youtube.com/embed/oB71NZ36sd4?rel=0&amp;showinfo=0" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
-                </div>
-            </div>
+    <section class="panel home-about" aria-labelledby="home-about-title">
+        <div class="home-about-text">
+            <h2 id="home-about-title">What is Pirates Online Classic?</h2>
+            <p>
+                Pirates Online Classic brings back <strong>Disney's Pirates of the Caribbean Online</strong> the way it
+                was when it first set sail in 2007. Make your own pirate, wash ashore at Port Royal and carve out a
+                legend in a Caribbean full of cursed skeletons, Royal Navy patrols, rival pirates and buried gold.
+            </p>
+            <p>
+                Learn to <strong>fight with a cutlass</strong>, a pistol and a fistful of grenades, then turn to the
+                <strong>dark arts of voodoo</strong> with dolls and staffs. Earn your <strong>own ship</strong> and
+                sail her between Tortuga, Padres Del Fuego, Cuba and the islands beyond, broadsiding navy frigates and
+                undead ghost ships along the way.
+            </p>
+            <p>
+                Gather a <strong>crew</strong> for a voyage or found a <strong>guild</strong> for good, hunt
+                <strong>treasure</strong> in the jungles and caves, and play poker and blackjack in the taverns with
+                the plunder. It's all free, made by fans who never stopped missing the game, with no subscriptions,
+                no advertisements and nothing to buy.
+            </p>
+            {% if current_user %}
+            <a class="btn btn-gold" href="/play">Set sail</a>
+            {% else %}
+            <a class="btn btn-gold" href="/account/register">Join the crew</a>
+            {% end %}
         </div>
-    </div>
+        <img class="home-about-art" src="{{ static_url("img/home/jack_sword.png") }}" alt="A pirate in the likeness of Jack Sparrow, sword raised" width="420" height="560" loading="lazy">
+    </section>
 
-    <div class="home-section" id="home-news">
-        <p>
-            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nulla finibus tortor id mi tristique, quis aliquam erat mollis. Sed at consequat libero. Pellentesque rhoncus iaculis dolor id convallis. Vivamus finibus nulla nec ante sagittis accumsan. Ut ac tempus ex. Nam sed pulvinar nisi. Etiam vulputate velit sed odio sollicitudin, ut ultrices risus rutrum. Vivamus luctus tempor quam, sit amet scelerisque ex tempus quis. Curabitur accumsan massa sit amet felis pharetra, vel rhoncus dolor rutrum. Curabitur est nibh, tempus ut pharetra volutpat, semper in felis. Donec vestibulum aliquet turpis non sagittis. Nullam varius interdum congue. Duis eu aliquam enim, posuere feugiat nunc. Praesent et orci ante. Nunc quis tortor sit amet mi rutrum aliquet nec eu massa. Pellentesque volutpat orci et est sodales scelerisque.
-            Ut scelerisque nibh vehicula, sodales purus scelerisque, consectetur quam. Fusce tincidunt euismod magna posuere posuere. Nunc imperdiet leo eget porttitor iaculis. In vehicula justo vitae varius lacinia. Donec non orci placerat, mattis risus quis, rutrum dolor. Praesent eget dapibus massa. Etiam venenatis ultricies lorem vitae vehicula. Fusce venenatis, lorem sit amet placerat placerat, urna ipsum bibendum tellus, a dapibus ipsum ante et massa. Praesent commodo, nisl in elementum imperdiet, lectus massa auctor velit, at luctus arcu purus at sapien. Quisque non aliquam turpis, tincidunt iaculis velit. Proin lacinia ligula non tristique congue. Cras vel arcu elit. Sed sed augue at libero mattis posuere. Aliquam iaculis nisl aliquam purus aliquet tincidunt. Donec quis auctor massa, vel consequat tellus.
-        </p>
-    </div>
-
-    {% if game_stats %}
-    <!-- Game Stats -->
-    <div class="home-section stats-container">
-        <div id="game-stats">
-            <div class="row">
-                <div class="col-sm-6">
-                    <div class="home-stats-item">
-                        <i class="fa fa-user-circle"></i>
-                        <p id="accounts_registered" class="number">{{ game_stats.accounts_registered }}</p>
-                        <p class="label">Accounts Registered</p>
-                    </div>
-                </div>
-                <div class="col-sm-6">
-                    <div class="home-stats-item">
-                        <i class="fa fa-server"></i>
-                        <p id="users_online" class="number">{{ game_stats.users_online }}</p>
-                        <p class="label">Users Online</p>
-                    </div>
-                </div>
-            </div>
+    <!-- Features -->
+    <section class="home-features" aria-labelledby="home-features-title">
+        <div class="home-section-header">
+            <h2 id="home-features-title">A pirate's life for you</h2>
         </div>
-    </div>
-    {% end %}
+        <div class="home-features-grid">
+            <article class="panel home-feature">
+                <img src="{{ static_url("img/banners/125x125_ship_dusk.png") }}" alt="" width="125" height="125" loading="lazy">
+                <div>
+                    <h3>Captain your own ship</h3>
+                    <p>From a nimble sloop to a mighty war frigate, sail her where you will and pick your fights on the open sea.</p>
+                </div>
+            </article>
+            <article class="panel home-feature">
+                <img src="{{ static_url("img/banners/125x125_ship_red.png") }}" alt="" width="125" height="125" loading="lazy">
+                <div>
+                    <h3>Battle on the waves</h3>
+                    <p>Load the cannons and trade broadsides with the Royal Navy, the East India Trading Company and ghostly undead fleets.</p>
+                </div>
+            </article>
+            <article class="panel home-feature">
+                <img src="{{ static_url("img/banners/125x125_skullonwall.png") }}" alt="" width="125" height="125" loading="lazy">
+                <div>
+                    <h3>Swords, pistols and voodoo</h3>
+                    <p>Master the cutlass, the pistol, the dagger and the grenade, or bend the dark arts to your will with voodoo dolls and staffs.</p>
+                </div>
+            </article>
+            <article class="panel home-feature">
+                <img src="{{ static_url("img/banners/125x125_gold.png") }}" alt="" width="125" height="125" loading="lazy">
+                <div>
+                    <h3>Treasure and plunder</h3>
+                    <p>Hunt for cursed treasure across the islands, loot the fallen and win a fortune at the card tables.</p>
+                </div>
+            </article>
+            <article class="panel home-feature">
+                <img src="{{ static_url("img/banners/125x125_respect_code.png") }}" alt="" width="125" height="125" loading="lazy">
+                <div>
+                    <h3>Crews and guilds</h3>
+                    <p>Band together with friends for a voyage, or raise a guild's colours and sail under them for good.</p>
+                </div>
+            </article>
+            <article class="panel home-feature">
+                <img src="{{ static_url("img/banners/125x125_anchor.png") }}" alt="" width="125" height="125" loading="lazy">
+                <div>
+                    <h3>The original 2007 world</h3>
+                    <p>Port Royal, Tortuga, Padres Del Fuego and the islands in between, the Caribbean just as it was at launch.</p>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <!-- Discord -->
+    <section class="home-discord" aria-labelledby="home-discord-title">
+        <div>
+            <h2 id="home-discord-title">Join the crew on Discord</h2>
+            <p>Find a crew, hear about events and patches first, share your screenshots and help us chase down bugs.</p>
+        </div>
+        {% if discord_url %}
+        <a class="home-discord-link" href="{{ discord_url }}" rel="noopener">
+            <img src="{{ static_url("img/buttons/discord.png") }}" alt="Join the Discord" width="260" height="83" loading="lazy">
+        </a>
+        {% end %}
+    </section>
+</div>
 {% end %}

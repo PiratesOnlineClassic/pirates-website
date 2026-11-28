@@ -1,0 +1,119 @@
+{% extends "../base.html" %}
+{% block page_title %}{{ 'Edit post' if post else 'Write a post' }} - Staff - {{ site_name }}{% end %}
+{% block page_css %}<link rel="stylesheet" href="{{ static_url("css/news.css") }}">{% end %}
+
+{% block content %}
+<div class="container">
+    <header class="page-header news-header">
+        <div>
+            <h1>{{ 'Edit post' if post else 'Write a post' }}</h1>
+            <p><a href="/staff">Staff</a> / <a href="/staff/news">News</a>
+            {% if post %}
+                / {% if post_status == 'published' %}<span class="badge badge-success">Published</span>
+                {% elif post_status == 'scheduled' %}<span class="badge badge-warning">Scheduled for {{ format_datetime(post['published_at']) }}</span>
+                {% else %}<span class="badge badge-muted">Draft</span>{% end %}
+            {% end %}
+            </p>
+        </div>
+        {% if post %}
+        <a class="btn btn-secondary news-header-btn" href="/news/{{ post['slug'] }}">View post</a>
+        {% end %}
+    </header>
+
+    {% if errors %}
+    <div class="alert alert-danger" role="alert">The post wasn't saved, check the fields marked below.</div>
+    {% elif preview %}
+    <div class="alert alert-info" role="status">This is a preview, nothing is saved yet.</div>
+    {% end %}
+
+    <div class="news-editor">
+        <form class="panel form news-editor-form" method="post" action="{{ '/staff/news/%d/edit' % post['id'] if post else '/staff/news/new' }}" novalidate>
+            {% module xsrf_form_html() %}
+
+            <div class="form-group">
+                <label for="news-title">Title</label>
+                <input type="text" id="news-title" name="title" value="{{ form['title'] }}" maxlength="150" required>
+                {% if errors.get('title') %}<div class="form-error">{{ errors['title'] }}</div>{% end %}
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="news-slug">Slug</label>
+                    <input type="text" id="news-slug" name="slug" value="{{ form['slug'] }}" maxlength="80" pattern="[a-z0-9\-]*">
+                    <div class="form-help">{% if post %}The post's address, /news/<em>slug</em>. Changing it breaks links to the post.{% else %}The post's address, /news/<em>slug</em>. Leave it empty to make one from the title.{% end %}</div>
+                    {% if errors.get('slug') %}<div class="form-error">{{ errors['slug'] }}</div>{% end %}
+                </div>
+                <div class="form-group">
+                    <label for="news-category">Category</label>
+                    <select id="news-category" name="category">
+                        {% for key, name in categories %}
+                        <option value="{{ key }}" {% if form['category'] == key %}selected{% end %}>{{ name }}</option>
+                        {% end %}
+                    </select>
+                    {% if errors.get('category') %}<div class="form-error">{{ errors['category'] }}</div>{% end %}
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="news-summary">Summary</label>
+                <textarea id="news-summary" name="summary" maxlength="400" class="news-summary-input">{{ form['summary'] }}</textarea>
+                <div class="form-help">One or two sentences, shown in the news list, on the home page and in the feed.</div>
+                {% if errors.get('summary') %}<div class="form-error">{{ errors['summary'] }}</div>{% end %}
+            </div>
+
+            <div class="form-group">
+                <label for="news-cover">Cover image <span class="muted">(optional)</span></label>
+                <input type="text" id="news-cover" name="cover_image" value="{{ form['cover_image'] }}" maxlength="500" placeholder="/static/img/home/port_royal.jpg">
+                <div class="form-help">An https:// image address or a /static/ path.</div>
+                {% if errors.get('cover_image') %}<div class="form-error">{{ errors['cover_image'] }}</div>{% end %}
+            </div>
+
+            <div class="form-group">
+                <label for="news-body">Post</label>
+                <textarea id="news-body" name="body" class="news-body-input" data-preview-url="/staff/news/preview" data-preview-target="news-preview">{{ form['body'] }}</textarea>
+                <details class="form-help news-markup-help">
+                    <summary>Formatting</summary>
+                    <p><code>## Heading</code>, <code>### Smaller heading</code>, <code>**bold**</code>, <code>*italic*</code>, <code>`code`</code>,
+                    <code>[link text](https://example.com)</code>, <code>![description](/static/img/picture.png)</code>,
+                    <code>- bullet</code>, <code>1. numbered</code>, <code>&gt; quote</code>. Leave a blank line between paragraphs.</p>
+                </details>
+                {% if errors.get('body') %}<div class="form-error">{{ errors['body'] }}</div>{% end %}
+            </div>
+
+            <div class="form-group">
+                <label class="checkbox"><input type="checkbox" name="pinned" value="1" {% if form['pinned'] %}checked{% end %}> Pin to the top of the news</label>
+            </div>
+
+            <div class="form-group news-schedule">
+                <label for="news-publish-at">Publish at <span class="muted">(UTC, for scheduling)</span></label>
+                <input type="datetime-local" id="news-publish-at" name="publish_at" value="{{ form['publish_at'] }}">
+                {% if errors.get('publish_at') %}<div class="form-error">{{ errors['publish_at'] }}</div>{% end %}
+            </div>
+
+            <div class="news-editor-actions">
+                <button class="btn btn-gold" type="submit" name="action" value="publish">{{ 'Save and keep published' if post_status == 'published' else 'Publish now' }}</button>
+                <button class="btn" type="submit" name="action" value="schedule">Schedule</button>
+                <button class="btn btn-secondary" type="submit" name="action" value="draft">{{ 'Unpublish to draft' if post_status != 'draft' else 'Save draft' }}</button>
+                <button class="btn btn-secondary" type="submit" name="action" value="preview">Preview</button>
+                {% if post %}
+                <a class="btn btn-danger" href="/staff/news/{{ post['id'] }}/delete">Delete</a>
+                {% end %}
+            </div>
+        </form>
+
+        <section class="news-editor-preview" aria-labelledby="news-preview-title" aria-live="polite">
+            <h2 id="news-preview-title" class="news-preview-label">Preview</h2>
+            <article class="panel news-post">
+                <h1 class="news-post-title" id="news-preview-heading">{{ form['title'] or 'Untitled post' }}</h1>
+                <div class="news-body" id="news-preview">
+                    {% raw render_markup(form['body']) %}
+                </div>
+            </article>
+        </section>
+    </div>
+</div>
+{% end %}
+
+{% block bottom_scripts %}
+<script src="{{ static_url("js/news-editor.js") }}"></script>
+{% end %}

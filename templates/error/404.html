@@ -1,6 +1,11 @@
-{% extends "base.html" %}
-{% block page-title %}Page Not Found{% end %}
-{% block error_contents %}
-<h1>Page Not Found</h1>
-<p>Sorry, but the page you were trying to view does not exist.</p>
+{% extends "../base.html" %}
+{% block page_title %}Page not found - {{ site_name }}{% end %}
+{% block content %}
+<div class="container-narrow">
+    <div class="panel error-panel">
+        <h1 class="panel-title">Page not found</h1>
+        <p>This page has sunk to Davy Jones' locker, or never existed at all.</p>
+        <p><a class="btn btn-gold" href="/">Back to port</a></p>
+    </div>
+</div>
 {% end %}

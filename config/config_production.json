@@ -1,14 +1,43 @@
 {
+    "site": {
+        "name": "Pirates Online Classic",
+        "url": "https://www.piratesclassic.com",
+        "notice": "",
+        "discord_url": "https://discord.gg/A3Aap5"
+    },
     "tornado": {
-        "cookie_secret": "_por7vvkwl%6i7=_0f58y@v6st_tcr4v1n2i2w_gdba0-&ew%j(zd#",
-        "port": 80,
-        "settings": {}
+        "cookie_secret": "",
+        "port": 8888,
+        "secure_cookies": true,
+        "xheaders": true,
+        "settings": {
+            "debug": false
+        }
+    },
+    "database": {
+        "path": "data/website.db"
+    },
+    "accounts": {
+        "session_seconds": 86400,
+        "remember_seconds": 2592000,
+        "require_email_verification": true
+    },
+    "mail": {
+        "enabled": true,
+        "host": "127.0.0.1",
+        "port": 25,
+        "username": "",
+        "password": "",
+        "use_tls": false,
+        "from_address": "Pirates Online Classic <noreply@piratesclassic.com>"
+    },
+    "game": {
+        "account_server_secret": "",
+        "rpc_url": "http://127.0.0.1:6484/PRPC2",
+        "gameserver": "127.0.0.1"
     },
     "logging": {
         "log_path": "logs/",
-        "file_logging": false
-    },
-    "cluster": {
-        "rpc_url": "http://127.0.0.1:6484/PRPC2"
+        "file_logging": true
     }
 }

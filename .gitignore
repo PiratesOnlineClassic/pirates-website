@@ -139,3 +139,8 @@ cython_debug/
 
 # Mac OS
 .DS_Store
+
+# This server's secrets and data
+config/local.json
+data/
+logs/

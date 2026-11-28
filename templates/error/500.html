@@ -1,6 +1,11 @@
-{% extends "base.html" %}
-{% block page-title %}Internal Error{% end %}
-{% block error_contents %}
-<h1>Internal Error</h1>
-<p>Sorry, but the page you were trying to view seems to be broken.</p>
+{% extends "../base.html" %}
+{% block page_title %}Something went wrong - {{ site_name }}{% end %}
+{% block content %}
+<div class="container-narrow">
+    <div class="panel error-panel">
+        <h1 class="panel-title">Something went wrong</h1>
+        <p>The crew has been alerted to a problem below decks. Please try again shortly.</p>
+        <p><a class="btn btn-gold" href="/">Back to port</a></p>
+    </div>
+</div>
 {% end %}

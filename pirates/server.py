@@ -1,22 +1,31 @@
 import os
 import time
 import logging
+import secrets
 import tornado.web
 import tornado.log
-import xmlrpc.client
 
-from tornado.options import define, options
-from pirates import module, page, site
+from pirates import db, module, page, pages
 
 
 class PiratesWebsiteApplication(tornado.web.Application):
     logger = logging.getLogger()
 
-    def __init__(self, config):
+    def __init__(self, config, database=None):
         self._config = config
         self.setup_logging()
 
-        # Initialize Tornado
+        # every section of the website registers it's pages and tables on import:
+        pages.load_all()
+
+        self.db = database or db.Database(self.config.get_value('database.path', default='data/website.db'))
+        self.game_cluster = None
+
+        cookie_secret = self.config.get_value('tornado.cookie_secret', default='')
+        if not cookie_secret:
+            self.logger.warning('No tornado.cookie_secret configured, sign ins will not survive a restart!')
+            cookie_secret = secrets.token_hex(32)
+
         self.logger.info('Loading %d pages...' % len(page.page_manager.pages))
         handlers = []
         for url in page.page_manager.pages:
@@ -25,24 +34,19 @@ class PiratesWebsiteApplication(tornado.web.Application):
 
         self.logger.info('Loading %d modules...' % len(module.module_manager.modules))
         settings = dict(
-            cookie_secret=self.config.get_value('tornado.cookie_secret', default=''),
+            cookie_secret=cookie_secret,
             template_path=os.path.join(os.path.dirname(__file__), "../templates"),
             static_path=os.path.join(os.path.dirname(__file__), "../static"),
             ui_modules=module.module_manager.modules,
             xsrf_cookies=True,
-            login_url="/auth/login",
+            xsrf_cookie_kwargs=dict(httponly=True, samesite='Lax',
+                secure=bool(self.config.get_value('tornado.secure_cookies', default=False))),
+            login_url="/account/login",
             default_handler_class=page.Website404Handler,
             **self.config.get_value('tornado.settings', default={})
         )
 
         tornado.web.Application.__init__(self, handlers, **settings)
-
-        # TODO:
-        # Initialize RPC connection
-        #rpc_url = self.config.get_value('cluster.rpc_url', default=None)
-        #if rpc_url is not None:
-        #    self.logger.info('Connecting to %s...' % rpc_url)
-        #    self.game_cluster = xmlrpc.client.ServerProxy(rpc_url)
 
     @property
     def config(self):
@@ -63,5 +67,5 @@ class PiratesWebsiteApplication(tornado.web.Application):
             log_path = '%s%s%s' % (log_path, os.sep, log_file)
 
             handler = logging.FileHandler(log_path)
-            handler.setFormatter(logging.Formatter('[%(levelname)1.1s %(asctime)s %(module)s:%(lineno)d]%(end_color)s %(message)s'))
+            handler.setFormatter(logging.Formatter('[%(levelname)1.1s %(asctime)s %(module)s:%(lineno)d] %(message)s'))
             self.logger.addHandler(handler)

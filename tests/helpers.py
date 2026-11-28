@@ -9,7 +9,7 @@ import urllib.parse
 
 from tornado.testing import AsyncHTTPTestCase
 
-from pirates import config, db, security, server
+from pirates import config, db, pages, security, server
 
 TEST_CONFIG = {
     'site': {'name': 'Pirates Online Classic', 'url': 'http://localhost', 'discord_url': '#'},
@@ -27,6 +27,8 @@ class WebsiteTestCase(AsyncHTTPTestCase):
 
     def get_app(self):
         settings = config.ConfigFile(TEST_CONFIG).merged(config.ConfigFile(self.config_overrides))
+        # every section registers its tables on import, so load them all before the database is made:
+        pages.load_all()
         self.database = db.Database(':memory:')
         self.cookies = {}
         return server.PiratesWebsiteApplication(settings, database=self.database)

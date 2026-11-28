@@ -28,6 +28,11 @@ def main():
     web_app = server.PiratesWebsiteApplication(config_object)
     web_app.listen(config_object.get_value('tornado.port', default=8888),
         xheaders=bool(config_object.get_value('tornado.xheaders', default=False)))
+
+    # start background work, such as polling the game's status, right away
+    # rather than when the first visitor arrives:
+    from pirates import page
+    page.run_start_hooks(web_app)
     tornado.ioloop.IOLoop.current().start()
     return 0
 

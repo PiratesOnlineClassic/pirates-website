@@ -176,7 +176,8 @@ class StaffDashboardTests(StatusTestCase):
         # moderators don't get the admin controls or the notice form:
         self.assertNotIn('/staff/game/message', body)
         self.assertNotIn('Post a notice', body)
-        self.assertIn('Nothing has been posted yet', body)
+        # the news section seeds its launch posts:
+        self.assertIn('Welcome Aboard, Pirates!', body)
 
     def test_admins_get_the_game_controls(self):
         self.sign_in(page.ACCESS_ADMIN)
@@ -186,9 +187,10 @@ class StaffDashboardTests(StatusTestCase):
         self.assertIn('Post a notice', body)
 
     def test_latest_news_when_the_news_table_exists(self):
-        self.database.execute('CREATE TABLE news_posts (id INTEGER PRIMARY KEY, title TEXT, published_at INTEGER)')
-        self.database.execute("INSERT INTO news_posts (title, published_at) VALUES ('Old <news>', 1)")
-        self.database.execute("INSERT INTO news_posts (title, published_at) VALUES ('Fresh news', 2)")
+        for slug, title, published_at in (('old', 'Old <news>', db.now() + 10), ('fresh', 'Fresh news', db.now() + 20)):
+            self.database.execute("INSERT INTO news_posts (title, slug, category, status, created_at, updated_at, "
+                "published_at) VALUES (?, ?, 'announcement', 'published', ?, ?, ?)",
+                (title, slug, db.now(), db.now(), published_at))
         self.sign_in(page.ACCESS_MODERATOR)
         body = self.body(self.get('/staff'))
         self.assertIn('Old &lt;news&gt;', body)

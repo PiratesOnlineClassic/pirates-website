@@ -1,0 +1,31 @@
+{% extends "../base.html" %}
+{% block page_title %}Reset password - {{ site_name }}{% end %}
+{% block page_css %}<link rel="stylesheet" href="{{ static_url("css/account.css") }}">{% end %}
+{% block content %}
+<div class="container-narrow">
+    <div class="page-header">
+        <h1>Choose a new password</h1>
+    </div>
+    <div class="panel">
+        {% if invalid %}
+        <div class="alert alert-danger" role="alert">This reset link is invalid, has already been used or has expired. Links work once, for one hour.</div>
+        <p><a class="btn btn-gold" href="/account/forgot">Send a new link</a></p>
+        {% else %}
+        <form class="form" method="post" action="{{ request.path }}">
+            {% module xsrf_form_html() %}
+            <div class="form-group">
+                <label for="password">New password</label>
+                <input type="password" id="password" name="password" minlength="10" autocomplete="new-password" required autofocus>
+            </div>
+            <div class="form-group">
+                <label for="confirm_password">Confirm new password</label>
+                <input type="password" id="confirm_password" name="confirm_password" autocomplete="new-password" required>
+                <div class="form-help">At least 10 characters. Every device signed in to your account will be signed out.</div>
+                {% if errors.get('password') %}<div class="form-error">{{ errors['password'] }}</div>{% end %}
+            </div>
+            <button type="submit" class="btn btn-gold btn-block">Change my password</button>
+        </form>
+        {% end %}
+    </div>
+</div>
+{% end %}

@@ -1,0 +1,24 @@
+{% extends "../base.html" %}
+{% block page_title %}Forgot password - {{ site_name }}{% end %}
+{% block page_css %}<link rel="stylesheet" href="{{ static_url("css/account.css") }}">{% end %}
+{% block content %}
+<div class="container-narrow">
+    <div class="page-header">
+        <h1>Forgot your password?</h1>
+        <p>It happens to the best of pirates.</p>
+    </div>
+    <div class="panel">
+        <p>Enter the email address on your account and we'll send you a link to choose a new password.</p>
+        <form class="form" method="post" action="/account/forgot" novalidate>
+            {% module xsrf_form_html() %}
+            <div class="form-group">
+                <label for="email">Email address</label>
+                <input type="email" id="email" name="email" value="{{ values.get('email', '') }}" autocomplete="email" required>
+                {% if errors.get('email') %}<div class="form-error">{{ errors['email'] }}</div>{% end %}
+            </div>
+            <button type="submit" class="btn btn-gold btn-block">Send me a reset link</button>
+        </form>
+        <p class="account-alt"><a href="/account/login">Back to sign in</a></p>
+    </div>
+</div>
+{% end %}

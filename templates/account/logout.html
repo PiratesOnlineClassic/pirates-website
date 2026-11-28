@@ -1,0 +1,16 @@
+{% extends "../base.html" %}
+{% block page_title %}Sign out - {{ site_name }}{% end %}
+{% block page_css %}<link rel="stylesheet" href="{{ static_url("css/account.css") }}">{% end %}
+{% block content %}
+<div class="container-narrow">
+    <div class="panel">
+        <h1 class="panel-title">Sign out</h1>
+        <p>Sign out of {{ current_user['username'] }} on this device?</p>
+        <form method="post" action="/account/logout" class="account-actions">
+            {% module xsrf_form_html() %}
+            <button type="submit" class="btn btn-gold">Sign out</button>
+            <a class="btn btn-secondary" href="/account">Stay signed in</a>
+        </form>
+    </div>
+</div>
+{% end %}

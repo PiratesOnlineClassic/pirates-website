@@ -1,0 +1,15 @@
+{% extends "../base.html" %}
+{% block page_title %}Account banned - {{ site_name }}{% end %}
+{% block page_css %}<link rel="stylesheet" href="{{ static_url("css/account.css") }}">{% end %}
+{% block content %}
+<div class="container-narrow">
+    <div class="panel">
+        <h1 class="panel-title">This account is banned</h1>
+        <p>The account <strong>{{ banned_user['username'] }}</strong> has been banned from {{ site_name }}.</p>
+        <div class="alert alert-danger">
+            <strong>Reason:</strong> {{ banned_user['ban_reason'] or 'No reason was given.' }}
+        </div>
+        <p class="muted">If you think this is a mistake, contact the staff team on our <a href="{{ handler.config.get_value('site.discord_url', default='#') }}" rel="noopener">Discord</a>.</p>
+    </div>
+</div>
+{% end %}

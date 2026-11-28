@@ -1,0 +1,91 @@
+{% extends "../base.html" %}
+{% block page_title %}{{ target['username'] }} - Staff - {{ site_name }}{% end %}
+{% block page_css %}<link rel="stylesheet" href="{{ static_url("css/account.css") }}">{% end %}
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1>{{ target['username'] }}</h1>
+        <p><a href="/staff">Staff</a> &rsaquo; <a href="/staff/users">Users</a> &rsaquo; {{ target['username'] }}</p>
+    </div>
+    <div class="grid grid-2">
+        <section class="panel">
+            <h2 class="panel-title">Account</h2>
+            <dl class="account-details">
+                <dt>Id</dt><dd>{{ target['id'] }}</dd>
+                <dt>Username</dt><dd>{{ target['username'] }}</dd>
+                <dt>Email</dt>
+                <dd>{{ target['email'] }}
+                    {% if target['email_verified'] %}<span class="badge badge-success">Verified</span>{% else %}<span class="badge badge-muted">Unverified</span>{% end %}</dd>
+                <dt>Access</dt><dd>{{ access_name(target['access_level']) }} ({{ target['access_level'] }})</dd>
+                <dt>Joined</dt><dd>{{ format_timestamp(target['created_at']) }}</dd>
+                <dt>Last sign in</dt><dd>{{ format_timestamp(target['last_login_at']) }}</dd>
+                <dt>Active sessions</dt><dd>{{ session_count }}</dd>
+                <dt>Status</dt>
+                <dd>{% if target['banned'] %}<span class="badge badge-danger">Banned</span> {{ target['ban_reason'] }}{% else %}<span class="badge badge-success">In good standing</span>{% end %}</dd>
+            </dl>
+        </section>
+        <section class="panel">
+            <h2 class="panel-title">Actions</h2>
+            {% if not can_moderate %}
+            <p class="muted">You can't change this account: it's yours, or its access level is the same as or higher than yours.</p>
+            {% else %}
+            {% if target['banned'] %}
+            <form class="form" method="post" action="/staff/users/{{ target['id'] }}/unban">
+                {% module xsrf_form_html() %}
+                <div class="form-group">
+                    <label for="unban-reason">Note (optional)</label>
+                    <input type="text" id="unban-reason" name="reason" maxlength="500">
+                </div>
+                <button type="submit" class="btn btn-gold">Unban</button>
+            </form>
+            {% else %}
+            <form class="form" method="post" action="/staff/users/{{ target['id'] }}/ban">
+                {% module xsrf_form_html() %}
+                <div class="form-group">
+                    <label for="ban-reason">Ban reason</label>
+                    <input type="text" id="ban-reason" name="reason" maxlength="500" required>
+                    <div class="form-help">The player sees this when they try to sign in. Banning signs them out everywhere.</div>
+                </div>
+                <button type="submit" class="btn btn-danger">Ban</button>
+            </form>
+            {% end %}
+            {% if can_change_access %}
+            <form class="form staff-access" method="post" action="/staff/users/{{ target['id'] }}/access">
+                {% module xsrf_form_html() %}
+                <div class="form-group">
+                    <label for="access_level">Access level</label>
+                    <select id="access_level" name="access_level">
+                        {% for level in access_levels %}
+                        <option value="{{ level }}"{% if level == target['access_level'] %} selected{% end %}>{{ access_name(level) }} ({{ level }})</option>
+                        {% end %}
+                    </select>
+                </div>
+                <button type="submit" class="btn">Change access level</button>
+            </form>
+            {% end %}
+            {% end %}
+        </section>
+    </div>
+    <section class="panel account-sessions">
+        <h2 class="panel-title">Staff history</h2>
+        <div class="table-scroll">
+            <table class="table">
+                <thead><tr><th>When</th><th>Staff</th><th>Action</th><th>Details</th></tr></thead>
+                <tbody>
+                    {% for entry in audit %}
+                    <tr>
+                        <td>{{ format_timestamp(entry['created_at']) }}</td>
+                        <td>{{ entry['staff_username'] }}</td>
+                        <td>{{ entry['action'] }}</td>
+                        <td>{{ entry['details'] }}</td>
+                    </tr>
+                    {% end %}
+                    {% if not audit %}
+                    <tr><td colspan="4" class="muted">No staff actions yet.</td></tr>
+                    {% end %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+{% end %}

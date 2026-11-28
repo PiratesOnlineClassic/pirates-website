@@ -1,0 +1,59 @@
+{% extends "../base.html" %}
+{% block page_title %}Join the crew - {{ site_name }}{% end %}
+{% block page_css %}<link rel="stylesheet" href="{{ static_url("css/account.css") }}">{% end %}
+{% block content %}
+<div class="container-narrow">
+    <div class="page-header">
+        <h1>Join the crew</h1>
+        <p>Make a free account to set sail in {{ site_name }}.</p>
+    </div>
+    <div class="panel">
+        {% if errors.get('form') %}
+        <div class="alert alert-danger" role="alert">{{ errors['form'] }}</div>
+        {% end %}
+        <form class="form" method="post" action="/account/register" novalidate>
+            {% module xsrf_form_html() %}
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" value="{{ values.get('username', '') }}"
+                       maxlength="20" autocomplete="username" autocapitalize="off" spellcheck="false" required
+                       aria-describedby="username-help"{% if errors.get('username') %} aria-invalid="true"{% end %}>
+                <div class="form-help" id="username-help">3 to 20 letters, numbers or underscores. This is how you sign in, your pirate gets their own name in game.</div>
+                {% if errors.get('username') %}<div class="form-error">{{ errors['username'] }}</div>{% end %}
+            </div>
+            <div class="form-group">
+                <label for="email">Email address</label>
+                <input type="email" id="email" name="email" value="{{ values.get('email', '') }}"
+                       maxlength="254" autocomplete="email" required{% if errors.get('email') %} aria-invalid="true"{% end %}>
+                <div class="form-help">We'll send a link to verify it. We never share it.</div>
+                {% if errors.get('email') %}<div class="form-error">{{ errors['email'] }}</div>{% end %}
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" minlength="10" autocomplete="new-password"
+                           required{% if errors.get('password') %} aria-invalid="true"{% end %}>
+                </div>
+                <div class="form-group">
+                    <label for="confirm_password">Confirm password</label>
+                    <input type="password" id="confirm_password" name="confirm_password" autocomplete="new-password" required>
+                </div>
+            </div>
+            <div class="form-group">
+                <div class="form-help">At least 10 characters. A few random words make a strong one.</div>
+                {% if errors.get('password') %}<div class="form-error">{{ errors['password'] }}</div>{% end %}
+            </div>
+            <div class="form-group">
+                <label class="checkbox"><input type="checkbox" name="age" value="1"{% if values.get('age') %} checked{% end %}> I am 13 years of age or older.</label>
+                {% if errors.get('age') %}<div class="form-error">{{ errors['age'] }}</div>{% end %}
+            </div>
+            <div class="form-group">
+                <label class="checkbox"><input type="checkbox" name="agree" value="1"{% if values.get('agree') %} checked{% end %}> I agree to the <a href="/terms" target="_blank">Terms of Service</a> and the <a href="/rules" target="_blank">Code of Conduct</a>.</label>
+                {% if errors.get('agree') %}<div class="form-error">{{ errors['agree'] }}</div>{% end %}
+            </div>
+            <button type="submit" class="btn btn-gold btn-block">Create my account</button>
+        </form>
+        <p class="account-alt">Already have an account? <a href="/account/login">Sign in</a></p>
+    </div>
+</div>
+{% end %}

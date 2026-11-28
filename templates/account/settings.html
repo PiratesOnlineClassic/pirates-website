@@ -1,0 +1,56 @@
+{% extends "../base.html" %}
+{% block page_title %}Account settings - {{ site_name }}{% end %}
+{% block page_css %}<link rel="stylesheet" href="{{ static_url("css/account.css") }}">{% end %}
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1>Account settings</h1>
+    </div>
+    {% include "_nav.html" %}
+    <div class="grid grid-2">
+        <section class="panel">
+            <h2 class="panel-title">Change email</h2>
+            <p>Your email is <strong>{{ user['email'] }}</strong>. We'll send your new address a link to verify it.</p>
+            <form class="form" method="post" action="/account/settings" novalidate>
+                {% module xsrf_form_html() %}
+                <input type="hidden" name="action" value="email">
+                <div class="form-group">
+                    <label for="email">New email address</label>
+                    <input type="email" id="email" name="email" value="{{ values.get('email', '') }}" autocomplete="email" maxlength="254" required>
+                    {% if errors.get('email') %}<div class="form-error">{{ errors['email'] }}</div>{% end %}
+                </div>
+                <div class="form-group">
+                    <label for="email_password">Current password</label>
+                    <input type="password" id="email_password" name="email_password" autocomplete="current-password" required>
+                    {% if errors.get('email_password') %}<div class="form-error">{{ errors['email_password'] }}</div>{% end %}
+                </div>
+                <button type="submit" class="btn btn-gold">Change email</button>
+            </form>
+        </section>
+        <section class="panel">
+            <h2 class="panel-title">Change password</h2>
+            <p>Changing your password signs you out everywhere else.</p>
+            <form class="form" method="post" action="/account/settings">
+                {% module xsrf_form_html() %}
+                <input type="hidden" name="action" value="password">
+                <div class="form-group">
+                    <label for="current_password">Current password</label>
+                    <input type="password" id="current_password" name="current_password" autocomplete="current-password" required>
+                    {% if errors.get('current_password') %}<div class="form-error">{{ errors['current_password'] }}</div>{% end %}
+                </div>
+                <div class="form-group">
+                    <label for="new_password">New password</label>
+                    <input type="password" id="new_password" name="new_password" minlength="10" autocomplete="new-password" required>
+                    <div class="form-help">At least 10 characters.</div>
+                </div>
+                <div class="form-group">
+                    <label for="confirm_password">Confirm new password</label>
+                    <input type="password" id="confirm_password" name="confirm_password" autocomplete="new-password" required>
+                    {% if errors.get('new_password') %}<div class="form-error">{{ errors['new_password'] }}</div>{% end %}
+                </div>
+                <button type="submit" class="btn btn-gold">Change password</button>
+            </form>
+        </section>
+    </div>
+</div>
+{% end %}

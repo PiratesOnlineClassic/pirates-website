@@ -1,0 +1,52 @@
+{% extends "../base.html" %}
+{% block page_title %}Users - Staff - {{ site_name }}{% end %}
+{% block page_css %}<link rel="stylesheet" href="{{ static_url("css/account.css") }}">{% end %}
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1>Users</h1>
+        <p><a href="/staff">Staff</a> &rsaquo; Users</p>
+    </div>
+    <section class="panel">
+        <form class="form staff-search" method="get" action="/staff/users" role="search">
+            <div class="form-group">
+                <label for="q">Search by username, email or id</label>
+                <input type="search" id="q" name="q" value="{{ search }}" maxlength="100">
+            </div>
+            <button type="submit" class="btn btn-gold">Search</button>
+        </form>
+        <p class="muted">{{ total }} account{{ '' if total == 1 else 's' }}{% if search %} matching "{{ search }}"{% end %}.</p>
+        <div class="table-scroll">
+            <table class="table">
+                <thead>
+                    <tr><th>Id</th><th>Username</th><th>Email</th><th>Access</th><th>Joined</th><th>Status</th></tr>
+                </thead>
+                <tbody>
+                    {% for row in users %}
+                    <tr>
+                        <td>{{ row['id'] }}</td>
+                        <td><a href="/staff/users/{{ row['id'] }}">{{ row['username'] }}</a></td>
+                        <td>{{ row['email'] }}</td>
+                        <td>{{ access_name(row['access_level']) }}</td>
+                        <td>{{ format_timestamp(row['created_at'], with_time=False) }}</td>
+                        <td>
+                            {% if row['banned'] %}<span class="badge badge-danger">Banned</span>{% end %}
+                            {% if not row['email_verified'] %}<span class="badge badge-muted">Unverified</span>{% end %}
+                        </td>
+                    </tr>
+                    {% end %}
+                    {% if not users %}
+                    <tr><td colspan="6" class="muted">No accounts found.</td></tr>
+                    {% end %}
+                </tbody>
+            </table>
+        </div>
+        {% if page_number > 1 or has_next %}
+        <nav class="pagination" aria-label="Pages">
+            {% if page_number > 1 %}<a class="btn btn-small btn-secondary" href="/staff/users?q={{ url_escape(search) }}&amp;page={{ page_number - 1 }}">Previous</a>{% end %}
+            {% if has_next %}<a class="btn btn-small btn-secondary" href="/staff/users?q={{ url_escape(search) }}&amp;page={{ page_number + 1 }}">Next</a>{% end %}
+        </nav>
+        {% end %}
+    </section>
+</div>
+{% end %}

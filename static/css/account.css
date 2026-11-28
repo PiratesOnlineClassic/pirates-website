@@ -1,0 +1,69 @@
+/*
+ * Accounts: sign in, registration, the account manager, the play page and staff
+ * user management. Components (panels, buttons, forms...) come from main.css.
+ */
+
+.account-alt { text-align: center; margin: 16px 0 0; }
+
+.account-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 20px;
+    margin-bottom: 24px;
+    padding: 10px 16px;
+    background: rgba(26, 17, 8, .75);
+    border-radius: var(--radius);
+}
+.account-nav a { color: var(--parchment); font-family: var(--font-display); font-size: 1.15rem; text-decoration: none; }
+.account-nav a:hover, .account-nav a.active { color: var(--gold-light); }
+
+.account-unverified { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+.account-unverified form { margin: 0; }
+
+.account-details { display: grid; grid-template-columns: max-content 1fr; gap: 6px 20px; margin: 0 0 16px; }
+.account-details dt { font-weight: 700; }
+.account-details dd { margin: 0; overflow-wrap: anywhere; }
+.account-details .badge { margin-left: 6px; }
+
+.account-play { display: flex; flex-direction: column; justify-content: center; text-align: center; }
+.account-play-help { font-size: .9rem; margin-bottom: 0; }
+
+.account-sessions { margin-top: 24px; }
+.account-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 16px; }
+.account-actions form { margin: 0; }
+
+.account-danger-zone { border-color: var(--danger); }
+
+.table-scroll { overflow-x: auto; }
+
+.play-token { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.play-token code {
+    flex: 1;
+    min-width: 0;
+    padding: 10px 12px;
+    background: #fffaf0;
+    border: 2px dashed var(--gold);
+    border-radius: var(--radius);
+    font-size: .85rem;
+    overflow-wrap: anywhere;
+    user-select: all;
+}
+
+.launch-command { margin-bottom: 12px; }
+.launch-command summary { cursor: pointer; font-weight: 700; padding: 4px 0; }
+.launch-command pre {
+    margin: 8px 0;
+    padding: 12px;
+    background: var(--wood);
+    color: var(--parchment);
+    border-radius: var(--radius);
+    font-size: .8rem;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.copied { filter: brightness(1.2); }
+
+.staff-search { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+.staff-search .form-group { flex: 1; min-width: 220px; margin-bottom: 0; }
+.staff-access { margin-top: 24px; padding-top: 16px; border-top: 2px solid var(--parchment-dark); }

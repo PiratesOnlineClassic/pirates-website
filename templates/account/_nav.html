@@ -1,0 +1,7 @@
+<nav class="account-nav" aria-label="Account">
+    <a href="/account" class="{{ 'active' if request.path == '/account' else '' }}">Overview</a>
+    <a href="/play" class="{{ 'active' if request.path == '/play' else '' }}">Play</a>
+    <a href="/account/settings" class="{{ 'active' if request.path == '/account/settings' else '' }}">Settings</a>
+    <a href="/account/delete" class="{{ 'active' if request.path == '/account/delete' else '' }}">Delete account</a>
+    <a href="/account/logout">Sign out</a>
+</nav>

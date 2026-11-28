@@ -1,0 +1,72 @@
+{% extends "../base.html" %}
+{% block page_title %}Your account - {{ site_name }}{% end %}
+{% block page_css %}<link rel="stylesheet" href="{{ static_url("css/account.css") }}">{% end %}
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1>Ahoy, {{ user['username'] }}</h1>
+        <p>Your {{ site_name }} account.</p>
+    </div>
+    {% include "_nav.html" %}
+    {% if not user['email_verified'] %}{% include "_unverified.html" %}{% end %}
+    <div class="grid grid-2">
+        <section class="panel">
+            <h2 class="panel-title">Account</h2>
+            <dl class="account-details">
+                <dt>Username</dt>
+                <dd>{{ user['username'] }}
+                    {% if user['access_level'] > ACCESS_PLAYER %}<span class="badge badge-warning">{{ access_name(user['access_level']) }}</span>{% end %}
+                </dd>
+                <dt>Email</dt>
+                <dd>{{ user['email'] }}
+                    {% if user['email_verified'] %}<span class="badge badge-success">Verified</span>{% else %}<span class="badge badge-danger">Not verified</span>{% end %}
+                </dd>
+                <dt>Member since</dt>
+                <dd>{{ format_timestamp(user['created_at'], with_time=False) }}</dd>
+                <dt>Last sign in</dt>
+                <dd>{{ format_timestamp(user['last_login_at']) }}</dd>
+            </dl>
+            <p><a class="btn btn-secondary btn-small" href="/account/settings">Change email or password</a></p>
+        </section>
+        <section class="panel panel-dark account-play">
+            <h2 class="panel-title">Ready to set sail?</h2>
+            <p>Get a play token and launch the game. Each token works for 30 minutes.</p>
+            <p><a class="btn btn-gold" href="/play">Play now</a></p>
+            <p class="account-play-help">Don't have the game yet? <a href="/download">Download it here</a>.</p>
+        </section>
+    </div>
+    <section class="panel account-sessions">
+        <h2 class="panel-title">Where you're signed in</h2>
+        <div class="table-scroll">
+            <table class="table">
+                <thead>
+                    <tr><th>Device</th><th>IP address</th><th>Signed in</th><th>Expires</th></tr>
+                </thead>
+                <tbody>
+                    {% for session in sessions %}
+                    <tr>
+                        <td>{{ describe_device(session['user_agent']) }}
+                            {% if session['token_hash'] == current_session %}<span class="badge badge-success">This device</span>{% end %}</td>
+                        <td>{{ session['ip'] or 'Unknown' }}</td>
+                        <td>{{ format_timestamp(session['created_at']) }}</td>
+                        <td>{{ format_timestamp(session['expires_at']) }}</td>
+                    </tr>
+                    {% end %}
+                </tbody>
+            </table>
+        </div>
+        <div class="account-actions">
+            {% if len(sessions) > 1 %}
+            <form method="post" action="/account/sessions/end-others">
+                {% module xsrf_form_html() %}
+                <button type="submit" class="btn btn-secondary btn-small">Sign out other sessions</button>
+            </form>
+            {% end %}
+            <form method="post" action="/account/logout">
+                {% module xsrf_form_html() %}
+                <button type="submit" class="btn btn-small">Sign out on this device</button>
+            </form>
+        </div>
+    </section>
+</div>
+{% end %}

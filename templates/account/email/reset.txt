@@ -1,0 +1,10 @@
+{% autoescape None %}Ahoy {{ username }},
+
+Someone asked to reset the password for your {{ site_name }} account. To choose a new password, open this link:
+
+{{ link }}
+
+The link works once, for one hour. If you didn't ask for this, you can ignore this email and your password won't change.
+
+Fair winds,
+The {{ site_name }} crew

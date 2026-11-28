@@ -1,0 +1,35 @@
+{% extends "../base.html" %}
+{% block page_title %}Sign in - {{ site_name }}{% end %}
+{% block page_css %}<link rel="stylesheet" href="{{ static_url("css/account.css") }}">{% end %}
+{% block content %}
+<div class="container-narrow">
+    <div class="page-header">
+        <h1>Sign in</h1>
+        <p>Welcome back, sailor.</p>
+    </div>
+    <div class="panel">
+        {% if errors.get('form') %}
+        <div class="alert alert-danger" role="alert">{{ errors['form'] }}</div>
+        {% end %}
+        <form class="form" method="post" action="/account/login">
+            {% module xsrf_form_html() %}
+            {% if next_url %}<input type="hidden" name="next" value="{{ next_url }}">{% end %}
+            <div class="form-group">
+                <label for="username">Username or email</label>
+                <input type="text" id="username" name="username" value="{{ values.get('username', '') }}"
+                       autocomplete="username" autocapitalize="off" spellcheck="false" required autofocus>
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" autocomplete="current-password" required>
+                <div class="form-help"><a href="/account/forgot">Forgot your password?</a></div>
+            </div>
+            <div class="form-group">
+                <label class="checkbox"><input type="checkbox" name="remember" value="1"{% if values.get('remember') %} checked{% end %}> Keep me signed in on this device for 30 days</label>
+            </div>
+            <button type="submit" class="btn btn-gold btn-block">Sign in</button>
+        </form>
+        <p class="account-alt">New to {{ site_name }}? <a href="/account/register">Make a free account</a></p>
+    </div>
+</div>
+{% end %}

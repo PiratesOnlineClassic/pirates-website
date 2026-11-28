@@ -1,0 +1,8 @@
+<div class="alert alert-warning account-unverified" role="status">
+    <span>Your email address <strong>{{ current_user['email'] }}</strong> isn't verified yet{% if handler.require_verification %}, verify it to play{% end %}. Check your inbox for the link.</span>
+    <form method="post" action="/account/resend-verification">
+        {% module xsrf_form_html() %}
+        <input type="hidden" name="next" value="{{ request.path }}">
+        <button type="submit" class="btn btn-small">Resend the link</button>
+    </form>
+</div>

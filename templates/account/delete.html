@@ -1,0 +1,30 @@
+{% extends "../base.html" %}
+{% block page_title %}Delete account - {{ site_name }}{% end %}
+{% block page_css %}<link rel="stylesheet" href="{{ static_url("css/account.css") }}">{% end %}
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1>Delete your account</h1>
+    </div>
+    {% include "_nav.html" %}
+    <section class="panel account-danger-zone">
+        <h2 class="panel-title">This can't be undone</h2>
+        <p>Deleting <strong>{{ user['username'] }}</strong> removes your website account and signs you out everywhere. You won't be able to sign in to the game with it again, and the username may be taken by someone else.</p>
+        <form class="form" method="post" action="/account/delete">
+            {% module xsrf_form_html() %}
+            <div class="form-group">
+                <label for="password">Your password</label>
+                <input type="password" id="password" name="password" autocomplete="current-password" required>
+                {% if errors.get('password') %}<div class="form-error">{{ errors['password'] }}</div>{% end %}
+            </div>
+            <div class="form-group">
+                <label for="confirm">Type DELETE to confirm</label>
+                <input type="text" id="confirm" name="confirm" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
+                {% if errors.get('confirm') %}<div class="form-error">{{ errors['confirm'] }}</div>{% end %}
+            </div>
+            <button type="submit" class="btn btn-danger">Delete my account forever</button>
+            <a class="btn btn-secondary" href="/account">Keep my account</a>
+        </form>
+    </section>
+</div>
+{% end %}

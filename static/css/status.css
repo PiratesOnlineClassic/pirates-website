@@ -1,0 +1,41 @@
+/*
+ * The server status page (templates/status/status.html), on top of main.css.
+ */
+
+.status-notices { margin-bottom: 24px; }
+.status-notice-when { font-size: .95rem; margin-top: 2px; }
+.status-notice-body { margin: 8px 0 0; color: var(--ink); white-space: pre-line; }
+
+.status-state {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-family: var(--font-display);
+    font-size: 2.2rem;
+    line-height: 1.1;
+    margin: 0 0 12px;
+}
+
+.status-light {
+    flex: none;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 2px solid rgba(0, 0, 0, .35);
+    background: #8a7b63;
+}
+.status-state-online .status-light { background: #4f9a33; box-shadow: 0 0 10px rgba(79, 154, 51, .8); }
+.status-state-offline .status-light { background: var(--danger); }
+.status-state-online { color: var(--success); }
+.status-state-offline { color: var(--danger); }
+.status-state-unknown { color: var(--ink-soft); }
+
+.status-population { font-size: 1.1rem; margin: 0 0 12px; }
+.status-population-count { font-family: var(--font-display); font-size: 1.8rem; color: var(--wood); }
+
+.status-checked { font-size: .9rem; margin: 0; }
+
+.status-districts .table td:nth-child(2) { font-variant-numeric: tabular-nums; }
+
+.status-api { color: var(--parchment); text-align: center; margin-top: 24px; text-shadow: 0 1px 4px rgba(0, 0, 0, .6); }
+.status-api a { color: var(--gold-light); }

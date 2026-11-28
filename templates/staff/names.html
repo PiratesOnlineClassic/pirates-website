@@ -1,0 +1,90 @@
+{% extends "../base.html" %}
+{% block page_title %}{{ site_name }} | Name Queue{% end %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ static_url("css/staff.css") }}">
+{% end %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1>Name Queue</h1>
+        <p>{{ total }} typed name{{ '' if total == 1 else 's' }} waiting for review, oldest first.</p>
+    </div>
+
+    {% set names_section = 'queue' %}
+    {% include "names_nav.html" %}
+
+    <section class="panel">
+        {% if requests %}
+        <form method="post" action="/staff/names/review" class="staff-names-form">
+            {% module xsrf_form_html() %}
+            <!-- the default button, so pressing enter in a reason box doesn't approve the ticked names: -->
+            <button type="submit" name="action" value="none" hidden tabindex="-1" aria-hidden="true"></button>
+            <div class="staff-bulk">
+                <label class="checkbox"><input type="checkbox" class="staff-select-all" aria-controls="staff-names-table"> Select all</label>
+                <div class="form-group">
+                    <label class="sr-only" for="bulk-reason">Reason for rejecting the ticked names</label>
+                    <input id="bulk-reason" type="text" name="reason" maxlength="200" placeholder="Reason for rejecting the ticked names (optional)">
+                </div>
+                <button class="btn btn-gold btn-small" type="submit" name="action" value="approve">Approve ticked</button>
+                <button class="btn btn-danger btn-small" type="submit" name="action" value="reject">Reject ticked</button>
+            </div>
+
+            <div class="staff-table-wrap">
+                <table class="table staff-table" id="staff-names-table">
+                    <thead>
+                        <tr>
+                            <th scope="col"><span class="sr-only">Select</span></th>
+                            <th scope="col">Name</th>
+                            <th scope="col">Avatar</th>
+                            <th scope="col">Waiting</th>
+                            <th scope="col">Reject reason</th>
+                            <th scope="col"><span class="sr-only">Actions</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for request in requests %}
+                        <tr>
+                            <td><input type="checkbox" name="ids" value="{{ request['id'] }}" aria-label="Select {{ request['name'] }}"></td>
+                            <td>
+                                <span class="staff-name">{{ request['name'] }}</span>
+                                {% if matches[request['id']] %}
+                                <span class="badge badge-danger" title="Contains {{ ', '.join(matches[request['id']]) }}">Blacklisted word</span>
+                                {% end %}
+                            </td>
+                            <td><a href="/staff/names/history?q={{ url_escape(str(request['avatar_id'])) }}">{{ request['avatar_id'] }}</a></td>
+                            <td class="staff-nowrap" title="{{ format_timestamp(request['created_at']) }}">{{ format_age(request['created_at'], now) }}</td>
+                            <td>
+                                <label class="sr-only" for="reason-{{ request['id'] }}">Reason for rejecting {{ request['name'] }}</label>
+                                <input class="staff-input-small" id="reason-{{ request['id'] }}" type="text" name="reason-{{ request['id'] }}" maxlength="200" placeholder="Optional">
+                            </td>
+                            <td class="staff-actions">
+                                <button class="btn btn-gold btn-small" type="submit" name="action" value="approve:{{ request['id'] }}">Approve</button>
+                                <button class="btn btn-danger btn-small" type="submit" name="action" value="reject:{{ request['id'] }}">Reject</button>
+                            </td>
+                        </tr>
+                        {% end %}
+                    </tbody>
+                </table>
+            </div>
+        </form>
+        {% if total > len(requests) %}
+        <p class="muted">Showing the oldest {{ len(requests) }}, review these to see the rest.</p>
+        {% end %}
+        {% else %}
+        <p class="muted">The queue is empty, every typed name has been reviewed.</p>
+        {% end %}
+    </section>
+</div>
+{% end %}
+
+{% block bottom_scripts %}
+<script>
+    document.querySelectorAll('.staff-select-all').forEach(function (toggle) {
+        toggle.addEventListener('change', function () {
+            toggle.form.querySelectorAll('input[name="ids"]').forEach(function (box) { box.checked = toggle.checked; });
+        });
+    });
+</script>
+{% end %}

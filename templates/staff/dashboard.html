@@ -1,0 +1,214 @@
+{% extends "../base.html" %}
+{% block page_title %}{{ site_name }} | Staff{% end %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ static_url("css/staff.css") }}">
+{% end %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1>Staff</h1>
+        <p>Ahoy, {{ current_user['username'] }}.</p>
+    </div>
+
+    <nav class="staff-nav" aria-label="Staff">
+        <a class="btn btn-gold btn-small" href="/staff/names">Name queue{% if counts['pending_names'] %} <span class="staff-nav-count">{{ counts['pending_names'] }}</span>{% end %}</a>
+        <a class="btn btn-small" href="/staff/users">Users</a>
+        <a class="btn btn-small" href="/staff/news">News</a>
+        <a class="btn btn-small" href="/staff/names/history">Name history</a>
+        <a class="btn btn-small" href="/staff/names/blacklist">Name blacklist</a>
+        <a class="btn btn-small" href="/status">Status page</a>
+    </nav>
+
+    <section class="staff-stats" aria-label="At a glance">
+        <a class="panel staff-stat" href="/staff/names">
+            <span class="staff-stat-value">{{ counts['pending_names'] }}</span>
+            <span class="staff-stat-label">name{{ '' if counts['pending_names'] == 1 else 's' }} waiting for review</span>
+        </a>
+        <a class="panel staff-stat" href="/staff/users">
+            <span class="staff-stat-value">{{ counts['users'] }}</span>
+            <span class="staff-stat-label">registered account{{ '' if counts['users'] == 1 else 's' }}</span>
+        </a>
+        <div class="panel staff-stat">
+            <span class="staff-stat-value">{{ counts['sessions'] }}</span>
+            <span class="staff-stat-label">sign in{{ '' if counts['sessions'] == 1 else 's' }} in the last 24 hours</span>
+        </div>
+        <div class="panel staff-stat">
+            {% if status is None %}
+            <span class="staff-stat-value staff-stat-muted">&ndash;</span>
+            <span class="staff-stat-label">{{ 'checking the game…' if game_enabled else 'game.rpc_url is not set' }}</span>
+            {% elif status['online'] %}
+            <span class="staff-stat-value staff-stat-online">{{ status['population'] }}</span>
+            <span class="staff-stat-label">pirate{{ '' if status['population'] == 1 else 's' }} online</span>
+            {% else %}
+            <span class="staff-stat-value staff-stat-offline">Offline</span>
+            <span class="staff-stat-label">the game can't be reached</span>
+            {% end %}
+        </div>
+    </section>
+
+    <div class="grid grid-2">
+        <section class="panel" id="game" aria-labelledby="staff-game-title">
+            <h2 class="panel-title" id="staff-game-title">The game</h2>
+            {% if status is None %}
+            <p class="muted">{{ 'The website has not heard from the game yet.' if game_enabled else 'The website is not connected to the game, set game.rpc_url.' }}</p>
+            {% else %}
+            <p>
+                {% if status['online'] %}<span class="badge badge-success">Online</span>{% else %}<span class="badge badge-danger">Offline</span>{% end %}
+                <span class="muted">checked {{ format_age(status['updated_at'], now) }}</span>
+            </p>
+            {% if status['districts'] %}
+            <table class="table staff-table">
+                <thead><tr><th scope="col">District</th><th scope="col">Pirates</th><th scope="col">Status</th></tr></thead>
+                <tbody>
+                    {% for district in status['districts'] %}
+                    <tr><td>{{ district['name'] }}</td><td>{{ district['population'] }}</td><td>{{ district['status'] }}</td></tr>
+                    {% end %}
+                </tbody>
+            </table>
+            {% end %}
+            {% end %}
+
+            {% if has_access(ACCESS_ADMIN) %}
+            <h3 class="staff-subtitle">System message</h3>
+            <form class="form" method="post" action="/staff/game/message">
+                {% module xsrf_form_html() %}
+                <div class="form-group">
+                    <label for="system-message">Message to every pirate in every district</label>
+                    <textarea id="system-message" name="message" class="staff-textarea-short" maxlength="{{ SYSTEM_MESSAGE_MAX_LENGTH }}" required></textarea>
+                </div>
+                <label class="checkbox"><input type="checkbox" name="confirm" value="yes" required> I'm sure, send it to everyone</label>
+                <button class="btn btn-gold" type="submit">Send system message</button>
+            </form>
+
+            <h3 class="staff-subtitle">Kick</h3>
+            <form class="form" method="post" action="/staff/game/kick">
+                {% module xsrf_form_html() %}
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="kick-type">Who</label>
+                        <select id="kick-type" name="target_type">
+                            <option value="avatar">A pirate, by avatar id</option>
+                            <option value="channel">A channel</option>
+                            <option value="everyone">Everyone (maintenance)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="kick-target">Avatar id or channel</label>
+                        <input id="kick-target" type="text" name="target" inputmode="numeric" pattern="[0-9]*">
+                        <div class="form-help">Not needed to kick everyone.</div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="kick-message">Message they see</label>
+                    <input id="kick-message" type="text" name="message" maxlength="200" placeholder="You have been logged out by an administrator.">
+                </div>
+                <label class="checkbox"><input type="checkbox" name="confirm" value="yes" required> I'm sure, disconnect them</label>
+                <button class="btn btn-danger" type="submit">Kick</button>
+            </form>
+            {% end %}
+        </section>
+
+        <div class="stack">
+            <section class="panel" id="notices" aria-labelledby="staff-notices-title">
+                <h2 class="panel-title" id="staff-notices-title">Maintenance notices</h2>
+                {% if notices %}
+                <ul class="staff-list">
+                    {% for notice in notices %}
+                    <li>
+                        <div>
+                            <strong>{{ notice['title'] }}</strong>
+                            {% if notice['starts_at'] <= now %}<span class="badge badge-warning">Showing</span>{% else %}<span class="badge badge-muted">Upcoming</span>{% end %}
+                            <div class="muted">{{ format_timestamp(notice['starts_at']) }}{% if notice['ends_at'] %} to {{ format_timestamp(notice['ends_at']) }}{% else %}, until removed{% end %}</div>
+                        </div>
+                        {% if has_access(ACCESS_GAME_MASTER) %}
+                        <form method="post" action="/staff/notices">
+                            {% module xsrf_form_html() %}
+                            <input type="hidden" name="action" value="delete">
+                            <input type="hidden" name="id" value="{{ notice['id'] }}">
+                            <button class="btn btn-secondary btn-small" type="submit">Remove</button>
+                        </form>
+                        {% end %}
+                    </li>
+                    {% end %}
+                </ul>
+                {% else %}
+                <p class="muted">No maintenance is planned.</p>
+                {% end %}
+
+                {% if has_access(ACCESS_GAME_MASTER) %}
+                <h3 class="staff-subtitle">Post a notice</h3>
+                <form class="form" method="post" action="/staff/notices">
+                    {% module xsrf_form_html() %}
+                    <input type="hidden" name="action" value="add">
+                    <div class="form-group">
+                        <label for="notice-title">Title</label>
+                        <input id="notice-title" type="text" name="title" maxlength="120" required placeholder="Servers down for an update">
+                    </div>
+                    <div class="form-group">
+                        <label for="notice-body">Details</label>
+                        <textarea id="notice-body" name="body" class="staff-textarea-short" maxlength="2000"></textarea>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="notice-starts">Starts (UTC)</label>
+                            <input id="notice-starts" type="datetime-local" name="starts_at">
+                            <div class="form-help">Empty for right away.</div>
+                        </div>
+                        <div class="form-group">
+                            <label for="notice-ends">Ends (UTC)</label>
+                            <input id="notice-ends" type="datetime-local" name="ends_at">
+                            <div class="form-help">Empty to show it until removed.</div>
+                        </div>
+                    </div>
+                    <button class="btn btn-gold" type="submit">Post notice</button>
+                </form>
+                {% end %}
+            </section>
+
+            <section class="panel" aria-labelledby="staff-news-title">
+                <h2 class="panel-title" id="staff-news-title">Latest news</h2>
+                {% if news %}
+                <ul class="staff-list">
+                    {% for post in news %}
+                    <li><span>{{ post['title'] }}</span>{% if post['posted_at'] %}<span class="muted">{{ format_timestamp(post['posted_at'], with_time=False) }}</span>{% end %}</li>
+                    {% end %}
+                </ul>
+                {% else %}
+                <p class="muted">Nothing has been posted yet.</p>
+                {% end %}
+                <a class="btn btn-secondary btn-small" href="/staff/news">Manage news</a>
+            </section>
+        </div>
+    </div>
+
+    <section class="panel staff-audit" id="audit" aria-labelledby="staff-audit-title">
+        <h2 class="panel-title" id="staff-audit-title">Audit log</h2>
+        {% if audit_rows %}
+        <div class="staff-table-wrap">
+            <table class="table staff-table">
+                <thead><tr><th scope="col">When</th><th scope="col">Who</th><th scope="col">Action</th><th scope="col">Target</th><th scope="col">Details</th></tr></thead>
+                <tbody>
+                    {% for row in audit_rows %}
+                    <tr>
+                        <td class="staff-nowrap" title="{{ format_timestamp(row['created_at']) }}">{{ format_age(row['created_at'], now) }}</td>
+                        <td>{{ row['username'] or 'unknown' }}</td>
+                        <td><code>{{ row['action'] }}</code></td>
+                        <td>{{ row['target'] }}</td>
+                        <td>{{ row['details'] }}</td>
+                    </tr>
+                    {% end %}
+                </tbody>
+            </table>
+        </div>
+        <nav class="pagination" aria-label="Audit log pages">
+            {% if audit_page > 1 %}<a class="btn btn-secondary btn-small" href="/staff?audit_page={{ audit_page - 1 }}#audit">Newer</a>{% end %}
+            {% if audit_more %}<a class="btn btn-secondary btn-small" href="/staff?audit_page={{ audit_page + 1 }}#audit">Older</a>{% end %}
+        </nav>
+        {% else %}
+        <p class="muted">No staff actions have been taken yet.</p>
+        {% end %}
+    </section>
+</div>
+{% end %}

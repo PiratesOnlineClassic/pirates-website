@@ -1,0 +1,6 @@
+<nav class="staff-nav" aria-label="Staff">
+    <a class="btn btn-small" href="/staff">Dashboard</a>
+    <a class="btn btn-small {{ 'btn-gold' if names_section == 'queue' else '' }}" href="/staff/names">Name queue</a>
+    <a class="btn btn-small {{ 'btn-gold' if names_section == 'history' else '' }}" href="/staff/names/history">Name history</a>
+    <a class="btn btn-small {{ 'btn-gold' if names_section == 'blacklist' else '' }}" href="/staff/names/blacklist">Name blacklist</a>
+</nav>

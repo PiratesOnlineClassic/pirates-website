@@ -34,10 +34,21 @@
     "game": {
         "account_server_secret": "",
         "rpc_url": "http://127.0.0.1:6484/PRPC2",
-        "gameserver": "127.0.0.1"
+        "gameserver": "127.0.0.1",
+        "server_version": "pirates-dev"
     },
     "logging": {
         "log_path": "logs/",
         "file_logging": false
+    },
+    "launcher": {
+        "version": "2.0.0",
+        "minimum_version": "2.0.0",
+        "report_bug_url": "",
+        "manifest_urls": {
+            "windows": "https://download.piratesclassic.com/windows/manifest.json",
+            "mac": "https://download.piratesclassic.com/mac/manifest.json",
+            "linux": "https://download.piratesclassic.com/linux/manifest.json"
+        }
     }
 }

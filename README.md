@@ -3,7 +3,7 @@
 Pirates Online Classic
 =================================================
 The official website for Pirates Online Classic, the fan revival of Disney's Pirates of the Caribbean Online:
-accounts, the play token the game signs in with, news, server status, name approvals and staff tools.
+accounts, game sign-in, news, server status, name approvals and staff tools.
 
 ## Running it
 
@@ -86,8 +86,7 @@ rpc-port 6484
 rpc-whitelist-ip <the website's address>
 ```
 
-* Players sign in to the site and get a play token from `/play`. It's what the game client reads from `POC_TOKEN`,
-  and the game's UberDOG decrypts it with the shared secret. Tokens last 30 minutes.
+* Players sign in to the launcher, which handles game authentication automatically.
 * Typed pirate names are sent to `/api/csm/names/...` and wait in the staff name queue at `/staff/names`.
 * The site polls the UberDOG's RPC server at `game.rpc_url` (`http://<host>:6484/PRPC2`) every 30 seconds for
   `/status`, `/api/status` and the home page.

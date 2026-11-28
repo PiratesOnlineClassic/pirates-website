@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block page_title %}Help &amp; FAQ - {{ site_name }}{% end %}
-{% block page_description %}Answers to common questions about {{ site_name }}: accounts, downloading, the play token, game controls, troubleshooting and reporting problems.{% end %}
+{% block page_description %}Answers to common questions about {{ site_name }}: accounts, downloading, signing in, game controls, troubleshooting and reporting problems.{% end %}
 
 {% block page_css %}
 <link rel="stylesheet" href="{{ static_url("css/help.css") }}">
@@ -20,7 +20,7 @@
         <label for="help-filter" class="help-search-label">Search the FAQ</label>
         <div class="help-search-field">
             <svg class="help-search-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15 15l6 6" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
-            <input type="search" id="help-filter" placeholder="Try &ldquo;token&rdquo;, &ldquo;password&rdquo; or &ldquo;ship&rdquo;" autocomplete="off"
+            <input type="search" id="help-filter" placeholder="Try &ldquo;launcher&rdquo;, &ldquo;password&rdquo; or &ldquo;ship&rdquo;" autocomplete="off"
                 data-filter="#faq" data-filter-items=".faq" data-filter-empty="#faq-empty" data-filter-status="#faq-status">
         </div>
         <p class="help-search-status" id="faq-status" role="status" aria-live="polite"></p>
@@ -34,7 +34,7 @@
                     <li><a href="#getting-started">Getting started</a></li>
                     <li><a href="#accounts">Your account</a></li>
                     <li><a href="#downloading">Downloading &amp; installing</a></li>
-                    <li><a href="#play-token">Signing in &amp; the play token</a></li>
+                    <li><a href="#signing-in">Signing in</a></li>
                     <li><a href="#playing">Playing the game</a></li>
                     <li><a href="#troubleshooting">Troubleshooting</a></li>
                     <li><a href="#reporting">Reporting bugs &amp; players</a></li>
@@ -158,30 +158,24 @@
                 </details>
             </section>
 
-            <section class="faq-group" id="play-token" data-filter-group aria-labelledby="play-token-title">
-                <h2 class="faq-group-title" id="play-token-title">Signing in &amp; the play token</h2>
+            <section class="faq-group" id="signing-in" data-filter-group aria-labelledby="signing-in-title">
+                <h2 class="faq-group-title" id="signing-in-title">Signing in</h2>
                 <details class="faq">
-                    <summary>What is a play token?</summary>
+                    <summary>How do I sign in to the game?</summary>
                     <div class="faq-answer">
-                        <p>A play token is a short-lived pass that logs the game into your account without giving it your password. The launcher gets a fresh token automatically after updating. You can also get one by signing in on this website and opening <a href="/play">Play</a>.</p>
+                        <p>Open the launcher, sign in with your account, and press Play. The launcher downloads and updates the game automatically.</p>
                     </div>
                 </details>
                 <details class="faq">
-                    <summary>My token was rejected, or the game says my login failed.</summary>
+                    <summary>The game says my login failed.</summary>
                     <div class="faq-answer">
-                        <p>Each token only lasts <strong>30 minutes</strong>. Restart the launcher and sign in again to get a fresh token. If that still fails, check the <a href="/status">server status</a> page in case the game is down for maintenance.</p>
+                        <p>Restart the launcher and sign in again. If that still fails, check the <a href="/status">server status</a> page in case the game is down for maintenance.</p>
                     </div>
                 </details>
                 <details class="faq">
-                    <summary>Can I share my token or my account?</summary>
+                    <summary>Can I share my account?</summary>
                     <div class="faq-answer">
-                        <p>No. Anyone with your token can log in as you until it expires. Staff will <strong>never</strong> ask for your password or your play token; if someone does, they're trying to steal your account. Please report them.</p>
-                    </div>
-                </details>
-                <details class="faq">
-                    <summary>Do I need a new token every time?</summary>
-                    <div class="faq-answer">
-                        <p>Yes. The launcher gets a new one automatically each time you start the game.</p>
+                        <p>No. Keep your sign-in credentials private. Staff will <strong>never</strong> ask for them; if someone does, please report them.</p>
                     </div>
                 </details>
             </section>

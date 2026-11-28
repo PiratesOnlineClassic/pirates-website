@@ -501,25 +501,27 @@ def decrypt_like_the_game(token, account_server_secret):
 
 class PlayTests(AccountTestCase):
 
-    def play_token(self, body):
-        match = re.search(r'<code id="play-token">([^<]+)</code>', body)
-        self.assertIsNotNone(match, body)
-        return match.group(1)
-
     def test_play_needs_a_sign_in(self):
         response = self.get('/play')
         self.assertEqual(response.code, 302)
         self.assertEqual(response.headers['Location'], '/account/login?next=%2Fplay')
 
-    def test_play_token_decrypts_the_way_the_game_reads_it(self):
-        user_id = self.create_user(access_level=300)
-        self.sign_in_as(user_id)
-        response = self.get('/play')
+    def test_play_page_only_directs_players_to_the_launcher(self):
+        self.sign_in_as(self.create_user())
+        with mock.patch.object(security, 'make_play_token', side_effect=AssertionError('unexpected token')):
+            response = self.get('/play')
         self.assertEqual(response.code, 200)
         self.assertEqual(response.headers['Cache-Control'], 'no-store')
         body = self.body(response)
-        token = self.play_token(body)
+        self.assertIn('Get the launcher', body)
+        self.assertNotIn('POC_TOKEN', body)
+        self.assertNotIn('POC_GAMESERVER', body)
+        self.assertNotIn('play-token', body)
+        self.assertNotIn('pirates.piratesbase.PiratesStart', body)
 
+    def test_play_token_decrypts_the_way_the_game_reads_it(self):
+        user_id = self.create_user(access_level=300)
+        token = security.make_play_token('test-account-secret', user_id, 300)
         decoded = decrypt_like_the_game(token, 'test-account-secret')
         self.assertEqual(decoded['userid'], user_id)
         self.assertEqual(decoded['accesslevel'], 300)
@@ -527,19 +529,8 @@ class PlayTests(AccountTestCase):
         with self.assertRaises(Exception):
             decrypt_like_the_game(token, 'a-different-secret')
 
-        # launch commands for each system, with the token and the game server:
-        self.assertIn('set "POC_TOKEN=%s"' % token, body)
-        self.assertIn('$env:POC_GAMESERVER = "127.0.0.1"', body)
-        self.assertIn('export POC_TOKEN="%s"' % token, body)
-        self.assertNotIn(token, response.effective_url)
-        self.assertIn('30 minutes', body)
-        self.assertIn('data-copy="play-token"', body)
-
     def test_long_secrets_are_truncated_like_the_game_does(self):
-        self._app.config._dictionary['game'] = dict(self._app.config['game'],
-            account_server_secret='a-very-long-account-server-secret')
-        self.sign_in_as(self.create_user())
-        token = self.play_token(self.body(self.get('/play')))
+        token = security.make_play_token('a-very-long-account-server-secret', self.create_user(), 100)
         self.assertEqual(decrypt_like_the_game(token, 'a-very-long-account-server-secret')['accesslevel'], 100)
 
     def test_unverified_players_cant_play_when_verification_is_required(self):
@@ -561,7 +552,7 @@ class PlayTests(AccountTestCase):
         self.sign_in_as(self.create_user())
         response = self.get('/play')
         self.assertEqual(response.code, 503)
-        self.assertIn('Play tokens are unavailable', self.body(response))
+        self.assertIn('Game sign-in is unavailable', self.body(response))
 
 
 class StaffTests(AccountTestCase):

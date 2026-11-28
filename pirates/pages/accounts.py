@@ -1,6 +1,6 @@
 """
 Accounts: registering, email verification, signing in and out, password resets,
-the account manager, the play token page and staff user management.
+the account manager, the play page and staff user management.
 """
 
 import collections
@@ -836,13 +836,10 @@ class PlayHandler(AccountHandlerBase):
 
         if problem:
             self.set_status(403 if problem != 'unavailable' else 503)
-            self.render('account/play.html', user=user, problem=problem, play_token=None)
+            self.render('account/play.html', user=user, problem=problem)
             return
 
-        self.render('account/play.html', user=user, problem=None,
-            play_token=security.make_play_token(secret, user['id'], user['access_level']),
-            expires_at=db.now() + PLAY_TOKEN_SECONDS,
-            gameserver=self.config.get_value('game.gameserver', default='127.0.0.1'))
+        self.render('account/play.html', user=user, problem=None)
 
 
 class StaffHandlerBase(AccountHandlerBase):

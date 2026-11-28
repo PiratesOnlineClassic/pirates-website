@@ -101,8 +101,9 @@ class HelpPageTests(WebsiteTestCase):
         body = self.body(self.get('/help'))
         self.assertIn('data-filter="#faq"', body)
         self.assertGreater(body.count('<details class="faq"'), 20)
-        for text in ('play token', 'Shift</kbd>+<kbd>F2', 'Discord'):
+        for text in ('Signing in', 'Shift</kbd>+<kbd>F2', 'Discord'):
             self.assertIn(text, body)
+        self.assertNotIn('play token', body.lower())
 
 
 class StyleGuideTests(WebsiteTestCase):

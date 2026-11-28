@@ -5,7 +5,7 @@
 <div class="container">
     <div class="page-header">
         <h1>Set sail</h1>
-        <p>Launch {{ site_name }} with a play token from your account.</p>
+        <p>Start your adventure with the {{ site_name }} launcher.</p>
     </div>
     {% include "_nav.html" %}
 
@@ -27,59 +27,16 @@
     </div>
     {% elif problem == 'unavailable' %}
     <div class="panel">
-        <h2 class="panel-title">Play tokens are unavailable</h2>
-        <div class="alert alert-warning">The game servers aren't connected to the website right now, so we can't make play tokens. Please try again later, and check <a href="/status">the server status</a>.</div>
+        <h2 class="panel-title">Game sign-in is unavailable</h2>
+        <div class="alert alert-warning">Game sign-in is unavailable right now. Please try again later and check <a href="/status">the server status</a>.</div>
     </div>
     {% else %}
-    <div class="grid grid-2">
-        <section class="panel">
-            <h2 class="panel-title">1. Get the game</h2>
-            <p>If you haven't already, <a href="/download">download and install {{ site_name }}</a>.</p>
-            <h2 class="panel-title">2. Copy your play token</h2>
-            <p>Your play token signs you in to the game as <strong>{{ user['username'] }}</strong>. Keep it secret, anyone with it can play as you until it expires.</p>
-            <div class="play-token">
-                <code id="play-token">{{ play_token }}</code>
-                <button type="button" class="btn btn-gold btn-small" data-copy="play-token">Copy token</button>
-            </div>
-            <p class="form-help" data-expires="{{ expires_at }}">This token expires at {{ format_timestamp(expires_at) }} (30 minutes). <a href="/play">Get a new token</a> any time.</p>
-        </section>
-        <section class="panel">
-            <h2 class="panel-title">3. Launch the game</h2>
-            <p>Open a terminal in your game folder and run the commands for your computer. The game reads your token from <code>POC_TOKEN</code> and the server from <code>POC_GAMESERVER</code>.</p>
-            <details class="launch-command" open>
-                <summary>Windows (Command Prompt)</summary>
-                <pre id="launch-windows">set "POC_TOKEN={{ play_token }}"
-set "POC_GAMESERVER={{ gameserver }}"
-ppython -m pirates.piratesbase.PiratesStart</pre>
-                <button type="button" class="btn btn-small" data-copy="launch-windows">Copy commands</button>
-            </details>
-            <details class="launch-command">
-                <summary>Windows (PowerShell)</summary>
-                <pre id="launch-powershell">$env:POC_TOKEN = "{{ play_token }}"
-$env:POC_GAMESERVER = "{{ gameserver }}"
-ppython -m pirates.piratesbase.PiratesStart</pre>
-                <button type="button" class="btn btn-small" data-copy="launch-powershell">Copy commands</button>
-            </details>
-            <details class="launch-command">
-                <summary>macOS (Terminal)</summary>
-                <pre id="launch-macos">export DYLD_LIBRARY_PATH="$(pwd)/Libraries.bundle"
-export DYLD_FRAMEWORK_PATH="Frameworks"
-export POC_TOKEN="{{ play_token }}"
-export POC_GAMESERVER="{{ gameserver }}"
-python3 -m pirates.piratesbase.PiratesStart</pre>
-                <button type="button" class="btn btn-small" data-copy="launch-macos">Copy commands</button>
-            </details>
-            <details class="launch-command">
-                <summary>Linux (Terminal)</summary>
-                <pre id="launch-linux">export POC_TOKEN="{{ play_token }}"
-export POC_GAMESERVER="{{ gameserver }}"
-python3 -m pirates.piratesbase.PiratesStart</pre>
-                <button type="button" class="btn btn-small" data-copy="launch-linux">Copy commands</button>
-            </details>
-            <p class="form-help">Token expired before you launched? Just <a href="/play">get a new one</a>. Need help? See the <a href="/help">help page</a>.</p>
-        </section>
-    </div>
+    <section class="panel">
+        <h2 class="panel-title">Ready to play?</h2>
+        <p>Download and open the launcher, sign in with your account, and press <strong>Play</strong>. The launcher installs and updates the game automatically.</p>
+        <p><a class="btn btn-gold" href="/download">Get the launcher</a></p>
+        <p class="form-help">Need help? See the <a href="/help">help page</a>.</p>
+    </section>
     {% end %}
 </div>
 {% end %}
-{% block bottom_scripts %}<script src="{{ static_url("js/account.js") }}"></script>{% end %}

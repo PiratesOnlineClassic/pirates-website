@@ -3,7 +3,7 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <script>document.documentElement.className = document.documentElement.className.replace('no-js', 'js');</script>
+        <script src="{{ static_url("js/js-detect.js") }}"></script>
         <title>{% block page_title %}{{ site_name }}{% end %}</title>
         <meta name="description" content="{% block page_description %}A fan-made revival of Disney's Pirates of the Caribbean Online. Set sail for free today!{% end %}">
         <meta name="author" content="{{ site_name }}">

@@ -641,9 +641,10 @@ kbd {
 .panel-dark .form-help, .panel-sea .form-help { color: var(--on-dark-soft); }
 .panel-dark .form-error, .panel-sea .form-error { color: #ff9f8a; }
 
-.checkbox { display: flex; gap: 10px; align-items: flex-start; }
-.checkbox label, label.checkbox { display: flex; gap: 10px; font-weight: normal; margin: 0; cursor: pointer; }
-.checkbox input[type=checkbox], .checkbox input[type=radio] { width: 20px; height: 20px; margin: 3px 0 0; flex: none; accent-color: var(--gold-dark); cursor: pointer; }
+/* the box sits in the label's left gutter, so text and links in the label wrap as one paragraph */
+.checkbox, .checkbox label, .form-group label.checkbox { display: block; position: relative; padding-left: 30px; font-weight: normal; margin: 0; cursor: pointer; }
+.checkbox label { padding-left: 0; position: static; }
+.checkbox input[type=checkbox], .checkbox input[type=radio] { position: absolute; left: 0; top: 3px; width: 20px; height: 20px; margin: 0; accent-color: var(--gold-dark); cursor: pointer; }
 
 /* ------------------------------------------------------------------ messages */
 

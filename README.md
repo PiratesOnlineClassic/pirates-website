@@ -73,6 +73,9 @@ one-use links are logged; only use that mode for local development.
 python3 -m pytest -q
 ```
 
+GitHub Actions runs them on every push. Pushing a version tag such as `v1.0.0`
+also publishes a GitHub Release once the tests pass.
+
 ## Connecting the game
 
 The site is the game's account server. In the game's `config/server.prc`:

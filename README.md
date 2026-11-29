@@ -82,14 +82,29 @@ accountdb-type remote
 account-server-endpoint https://<site>/api/csm/
 account-server-secret <the same value as game.account_server_secret>
 want-rpc-server #t
+rpc-hostname <private-interface-reachable-by-the-website>
 rpc-port 6484
 rpc-whitelist-ip <the website's address>
 ```
 
-* Players sign in to the launcher, which handles game authentication automatically.
+* Players sign in to the launcher, which passes their username as `POC_USERNAME`
+  and the separate website-issued token as `POC_TOKEN`. UberDOG signs a JSON POST
+  containing both to `/api/csm/auth/verify`. Its signature covers the timestamp,
+  a newline and the exact request body. The website checks its stored token hash,
+  30-minute expiry, matching username, current ban/verification state and access.
+  Tokens may be reused until expiry, but account changes revoke them. Neither
+  tokens nor the shared secret should be logged. Deploy the matching launcher,
+  client and UberDOG alongside this endpoint; old token-as-username clients
+  cannot authenticate. Use HTTPS with certificate verification for this endpoint
+  and protect the client-agent connection carrying the bearer token.
 * Typed pirate names are sent to `/api/csm/names/...` and wait in the staff name queue at `/staff/names`.
 * The site polls the UberDOG's RPC server at `game.rpc_url` (`http://<host>:6484/PRPC2`) every 30 seconds for
   `/status`, `/api/status` and the home page.
+  Online requires at least one live AI district, not just a running UberDOG.
+  AI heartbeats run every 15 seconds and expire in UberDOG after 60 seconds.
+  Expired website caches are unavailable. A website on another host cannot reach
+  the default `rpc-hostname 127.0.0.1`: bind to a reachable private interface or
+  use a tunnel, allow the website's source IP and firewall the RPC port.
 * `/api/launcher/info` includes up to five published news posts. A news database
   or import failure is logged and returns `news: null` instead of an empty list.
 

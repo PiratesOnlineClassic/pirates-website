@@ -45,10 +45,11 @@ db.register_schema('accounts', [
 
 TOKEN_VERIFY = 'verify'
 TOKEN_RESET = 'reset'
+TOKEN_PLAY = 'play'
 VERIFY_TOKEN_SECONDS = 48 * 3600
 RESET_TOKEN_SECONDS = 3600
 
-# the game rejects a play token older than its account-token-expiration:
+# The website verifies play tokens for the UberDOG:
 PLAY_TOKEN_SECONDS = 1800
 
 USERNAME_PATTERN = re.compile(r'^[A-Za-z0-9_]{3,20}$')
@@ -338,7 +339,18 @@ class AccountHandlerBase(page.WebsiteHandlerBase):
         self.limiters['login_account'].hit(key)
         return False
 
-    # emailed tokens:
+    # Account tokens:
+
+    def issue_play_token(self, user, secret):
+        token = security.make_play_token(secret, user['id'], user['access_level'])
+        now = db.now()
+        with self.db.transaction() as database:
+            database.execute('DELETE FROM account_tokens WHERE purpose = ? AND expires_at <= ?', (TOKEN_PLAY, now))
+            database.execute(
+                'INSERT INTO account_tokens (token_hash, user_id, purpose, email, created_at, expires_at) '
+                'VALUES (?, ?, ?, ?, ?, ?)',
+                (security.hash_token(token), user['id'], TOKEN_PLAY, user['email'], now, now + PLAY_TOKEN_SECONDS))
+        return token
 
     def issue_token(self, user_id, purpose, email, lifetime):
         """Replaces a user's token for this purpose with a new one, returning it."""
@@ -673,7 +685,8 @@ class ResetPasswordHandler(AccountHandlerBase):
             # following the emailed link proves they own the address too:
             database.execute('UPDATE users SET password_hash = ?, email_verified = 1 WHERE id = ?',
                 (password_hash, row['id']))
-            database.execute('DELETE FROM account_tokens WHERE user_id = ? AND purpose = ?', (row['id'], TOKEN_RESET))
+            database.execute('DELETE FROM account_tokens WHERE user_id = ? AND purpose IN (?, ?)',
+                (row['id'], TOKEN_RESET, TOKEN_PLAY))
             database.execute('DELETE FROM sessions WHERE user_id = ?', (row['id'],))
 
         self.limiters['login_account'].reset('user:%d' % row['id'])
@@ -779,7 +792,8 @@ class AccountSettingsHandler(AccountHandlerBase):
 
         self.db.execute('UPDATE users SET password_hash = ? WHERE id = ?',
             (await self.hash_password(password), user['id']))
-        self.db.execute('DELETE FROM account_tokens WHERE user_id = ? AND purpose = ?', (user['id'], TOKEN_RESET))
+        self.db.execute('DELETE FROM account_tokens WHERE user_id = ? AND purpose IN (?, ?)',
+            (user['id'], TOKEN_RESET, TOKEN_PLAY))
         self.end_other_sessions(user['id'])
         self.send_account_email(user['email'], 'Your password was changed', 'account/email/password_changed.txt',
             username=user['username'])

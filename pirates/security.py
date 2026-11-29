@@ -55,8 +55,7 @@ def hash_token(token):
 
 
 def _account_server_key(secret):
-    # matches ClientServicesManagerUD.RemoteAccountDB.lookup's handling of
-    # account-server-secret: truncated, or padded with 0x80 then zeros...
+    # Preserve the existing play-token key padding.
     key = secret.encode('utf-8')
     if len(key) > AES.block_size:
         key = key[:AES.block_size]
@@ -70,10 +69,9 @@ def _account_server_key(secret):
 
 def make_play_token(secret, user_id, access_level, paid_access=None, timestamp=None):
     """
-    Builds the play token the game's UberDOG accepts with accountdb-type remote
-    (see ClientServicesManagerUD.RemoteAccountDB.lookup): base64 of a random IV
-    followed by the AES-128-CBC encrypted JSON token, zero padded. The game
-    rejects it once it's older than account-token-expiration (30 minutes).
+    Builds the existing play-token format: base64 of a random IV followed by
+    AES-128-CBC encrypted JSON, zero padded. The launcher endpoint registers its
+    hash for website verification; decryption alone does not authenticate it.
     """
 
     token = {
@@ -98,12 +96,15 @@ def read_play_token(secret, play_token):
     return json.loads(cipher.decrypt(raw[AES.block_size:]).replace(b'\x00', b'').decode('utf-8'))
 
 
-def sign_csm_request(secret, timestamp):
-    """The X-CSM-Signature the game's UberDOG sends with its account server requests."""
-    return hmac.new(secret.encode('utf-8'), str(timestamp).encode('utf-8'), hashlib.sha256).hexdigest()
+def sign_csm_request(secret, timestamp, body=None):
+    """Sign the timestamp, and optionally a newline plus the exact request body."""
+    message = str(timestamp).encode('utf-8')
+    if body is not None:
+        message += b'\n' + body
+    return hmac.new(secret.encode('utf-8'), message, hashlib.sha256).hexdigest()
 
 
-def verify_csm_request(secret, timestamp, signature, max_age=300):
+def verify_csm_request(secret, timestamp, signature, max_age=300, body=None):
     """Checks a request from the game's UberDOG (see ClientServicesManagerUD.executeHttpRequest)."""
     try:
         timestamp = int(timestamp)
@@ -113,4 +114,4 @@ def verify_csm_request(secret, timestamp, signature, max_age=300):
     if abs(time.time() - timestamp) > max_age:
         return False
 
-    return hmac.compare_digest(sign_csm_request(secret, timestamp), signature or '')
+    return hmac.compare_digest(sign_csm_request(secret, timestamp, body), signature or '')

@@ -224,14 +224,16 @@ class GameCluster(object):
     async def _poll(self):
         status = {'online': False, 'population': 0, 'districts': [], 'updated_at': int(time.time())}
         try:
-            await self.call('cluster.ping', 'pong')
-            status['online'] = True
+            ping = await self.call('cluster.ping', 'pong')
+            if ping.get('response') != 'pong':
+                raise GameClusterError('The game server returned an invalid ping response.')
             shards = await self.call('districtTracker.getShards')
+            if not isinstance(shards.get('districts'), dict):
+                raise GameClusterError('The game server returned invalid district status.')
             status['districts'] = parse_districts(shards.get('districts'))
+            status['online'] = bool(status['districts'])
         except GameClusterError as e:
-            if status['online']:
-                logger.warning('Could not get the game\'s districts: %s' % e)
-            elif self.status is None or self.status['online']:
+            if self.status is None or self.status['online']:
                 logger.warning('The game server is offline: %s' % e)
 
         status['population'] = sum(district['population'] for district in status['districts'])
@@ -277,6 +279,8 @@ def get_cached_status(application):
 
     cluster = getattr(application, 'game_cluster', None)
     if cluster is None or cluster.status is None:
+        return None
+    if time.time() - cluster.status['updated_at'] > cluster.interval * 2 + cluster.timeout * 2:
         return None
 
     status = dict(cluster.status)

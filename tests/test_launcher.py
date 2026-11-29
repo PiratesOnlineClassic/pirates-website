@@ -3,7 +3,7 @@ import sqlite3
 import urllib.parse
 from unittest.mock import patch
 
-from pirates import security
+from pirates import db, security
 from pirates.pages import launcher
 from tests.helpers import WebsiteTestCase
 
@@ -36,6 +36,7 @@ class LauncherLoginTests(LauncherApiTestCase):
             self.assertEqual(body['gameserver'], 'game.example.test')
             self.assertEqual(body['username'], 'jacksparrow')
             self.assertEqual(body['expiresIn'], 1800)
+            self.assertLessEqual(len(body['token']), 256)
             token = security.read_play_token('test-account-secret', body['token'])
             self.assertEqual((token['userid'], token['accesslevel']), (user_id, 300))
 
@@ -99,6 +100,85 @@ class LauncherUnavailableTests(LauncherApiTestCase):
         response, body = self.login('jacksparrow', 'correct horse battery')
         self.assertEqual(response.code, 503)
         self.assertEqual(body['errorCode'], launcher.ERROR_UNAVAILABLE)
+
+
+class GameAuthenticationTests(LauncherApiTestCase):
+    config_overrides = dict(LauncherApiTestCase.config_overrides,
+                            accounts={'require_email_verification': True})
+
+    def setUp(self):
+        super().setUp()
+        self.user_id = self.create_user('captain', access_level=300)
+        _, self.credentials = self.login('captain', 'correct horse battery')
+
+    def verify(self, username='captain', token=None, timestamp=None, sign_body=True):
+        body = json.dumps({'username': username, 'token': token or self.credentials['token']}).encode()
+        timestamp = str(db.now() if timestamp is None else timestamp)
+        signature = security.sign_csm_request('test-account-secret', timestamp, body if sign_body else None)
+        response = self.post_json('/api/csm/auth/verify', body, headers={
+            'X-CSM-Timestamp': timestamp, 'X-CSM-Signature': signature})
+        return response, json.loads(response.body)
+
+    def test_issued_token_matches_username_and_current_access(self):
+        self.database.execute('UPDATE users SET access_level = 100 WHERE id = ?', (self.user_id,))
+        response, result = self.verify()
+        self.assertEqual(response.code, 200)
+        self.assertEqual(result, {'success': True, 'username': 'captain', 'userId': self.user_id,
+                                  'accessLevel': 100})
+        self.assertEqual(self.verify()[0].code, 200)
+        stored = self.database.query_one("SELECT token_hash FROM account_tokens WHERE purpose = 'play'")
+        self.assertEqual(stored['token_hash'], security.hash_token(self.credentials['token']))
+
+    def test_wrong_username_unissued_and_modified_tokens_are_rejected(self):
+        for username, token in (
+                ('someoneelse', self.credentials['token']),
+                ('captain', security.make_play_token('test-account-secret', self.user_id, 600)),
+                ('captain', self.credentials['token'][:-4] + 'AAAA')):
+            with self.subTest(username=username, token_kind=token == self.credentials['token']):
+                response, result = self.verify(username, token)
+                self.assertEqual(response.code, 401)
+                self.assertFalse(result['success'])
+                self.assertNotIn('userId', result)
+
+    def test_expired_token_and_newly_banned_account_are_rejected(self):
+        self.database.execute('UPDATE account_tokens SET expires_at = ?', (db.now() - 1,))
+        self.assertEqual(self.verify()[0].code, 401)
+        _, self.credentials = self.login('captain', 'correct horse battery')
+        self.database.execute('UPDATE users SET banned = 1 WHERE id = ?', (self.user_id,))
+        self.assertEqual(self.verify()[0].code, 401)
+
+    def test_signature_binds_the_body_and_must_be_recent(self):
+        self.assertEqual(self.verify(sign_body=False)[0].code, 403)
+        self.assertEqual(self.verify(timestamp=db.now() - 301)[0].code, 403)
+        body = json.dumps({'username': 'captain', 'token': self.credentials['token']}).encode()
+        timestamp = str(db.now())
+        response = self.post_json('/api/csm/auth/verify', body + b' ', headers={
+            'X-CSM-Timestamp': timestamp,
+            'X-CSM-Signature': security.sign_csm_request('test-account-secret', timestamp, body)})
+        self.assertEqual(response.code, 403)
+
+    def test_verification_requirement_is_rechecked(self):
+        self.database.execute('UPDATE users SET email_verified = 0 WHERE id = ?', (self.user_id,))
+        self.assertEqual(self.verify()[0].code, 401)
+
+    def test_password_change_revokes_game_tokens(self):
+        self.sign_in_as(self.user_id)
+        response = self.post('/account/settings', {'action': 'password',
+            'current_password': 'correct horse battery', 'new_password': 'a new strong password',
+            'confirm_password': 'a new strong password'})
+        self.assertEqual(response.code, 302)
+        self.assertEqual(self.verify()[0].code, 401)
+
+    def test_password_reset_revokes_game_tokens(self):
+        reset_token = security.new_token()
+        self.database.execute(
+            'INSERT INTO account_tokens (token_hash, user_id, purpose, email, created_at, expires_at) '
+            'VALUES (?, ?, ?, ?, ?, ?)',
+            (security.hash_token(reset_token), self.user_id, 'reset', 'captain@example.com', db.now(), db.now() + 60))
+        response = self.post('/account/reset/' + reset_token, {'password': 'a new strong password',
+                                                             'confirm_password': 'a new strong password'})
+        self.assertEqual(response.code, 302)
+        self.assertEqual(self.verify()[0].code, 401)
 
 
 class LauncherInfoTests(LauncherApiTestCase):

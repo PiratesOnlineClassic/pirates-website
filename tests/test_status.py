@@ -28,6 +28,8 @@ class FakeCluster(object):
         self.fail = fail
         self.calls = []
         self.enabled = True
+        self.interval = 30.0
+        self.timeout = 5.0
 
     def start(self):
         pass

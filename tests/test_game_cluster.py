@@ -3,6 +3,7 @@ import socket
 import threading
 import time
 import unittest
+from unittest.mock import patch
 from xmlrpc.server import SimpleXMLRPCRequestHandler, SimpleXMLRPCServer
 
 from tornado.testing import AsyncTestCase, gen_test
@@ -167,6 +168,29 @@ class GameClusterTests(AsyncTestCase):
         self.assertEqual(status['population'], 0)
         self.assertEqual(status['districts'], [])
 
+    @gen_test
+    def test_uberdog_without_live_districts_is_offline(self):
+        self.game.shards = {}
+        status = yield self.cluster.refresh()
+        self.assertFalse(status['online'])
+        self.assertEqual(status['population'], 0)
+
+    @gen_test
+    def test_district_query_failure_does_not_report_online(self):
+        self.game.server.register_function(lambda: result(code=503), 'districtTracker.getShards')
+        status = yield self.cluster.refresh()
+        self.assertFalse(status['online'])
+        self.assertEqual(status['districts'], [])
+
+    @gen_test
+    def test_status_updates_population_and_district_disconnects(self):
+        yield self.cluster.refresh()
+        self.game.shards['401000000']['population'] = 20
+        del self.game.shards['402000000']
+        status = yield self.cluster.refresh()
+        self.assertEqual(status['population'], 20)
+        self.assertEqual(len(status['districts']), 1)
+
     @gen_test(timeout=10)
     def test_a_stuck_game_server_times_out_without_blocking_the_loop(self):
         # accepts connections but never answers, like a wedged UberDOG:
@@ -241,3 +265,10 @@ class ApplicationGameClusterTests(WebsiteTestCase):
         cluster = self._app.game_cluster
         self.get('/status')
         self.assertIs(self._app.game_cluster, cluster)
+
+    def test_stale_cached_status_is_unavailable(self):
+        self.get('/')
+        self.io_loop.run_sync(self._app.game_cluster.refresh)
+        now = self._app.game_cluster.status['updated_at']
+        with patch('pirates.game_cluster.time.time', return_value=now + 100):
+            self.assertIsNone(game_cluster.get_cached_status(self._app))

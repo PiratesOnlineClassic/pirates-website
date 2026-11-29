@@ -5,8 +5,8 @@ The API the game launcher (PiratesOnlineClassic/poc-launcher) talks to.
                                launcher, the oldest one still allowed, where the game files are,
                                the latest news and the game's status.
     POST /api/launcher/login   signs a player in with their username (or email) and password and
-                               hands back the play token the game signs in with, the same token
-                               /play gives out.
+                               hands back the username and separate play token.
+    POST /api/csm/auth/verify  verifies the issued username/token pair for signed UberDOG requests.
 
 Both answer JSON. Sign ins follow the website's own rules: the same rate limits, bans and email
 verification, with errors that never reveal whether an account exists.
@@ -19,6 +19,7 @@ import sqlite3
 
 from pirates import db, page, security
 from pirates.pages import accounts
+from pirates.pages.names import account_server_path
 
 # Why a launcher sign in failed, the launcher shows `reason` and acts on `errorCode`:
 ERROR_CREDENTIALS = 1
@@ -140,7 +141,8 @@ class LauncherInfoHandler(LauncherHandlerBase):
         try:
             from pirates import game_cluster
             status = game_cluster.get_cached_status(self.application)
-        except Exception:
+        except ImportError:
+            logger.exception('Could not load game status')
             status = None
 
         if not status:
@@ -212,7 +214,36 @@ class LauncherLoginHandler(LauncherHandlerBase):
         self.write_json({
             'success': True,
             'username': user['username'],
-            'token': security.make_play_token(secret, user['id'], user['access_level']),
+            'token': self.issue_play_token(user, secret),
             'expiresIn': accounts.PLAY_TOKEN_SECONDS,
             'gameserver': self.config.get_value('game.gameserver', default='127.0.0.1'),
         })
+
+
+@page.website_page(r'(/(?:[^/]+/)*)auth/verify/?')
+class GameAuthenticationHandler(LauncherHandlerBase):
+    """Only signed UberDOG requests may verify a player's username and token."""
+
+    def post(self, prefix):
+        if prefix != account_server_path(self.config):
+            self.write_json({'success': False, 'reason': 'Not found.'}, 404)
+            return
+
+        secret = self.config.get_value('game.account_server_secret', default='')
+        if not secret or not security.verify_csm_request(
+                secret, self.request.headers.get('X-CSM-Timestamp'),
+                self.request.headers.get('X-CSM-Signature'), body=self.request.body):
+            logger.warning('Refused game authentication request with an invalid signature.')
+            self.write_json({'success': False, 'reason': 'Forbidden.'}, 403)
+            return
+
+        username = self.argument('username')
+        token = self.argument('token')
+        user = self.find_token(token, accounts.TOKEN_PLAY) if token else None
+        if user is None or user['username'] != username or user['banned'] or \
+                (self.require_verification and not user['email_verified']):
+            self.write_json({'success': False, 'reason': 'Invalid or expired game credentials.'}, 401)
+            return
+
+        self.write_json({'success': True, 'username': user['username'], 'userId': user['id'],
+                         'accessLevel': user['access_level']})

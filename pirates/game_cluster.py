@@ -9,6 +9,10 @@ cluster.ping or districtTracker.getShards, and each one answers with a JSON
 string that carries a code (200 on success), a message and the method's own
 results.
 
+gameStats.getStats adds anonymous live statistics (see GameStatsUD.py in the
+game). A game without it, or one that fails to answer it, still reports its
+districts, just without the statistics.
+
 Every call runs on a thread pool with a short timeout, so a game server that is
 down or stuck never holds up the website. A background poll keeps a cached
 status of the game that pages read with get_cached_status.
@@ -16,6 +20,7 @@ status of the game that pages read with get_cached_status.
 
 import asyncio
 import concurrent.futures
+import copy
 import functools
 import json
 import logging
@@ -144,6 +149,93 @@ def parse_districts(districts):
     return results
 
 
+MAX_AREAS = 40
+MAX_EVENTS = 20
+
+
+def _count(value):
+    """A non-negative integer, or None when the game didn't send one."""
+    if isinstance(value, bool) or value is None:
+        return None
+
+    try:
+        return max(int(value), 0)
+    except (TypeError, ValueError):
+        return None
+
+
+def _text(value, limit=80):
+    if not isinstance(value, str) or not value.strip():
+        return None
+
+    return value.strip()[:limit]
+
+
+def parse_stats(stats):
+    """
+    Turns gameStats.getStats' stats into the website's statistics, keeping only
+    the numbers and names it expects. Anything missing or malformed is None (or
+    an empty list), so an older or partly broken game still shows what it can.
+    """
+
+    if not isinstance(stats, dict):
+        return None
+
+    def created(key):
+        value = stats.get(key)
+        if not isinstance(value, dict):
+            return None
+        return {'accounts': _count(value.get('accounts')), 'pirates': _count(value.get('pirates'))}
+
+    areas = []
+    for area in stats.get('areas') if isinstance(stats.get('areas'), list) else []:
+        if isinstance(area, dict) and _text(area.get('name')) and _count(area.get('population')):
+            areas.append({'name': _text(area['name']), 'population': _count(area['population'])})
+    areas.sort(key=lambda area: (-area['population'], area['name'].lower()))
+
+    events = stats.get('events') if isinstance(stats.get('events'), list) else []
+    return {
+        'server_version': _text(stats.get('serverVersion')),
+        'revision': _text(stats.get('revision'), 40),
+        'started_at': _count(stats.get('startedAt')),
+        'uptime': _count(stats.get('uptime')),
+        'peak_population': _count(stats.get('peakPopulation')),
+        'peak_at': _count(stats.get('peakTime')),
+        'areas': areas[:MAX_AREAS],
+        'events': sorted({_text(event) for event in events if _text(event)})[:MAX_EVENTS],
+        'ships': {
+            'player': _count(stats.get('playerShips')),
+            'player_at_sea': _count(stats.get('playerShipsAtSea')),
+            'player_docked': _count(stats.get('playerShipsDocked')),
+            'npc': _count(stats.get('npcShips')),
+            'flagships': _count(stats.get('flagships')),
+        },
+        'enemies': _count(stats.get('enemies')),
+        'enemies_in_combat': _count(stats.get('enemiesInCombat')),
+        'players_in_combat': _count(stats.get('playersInCombat')),
+        'guilds': _count(stats.get('guilds')),
+        'accounts': _count(stats.get('accounts')),
+        'created_today': created('createdToday'),
+        'created_since_start': created('createdSinceStart'),
+    }
+
+
+def format_duration(seconds):
+    """An uptime such as '3d 4h' or '12m'."""
+    seconds = _count(seconds)
+    if seconds is None:
+        return ''
+
+    days, seconds = divmod(seconds, 86400)
+    hours, seconds = divmod(seconds, 3600)
+    minutes = seconds // 60
+    if days:
+        return '%dd %dh' % (days, hours)
+    if hours:
+        return '%dh %dm' % (hours, minutes)
+    return '%dm' % minutes
+
+
 class GameCluster(object):
 
     def __init__(self, rpc_url, timeout=DEFAULT_TIMEOUT, interval=DEFAULT_INTERVAL):
@@ -222,7 +314,7 @@ class GameCluster(object):
         return await self._pending
 
     async def _poll(self):
-        status = {'online': False, 'population': 0, 'districts': [], 'updated_at': int(time.time())}
+        status = {'online': False, 'population': 0, 'districts': [], 'stats': None, 'updated_at': int(time.time())}
         try:
             ping = await self.call('cluster.ping', 'pong')
             if ping.get('response') != 'pong':
@@ -235,11 +327,22 @@ class GameCluster(object):
         except GameClusterError as e:
             if self.status is None or self.status['online']:
                 logger.warning('The game server is offline: %s' % e)
+        else:
+            if status['online']:
+                status['stats'] = await self._poll_stats()
 
         status['population'] = sum(district['population'] for district in status['districts'])
         status['updated_at'] = int(time.time())
         self.status = status
         return status
+
+    async def _poll_stats(self):
+        try:
+            return parse_stats((await self.call('gameStats.getStats')).get('stats'))
+        except GameClusterError as e:
+            if self.status is None or self.status.get('stats') is not None:
+                logger.warning('The game server sent no statistics: %s' % e)
+            return None
 
     def start(self):
         """Starts polling the game's status in the background."""
@@ -273,6 +376,7 @@ def get_cached_status(application):
     The game's status as of the last poll:
         {'online': bool, 'population': int,
          'districts': [{'name': str, 'population': int, 'status': 'open'|'busy'|'full'}, ...],
+         'stats': parse_stats' statistics, or None when the game sent none,
          'updated_at': int (unix time)}
     or None before the first poll has finished (or when no game.rpc_url is set).
     """
@@ -283,6 +387,4 @@ def get_cached_status(application):
     if time.time() - cluster.status['updated_at'] > cluster.interval * 2 + cluster.timeout * 2:
         return None
 
-    status = dict(cluster.status)
-    status['districts'] = [dict(district) for district in status['districts']]
-    return status
+    return copy.deepcopy(cluster.status)

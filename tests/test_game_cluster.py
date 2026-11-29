@@ -23,6 +23,21 @@ def result(code=200, message='Success', **kwargs):
     return json.dumps(results)
 
 
+# What the game's gameStats.getStats returns (see GameStatsUD.py):
+GAME_STATS = {
+    'serverVersion': 'poc-alpha-1.0.0', 'revision': 'c43f2dc', 'startedAt': 1700000000, 'uptime': 93784,
+    'population': 162, 'peakPopulation': 200, 'peakTime': 1700000500, 'districtCount': 2,
+    'districts': [{'name': 'Abassa', 'population': 12, 'populationLimits': [100, 300], 'type': 'main'}],
+    'areas': [{'name': 'Port Royal', 'population': 3}, {'name': 'Tortuga', 'population': 9},
+              {'name': 'At Sea', 'population': 0}],
+    'events': ['Double XP Holiday All'], 'guilds': 4, 'accounts': 321,
+    'createdToday': {'accounts': 2, 'pirates': 5, 'day': '2026-11-29'},
+    'createdSinceStart': {'accounts': 7, 'pirates': 9},
+    'playerShips': 6, 'playerShipsDocked': 2, 'playerShipsAtSea': 4, 'npcShips': 50, 'flagships': 3,
+    'enemies': 400, 'enemiesInCombat': 12, 'playersInCombat': 8,
+}
+
+
 class FakeRPCHandler(SimpleXMLRPCRequestHandler):
     # like the game's PiratesRPCHandler:
     rpc_paths = ('/', '/PRPC2')
@@ -105,6 +120,36 @@ class DistrictParsingTests(unittest.TestCase):
         ])
         self.assertEqual(game_cluster.parse_districts(None), [])
 
+    def test_parse_stats(self):
+        stats = game_cluster.parse_stats(GAME_STATS)
+        self.assertEqual(stats['areas'], [{'name': 'Tortuga', 'population': 9}, {'name': 'Port Royal', 'population': 3}])
+        self.assertEqual(stats['ships'], {'player': 6, 'player_at_sea': 4, 'player_docked': 2, 'npc': 50, 'flagships': 3})
+        self.assertEqual((stats['enemies'], stats['enemies_in_combat'], stats['players_in_combat']), (400, 12, 8))
+        self.assertEqual((stats['guilds'], stats['accounts'], stats['peak_population']), (4, 321, 200))
+        self.assertEqual(stats['created_today'], {'accounts': 2, 'pirates': 5})
+        self.assertEqual(stats['events'], ['Double XP Holiday All'])
+        self.assertEqual((stats['server_version'], stats['revision'], stats['uptime']), ('poc-alpha-1.0.0', 'c43f2dc', 93784))
+        self.assertNotIn('districts', stats)
+
+    def test_parse_stats_tolerates_missing_and_malformed_fields(self):
+        stats = game_cluster.parse_stats({'enemies': 'lots', 'guilds': True, 'areas': 'Tortuga',
+            'events': [None, ' Halloween ', 7], 'createdToday': [1], 'serverVersion': ''})
+        self.assertIsNone(stats['enemies'])
+        self.assertIsNone(stats['guilds'])
+        self.assertIsNone(stats['server_version'])
+        self.assertIsNone(stats['created_today'])
+        self.assertEqual(stats['areas'], [])
+        self.assertEqual(stats['events'], ['Halloween'])
+        self.assertEqual(stats['ships'], dict.fromkeys(('player', 'player_at_sea', 'player_docked', 'npc', 'flagships')))
+        self.assertIsNone(game_cluster.parse_stats(None))
+        self.assertIsNone(game_cluster.parse_stats('nope'))
+
+    def test_format_duration(self):
+        self.assertEqual(game_cluster.format_duration(93784), '1d 2h')
+        self.assertEqual(game_cluster.format_duration(3720), '1h 2m')
+        self.assertEqual(game_cluster.format_duration(59), '0m')
+        self.assertEqual(game_cluster.format_duration(None), '')
+
     def test_big_channels_are_sent_as_i8(self):
         body = game_cluster.build_request('cluster.kickChannel', (game_cluster.avatar_channel(5), 151, 'bye')).decode()
         self.assertIn('<i8>%d</i8>' % ((1 << 32) + 5), body)
@@ -155,6 +200,27 @@ class GameClusterTests(AsyncTestCase):
             {'name': 'Cortola', 'population': 150, 'status': 'busy'},
         ])
         self.assertLessEqual(abs(status['updated_at'] - time.time()), 2)
+        # a game without gameStats.getStats still reports its districts:
+        self.assertIsNone(status['stats'])
+
+    @gen_test
+    def test_refresh_includes_the_game_statistics(self):
+        self.game.server.register_function(lambda: result(stats=GAME_STATS), 'gameStats.getStats')
+        status = yield self.cluster.refresh()
+        self.assertTrue(status['online'])
+        self.assertEqual(status['stats']['ships']['npc'], 50)
+        self.assertEqual(status['stats']['areas'][0], {'name': 'Tortuga', 'population': 9})
+
+        self.game.server.register_function(lambda: result(code=400, message='broken'), 'gameStats.getStats')
+        status = yield self.cluster.refresh()
+        self.assertTrue(status['online'])
+        self.assertIsNone(status['stats'])
+
+        self.game.server.register_function(lambda: result(stats=GAME_STATS), 'gameStats.getStats')
+        self.game.shards = {}
+        status = yield self.cluster.refresh()
+        self.assertFalse(status['online'])
+        self.assertIsNone(status['stats'])
 
     @gen_test
     def test_a_dead_game_server_is_offline(self):

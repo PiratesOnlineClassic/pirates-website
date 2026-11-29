@@ -77,6 +77,69 @@
         </section>
     </div>
 
+    {% set stats = status.get('stats') if status and status['online'] else None %}
+    {% if stats %}
+    {% set tiles = stat_tiles(stats, status['population']) %}
+    <section class="status-stats" aria-labelledby="status-stats-title">
+        <h2 class="status-stats-title" id="status-stats-title">Live from the Caribbean</h2>
+        {% if tiles %}
+        <div class="grid grid-4 status-tiles">
+            {% for value, label, detail in tiles %}
+            <div class="panel status-tile">
+                <span class="stat">{{ value }}</span>
+                <span class="stat-label">{{ label }}</span>
+                {% if detail %}<span class="muted status-tile-detail">{{ detail }}</span>{% end %}
+            </div>
+            {% end %}
+        </div>
+        {% end %}
+
+        <div class="grid grid-2 status-grid">
+            <section class="panel status-areas" aria-labelledby="status-areas-title">
+                <h2 class="panel-title" id="status-areas-title">Where pirates are</h2>
+                {% if stats['areas'] %}
+                <table class="table table-compact">
+                    <thead>
+                        <tr><th scope="col">Island or area</th><th scope="col">Pirates</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for area in stats['areas'] %}
+                        <tr><td>{{ area['name'] }}</td><td>{{ format_number(area['population']) }}</td></tr>
+                        {% end %}
+                    </tbody>
+                </table>
+                {% else %}
+                <p class="muted">No pirates ashore or at sea right now.</p>
+                {% end %}
+            </section>
+
+            <section class="panel status-world" aria-labelledby="status-world-title">
+                <h2 class="panel-title" id="status-world-title">Events &amp; server</h2>
+                {% if stats['events'] %}
+                <ul class="status-events">
+                    {% for event in stats['events'] %}
+                    <li><span class="badge badge-gold">{{ event }}</span></li>
+                    {% end %}
+                </ul>
+                {% else %}
+                <p class="muted">No holiday events are running.</p>
+                {% end %}
+                <dl class="status-facts">
+                    {% if stats['created_today'] %}
+                    {% set created = stats['created_today'] %}
+                    {% if created['pirates'] is not None %}<dt>New pirates today</dt><dd>{{ format_number(created['pirates']) }}</dd>{% end %}
+                    {% if created['accounts'] is not None %}<dt>New accounts today</dt><dd>{{ format_number(created['accounts']) }}</dd>{% end %}
+                    {% end %}
+                    {% if stats['accounts'] is not None %}<dt>Game accounts</dt><dd>{{ format_number(stats['accounts']) }}</dd>{% end %}
+                    {% if stats['peak_at'] %}<dt>Peak reached</dt><dd><time datetime="{{ iso_timestamp(stats['peak_at']) }}">{{ format_timestamp(stats['peak_at']) }}</time></dd>{% end %}
+                    {% if stats['started_at'] %}<dt>Up since</dt><dd><time datetime="{{ iso_timestamp(stats['started_at']) }}">{{ format_timestamp(stats['started_at']) }}</time></dd>{% end %}
+                    {% if stats['server_version'] %}<dt>Version</dt><dd>{{ stats['server_version'] }}{% if stats['revision'] %} <span class="muted">({{ stats['revision'] }})</span>{% end %}</dd>{% end %}
+                </dl>
+            </section>
+        </div>
+    </section>
+    {% end %}
+
     <p class="muted status-api">Building a bot or a launcher? This page is also available as <a href="/api/status">JSON</a>.</p>
 </div>
 {% end %}

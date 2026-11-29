@@ -108,6 +108,10 @@ rpc-whitelist-ip <the website's address>
   Expired website caches are unavailable. A website on another host cannot reach
   the default `rpc-hostname 127.0.0.1`: bind to a reachable private interface or
   use a tunnel, allow the website's source IP and firewall the RPC port.
+  Each poll also calls `gameStats.getStats` for anonymous live statistics (pirates
+  per island, ships, enemies, events, guilds, accounts, peak and uptime), shown on
+  `/status` and under `stats` in `/api/status`. A game without that method, or a
+  failed call, leaves `stats` as `null` and the district status unchanged.
 * `/api/launcher/info` includes up to five published news posts. A news database
   or import failure is logged and returns `news: null` instead of an empty list.
 

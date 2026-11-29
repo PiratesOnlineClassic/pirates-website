@@ -78,12 +78,50 @@ def notice_json(notice, now=None):
     }
 
 
+def format_number(value):
+    return '{:,}'.format(value)
+
+
+def stat_tiles(stats, population):
+    """
+    The headline numbers for the status page as (value, label, detail) tuples,
+    leaving out whatever the game didn't send.
+    """
+
+    if not stats:
+        return []
+
+    ships = stats.get('ships') or {}
+    tiles = []
+
+    def add(value, label, detail=''):
+        if value is not None:
+            tiles.append((value if isinstance(value, str) else format_number(value), label, detail))
+
+    def details(*parts):
+        return ', '.join('%s %s' % (format_number(count), text) for count, text in parts if count is not None)
+
+    add(population, 'Pirates online')
+    add(stats.get('peak_population'), 'Peak since restart')
+    add(ships.get('player'), 'Player ships out', details((ships.get('player_at_sea'), 'at sea'),
+        (ships.get('player_docked'), 'docked')))
+    add(ships.get('npc'), 'Enemy ships', details((ships.get('flagships'), 'flagships')))
+    add(stats.get('enemies'), 'Enemies roaming', details((stats.get('enemies_in_combat'), 'in a fight')))
+    add(stats.get('players_in_combat'), 'Pirates in battle')
+    add(stats.get('guilds'), 'Guilds')
+    if stats.get('uptime') is not None:
+        add(game_cluster.format_duration(stats['uptime']), 'Uptime')
+
+    return tiles
+
+
 def status_json(application, database):
     """The /api/status document: the cached game status and the maintenance notices."""
     status = game_cluster.get_cached_status(application)
     if status is None:
         # The game hasn't been polled yet:
         status = {'online': None, 'population': 0, 'districts': [], 'updated_at': None}
+    status.setdefault('stats', None)
 
     now = db.now()
     status['notices'] = [notice_json(notice, now) for notice in get_notices(database, now)]
@@ -99,7 +137,7 @@ class StatusPageHandler(page.WebsiteHandlerBase):
         status = game_cluster.get_cached_status(self.application)
         self.render_page('status/status.html', status=status, notices=get_notices(self.db, now), now=now,
             status_labels=STATUS_LABELS, format_timestamp=format_timestamp, iso_timestamp=iso_timestamp,
-            format_age=format_age)
+            format_age=format_age, format_number=format_number, stat_tiles=stat_tiles)
 
 
 @page.website_page('/api/status')

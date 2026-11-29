@@ -37,5 +37,27 @@
 
 .status-districts .table td:nth-child(2) { font-variant-numeric: tabular-nums; }
 
+.status-stats { margin-top: 32px; }
+.status-stats-title {
+    font-family: var(--font-display);
+    font-size: 1.8rem;
+    color: var(--gold-light);
+    text-align: center;
+    margin: 0 0 20px;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, .6);
+}
+.status-tiles { margin-bottom: 24px; }
+.status-tile { text-align: center; }
+.status-tile .stat { font-variant-numeric: tabular-nums; }
+.status-tile-detail { display: block; font-size: .9rem; margin-top: 6px; }
+
+.status-areas .table td:nth-child(2) { font-variant-numeric: tabular-nums; }
+
+.status-events { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; padding: 0; }
+
+.status-facts { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin: 0; }
+.status-facts dt { font-weight: bold; color: var(--ink-soft); }
+.status-facts dd { margin: 0; font-variant-numeric: tabular-nums; }
+
 .status-api { color: var(--parchment); text-align: center; margin-top: 24px; text-shadow: 0 1px 4px rgba(0, 0, 0, .6); }
 .status-api a { color: var(--gold-light); }

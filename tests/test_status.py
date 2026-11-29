@@ -15,6 +15,16 @@ ONLINE = {
     ],
 }
 
+ONLINE_WITH_STATS = dict(ONLINE, stats=game_cluster.parse_stats({
+    'serverVersion': 'poc-alpha-1.0.0', 'revision': 'c43f2dc', 'startedAt': 1700000000, 'uptime': 93784,
+    'peakPopulation': 1234, 'peakTime': 1700000500,
+    'areas': [{'name': 'Tortuga <b>', 'population': 9}, {'name': 'At Sea', 'population': 4}],
+    'events': ['Double XP Holiday All'], 'guilds': 4, 'accounts': 321,
+    'createdToday': {'accounts': 2, 'pirates': 5},
+    'playerShips': 6, 'playerShipsDocked': 2, 'playerShipsAtSea': 4, 'npcShips': 50, 'flagships': 3,
+    'enemies': 400, 'enemiesInCombat': 12, 'playersInCombat': 8,
+}))
+
 # WebsiteTestCase makes its database before the application loads the pages,
 # load them first so their tables are registered:
 pages.load_all()
@@ -75,10 +85,39 @@ class StatusPageTests(StatusTestCase):
         self.assertIn('12 seconds ago', body)
         self.assertIn('class="active"', body.split('/status"', 1)[1][:40])
 
+    def test_live_statistics(self):
+        self.set_status(ONLINE_WITH_STATS)
+        body = self.body(self.get('/status'))
+        self.assertIn('Live from the Caribbean', body)
+        self.assertIn('1,234', body)
+        self.assertIn('Peak since restart', body)
+        self.assertIn('4 at sea, 2 docked', body)
+        self.assertIn('3 flagships', body)
+        self.assertIn('12 in a fight', body)
+        self.assertIn('1d 2h', body)
+        self.assertIn('Tortuga &lt;b&gt;', body)
+        self.assertIn('Double XP Holiday All', body)
+        self.assertIn('New pirates today', body)
+        self.assertIn('poc-alpha-1.0.0', body)
+
+    def test_partial_statistics(self):
+        self.set_status(dict(ONLINE, stats=game_cluster.parse_stats({'enemies': 7})))
+        body = self.body(self.get('/status'))
+        self.assertIn('Enemies roaming', body)
+        self.assertNotIn('Guilds', body)
+        self.assertNotIn('Uptime', body)
+        self.assertIn('No pirates ashore or at sea right now', body)
+        self.assertIn('No holiday events are running', body)
+
+    def test_without_statistics(self):
+        self.set_status(ONLINE)
+        self.assertNotIn('Live from the Caribbean', self.body(self.get('/status')))
+
     def test_offline(self):
-        self.set_status({'online': False, 'population': 0, 'districts': []})
+        self.set_status({'online': False, 'population': 0, 'districts': [], 'stats': ONLINE_WITH_STATS['stats']})
         body = self.body(self.get('/status'))
         self.assertIn('Offline', body)
+        self.assertNotIn('Live from the Caribbean', body)
         self.assertIn('No districts are up', body)
 
     def test_before_the_first_poll(self):
@@ -132,7 +171,18 @@ class StatusApiTests(StatusTestCase):
     def test_before_the_first_poll(self):
         self.set_status(None)
         data = json.loads(self.get('/api/status').body)
-        self.assertEqual(data, {'online': None, 'population': 0, 'districts': [], 'updated_at': None, 'notices': []})
+        self.assertEqual(data, {'online': None, 'population': 0, 'districts': [], 'stats': None, 'updated_at': None,
+            'notices': []})
+
+    def test_json_statistics(self):
+        self.set_status(ONLINE_WITH_STATS)
+        data = json.loads(self.get('/api/status').body)
+        self.assertEqual(data['stats']['ships']['player_at_sea'], 4)
+        self.assertEqual(data['stats']['areas'][0], {'name': 'Tortuga <b>', 'population': 9})
+        self.assertEqual(data['stats']['created_today'], {'accounts': 2, 'pirates': 5})
+
+        self.set_status(ONLINE)
+        self.assertIsNone(json.loads(self.get('/api/status').body)['stats'])
 
     def test_cors_preflight(self):
         response = self.request('/api/status', method='OPTIONS')

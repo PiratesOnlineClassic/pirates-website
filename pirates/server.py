@@ -8,6 +8,16 @@ import tornado.log
 from pirates import db, module, page, pages
 
 
+class PiratesStaticFileHandler(tornado.web.StaticFileHandler):
+    """Gives .ico files the same Content-Type on every OS, whatever its mimetypes table says."""
+
+    def get_content_type(self):
+        if self.absolute_path.endswith('.ico'):
+            return 'image/x-icon'
+
+        return super().get_content_type()
+
+
 class PiratesWebsiteApplication(tornado.web.Application):
     logger = logging.getLogger()
 
@@ -37,6 +47,7 @@ class PiratesWebsiteApplication(tornado.web.Application):
             cookie_secret=cookie_secret,
             template_path=os.path.join(os.path.dirname(__file__), "../templates"),
             static_path=os.path.join(os.path.dirname(__file__), "../static"),
+            static_handler_class=PiratesStaticFileHandler,
             ui_modules=module.module_manager.modules,
             xsrf_cookies=True,
             xsrf_cookie_kwargs=dict(httponly=True, samesite='Lax',

@@ -1,8 +1,23 @@
+{% set admin_mode = handler.config.get_value('game.admin_rpc_mode', default='legacy') %}
+{% set broadcast_secret = handler.config.get_value('game.broadcast_secret', default='') %}
+{% set kick_secret = handler.config.get_value('game.kick_secret', default='') %}
+{% if admin_mode == 'legacy' and not broadcast_secret and not kick_secret %}
+<p class="alert alert-warning">Game controls use legacy unsigned RPC: any whitelisted host can issue these actions. Restrict the RPC network and configure signed mode after both services are upgraded.</p>
+{% elif admin_mode == 'legacy' %}
+<p class="alert alert-warning">Signing credentials are configured but game.admin_rpc_mode is legacy. Game controls are disabled to prevent an unsigned downgrade.</p>
+{% elif admin_mode == 'signed' %}
+<p class="muted">Game controls use signed RPC and will not fall back to unsigned calls. The game may still accept legacy calls until signed-only mode is enabled there.</p>
+{% if not admin_rpc.valid_secret(broadcast_secret) or not admin_rpc.valid_secret(kick_secret) %}
+<p class="alert alert-warning">Each signed game control needs its own matching secret of at least 32 bytes.</p>
+{% elif broadcast_secret == kick_secret %}
+<p class="alert alert-warning">The signed kick and broadcast secrets must be different.</p>
+{% end %}
+{% else %}
+<p class="alert alert-warning">Invalid game.admin_rpc_mode. Game controls are disabled; choose legacy or signed.</p>
+{% end %}
+
 <h3 class="staff-subtitle">System message</h3>
 <p class="muted">Sent to connected clients as <strong>[System]</strong>, including players in every district. Use a single line; delivery to each client cannot be confirmed.</p>
-{% if not handler.config.get_value('game.broadcast_secret', default='') %}
-<p class="alert alert-warning">Announcements are not configured. Set game.broadcast_secret and the matching game secret.</p>
-{% end %}
 <form class="form" method="post" action="/staff/game/message">
     {% module xsrf_form_html() %}
     <input type="hidden" name="return_to" value="{{ 'admin' if admin_dashboard else 'staff' }}">
@@ -15,9 +30,6 @@
 </form>
 
 <h3 class="staff-subtitle">Kick</h3>
-{% if not handler.config.get_value('game.kick_secret', default='') %}
-<p class="alert alert-warning">Kicks are not configured. Set game.kick_secret and the matching game secret.</p>
-{% end %}
 <form class="form" method="post" action="/staff/game/kick">
     {% module xsrf_form_html() %}
     <input type="hidden" name="return_to" value="{{ 'admin' if admin_dashboard else 'staff' }}">

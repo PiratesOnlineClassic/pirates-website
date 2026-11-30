@@ -79,6 +79,7 @@ class AdminDashboardTests(StatusTestCase):
         self.assertIn('pirates created today (UTC)', body)
         self.assertIn('action="/staff/game/message"', body)
         self.assertIn('action="/staff/game/kick"', body)
+        self.assertIn('legacy unsigned RPC', body)
         self.assertIn('href="/staff/admin"', self.body(self.get('/staff')))
         self.assertNotIn(self.database.query_one('SELECT email FROM users WHERE id = ?', (verified,))['email'], body)
         self.assertNotIn('password_hash', body)
@@ -120,6 +121,23 @@ class AdminDashboardTests(StatusTestCase):
         self.assertIn('Game analytics are unavailable', body)
         self.set_status({'online': True, 'population': 2, 'districts': [], 'stats': None})
         self.assertIn('Live game statistics are unavailable', self.body(self.get('/staff/admin')))
+
+    def test_dashboard_warns_about_legacy_and_invalid_signing_configuration(self):
+        self.sign_in_admin()
+        self.set_status(None)
+        game = self._app.config['game']
+        self.assertIn('legacy unsigned RPC', self.body(self.get('/staff/admin')))
+        secret = secrets.token_hex(32)
+        game['broadcast_secret'] = secret
+        body = self.body(self.get('/staff/admin'))
+        self.assertIn('disabled to prevent an unsigned downgrade', body)
+        self.assertNotIn(secret, body)
+        game['admin_rpc_mode'] = 'signed'
+        self.assertIn('Each signed game control needs its own matching secret', self.body(self.get('/staff/admin')))
+        game['kick_secret'] = secret
+        self.assertIn('secrets must be different', self.body(self.get('/staff/admin')))
+        game['admin_rpc_mode'] = 'unexpected'
+        self.assertIn('Invalid game.admin_rpc_mode', self.body(self.get('/staff/admin')))
 
     def test_controls_require_csrf_confirmation_and_valid_single_line_content(self):
         self.sign_in_admin()
@@ -186,12 +204,14 @@ GAME_PYTHON = os.environ.get('POC_ADMIN_GAME_PYTHON')
 
 
 @unittest.skipUnless(GAME_REPO and GAME_PYTHON, 'Set POC_ADMIN_GAME_REPO and POC_ADMIN_GAME_PYTHON for cross-repo RPC')
-class RealGameForwardingTests(WebsiteTestCase):
+class RealGameFixture(WebsiteTestCase):
+    require_signatures = False
+
     def setUp(self):
         self.secret = secrets.token_hex(32)
         self.kick_secret = secrets.token_hex(32)
         env = dict(os.environ, POC_ADMIN_TEST_SECRET=self.secret, POC_ADMIN_TEST_KICK_SECRET=self.kick_secret,
-            PYTHONDONTWRITEBYTECODE='1')
+            POC_ADMIN_TEST_REQUIRE_SIGNED='1' if self.require_signatures else '0', PYTHONDONTWRITEBYTECODE='1')
         self.process = subprocess.Popen([GAME_PYTHON, '-m', 'tests.test_admin_rpc', '--serve'],
             cwd=GAME_REPO, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)
         self.addCleanup(self.stop_game)
@@ -209,8 +229,8 @@ class RealGameForwardingTests(WebsiteTestCase):
         except queue.Empty:
             self.fail('The real game RPC fixture did not start.')
         self.url = 'http://127.0.0.1:%d/PRPC2' % port
-        self.config_overrides = {'game': {'rpc_url': self.url, 'rpc_timeout': 2, 'broadcast_secret': self.secret,
-            'kick_secret': self.kick_secret}}
+        self.config_overrides = {'game': {'rpc_url': self.url, 'rpc_timeout': 2, 'admin_rpc_mode': 'signed',
+            'broadcast_secret': self.secret, 'kick_secret': self.kick_secret}}
         super().setUp()
         self.sign_in_as(self.create_user('crew_' + secrets.token_hex(5), access_level=page.ACCESS_ADMIN))
 
@@ -234,6 +254,9 @@ class RealGameForwardingTests(WebsiteTestCase):
         with xmlrpc.client.ServerProxy(self.url) as game:
             return json.loads(game.test.snapshot())['packets']
 
+
+class RealGameForwardingTests(RealGameFixture):
+
     def test_browser_to_real_game_system_datagram_and_authenticated_kick(self):
         self.assertEqual(self.get('/staff/admin').code, 200)
         message = 'The game server is rebooting for an update.'
@@ -253,6 +276,19 @@ class RealGameForwardingTests(WebsiteTestCase):
             'return_to': 'admin'})
         self.assertEqual(self.packets()[2]['channel'], (1 << 32) + 123)
 
+    def test_signed_and_legacy_website_messages_have_identical_single_prefixes(self):
+        self.get('/staff/admin')
+        cluster = self._app.game_cluster
+        for message in ('Avast, café! ⚓', '[System] Already labelled', '[SYSTEM]\u00a0Already labelled', '[System]'):
+            for mode in ('signed', 'legacy'):
+                cluster.admin_rpc_mode = mode
+                cluster.broadcast_secret = self.secret if mode == 'signed' else ''
+                cluster.kick_secret = self.kick_secret if mode == 'signed' else ''
+                self.post('/staff/game/message', {'message': message, 'confirm': 'yes', 'return_to': 'admin'})
+            signed, legacy = self.packets()[-2:]
+            self.assertEqual(signed['message'], legacy['message'])
+            self.assertEqual(signed['message'].count('[System]'), 1)
+
     def test_wrong_secret_and_server_outage_are_visible_and_audited(self):
         self.get('/staff/admin')
         self._app.game_cluster.broadcast_secret = secrets.token_hex(32)
@@ -269,3 +305,21 @@ class RealGameForwardingTests(WebsiteTestCase):
         body = self.body(self.get('/staff/admin'))
         self.assertIn('Could not confirm', body)
         self.assertNotIn('accepted the system message', body)
+
+
+class SignedOnlyGameForwardingTests(RealGameFixture):
+    require_signatures = True
+
+    def test_strict_game_accepts_signed_and_reports_legacy_misconfiguration(self):
+        self.get('/staff/admin')
+        self.post('/staff/game/message', {'message': 'Signed notice', 'confirm': 'yes', 'return_to': 'admin'})
+        self.assertEqual(self.packets()[0]['message'], '[System] Signed notice')
+        game = self._app.config['game']
+        game.update(admin_rpc_mode='legacy', broadcast_secret='', kick_secret='')
+        cluster = self._app.game_cluster
+        cluster.admin_rpc_mode, cluster.broadcast_secret, cluster.kick_secret = 'legacy', '', ''
+        self.post('/staff/game/message', {'message': 'Legacy notice', 'confirm': 'yes', 'return_to': 'admin'})
+        self.assertEqual(len(self.packets()), 1)
+        row = self.database.query_one('SELECT details FROM staff_audit ORDER BY id DESC')
+        self.assertIn('Signed administration is required', row['details'])
+        self.assertIn('Could not confirm', self.body(self.get('/staff/admin')))

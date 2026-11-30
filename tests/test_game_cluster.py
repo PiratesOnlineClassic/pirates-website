@@ -182,6 +182,25 @@ class GameClusterTests(AsyncTestCase):
         self.assertEqual(self.game.calls[-1], ('cluster.kickChannel', 100000001 + (1 << 32), 151, 'Bye!'))
 
     @gen_test
+    def test_default_admin_controls_work_with_an_old_game(self):
+        yield self.cluster.admin_call('broadcastSystemMessage', 'Hello')
+        yield self.cluster.admin_call('broadcastSystemMessage', '[System] Already labelled')
+        yield self.cluster.admin_call('kickChannel', game_cluster.avatar_channel(123), 151, 'Bye')
+        self.assertEqual(self.game.calls, [
+            ('cluster.systemMessage', '[System] Hello'),
+            ('cluster.systemMessage', '[System] Already labelled'),
+            ('cluster.kickChannel', game_cluster.avatar_channel(123), 151, 'Bye'),
+        ])
+
+    @gen_test
+    def test_signed_mode_does_not_downgrade_when_an_old_game_lacks_the_method(self):
+        self.cluster.admin_rpc_mode = 'signed'
+        self.cluster.broadcast_secret = secrets.token_hex(32)
+        with self.assertRaises(game_cluster.GameClusterError):
+            yield self.cluster.admin_call('broadcastSystemMessage', 'Hello')
+        self.assertEqual(self.game.calls, [])
+
+    @gen_test
     def test_game_errors_raise(self):
         with self.assertRaises(game_cluster.GameClusterError) as context:
             yield self.cluster.call('settingsMgr.setSetting')
@@ -301,7 +320,8 @@ class AdminClientValidationTests(unittest.TestCase):
 
     def test_bad_challenges_and_unconfigured_secrets_fail_before_a_mutation(self):
         secret = secrets.token_hex(32)
-        cluster = game_cluster.GameCluster('http://127.0.0.1:6484/PRPC2', broadcast_secret=secret)
+        cluster = game_cluster.GameCluster('http://127.0.0.1:6484/PRPC2', broadcast_secret=secret,
+            admin_rpc_mode='signed')
         self.addCleanup(cluster.stop)
         with patch.object(cluster, 'call_blocking', return_value={'code': 200, 'challenge': 'bad', 'issued_at': '1'}) \
                 as call:
@@ -317,11 +337,29 @@ class AdminClientValidationTests(unittest.TestCase):
     def test_kick_credential_must_be_distinct(self):
         secret = secrets.token_hex(32)
         cluster = game_cluster.GameCluster('http://127.0.0.1:6484/PRPC2',
-            broadcast_secret=secret, kick_secret=secret)
+            broadcast_secret=secret, kick_secret=secret, admin_rpc_mode='signed')
         self.addCleanup(cluster.stop)
         with patch.object(cluster, 'call_blocking') as call:
             with self.assertRaises(game_cluster.GameClusterError):
                 cluster.admin_call_blocking('kickChannel', 10, 151, 'Bye')
+            call.assert_not_called()
+
+    def test_conflicting_invalid_and_partial_settings_never_use_unsigned_rpc(self):
+        secret = secrets.token_hex(32)
+        cluster = game_cluster.GameCluster('http://127.0.0.1:6484/PRPC2')
+        self.addCleanup(cluster.stop)
+        with patch.object(cluster, 'call_blocking') as call:
+            for mode, broadcast, kick, action, arguments in (
+                ('legacy', secret, '', 'broadcastSystemMessage', ('Hello',)),
+                ('legacy', '', secret, 'kickChannel', (10, 151, 'Bye')),
+                ('signed', '', secret, 'broadcastSystemMessage', ('Hello',)),
+                ('signed', secret, 'short', 'kickChannel', (10, 151, 'Bye')),
+                ('unexpected', '', '', 'broadcastSystemMessage', ('Hello',)),
+            ):
+                with self.subTest(mode=mode, action=action):
+                    cluster.admin_rpc_mode, cluster.broadcast_secret, cluster.kick_secret = mode, broadcast, kick
+                    with self.assertRaises(game_cluster.GameClusterError):
+                        cluster.admin_call_blocking(action, *arguments)
             call.assert_not_called()
 
 

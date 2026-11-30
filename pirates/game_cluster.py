@@ -241,12 +241,14 @@ def format_duration(seconds):
 
 class GameCluster(object):
 
-    def __init__(self, rpc_url, timeout=DEFAULT_TIMEOUT, interval=DEFAULT_INTERVAL, broadcast_secret='', kick_secret=''):
+    def __init__(self, rpc_url, timeout=DEFAULT_TIMEOUT, interval=DEFAULT_INTERVAL, broadcast_secret='',
+            kick_secret='', admin_rpc_mode='legacy'):
         self.rpc_url = rpc_url or ''
         self.timeout = float(timeout)
         self.interval = float(interval)
         self.broadcast_secret = broadcast_secret
         self.kick_secret = kick_secret
+        self.admin_rpc_mode = admin_rpc_mode
         self.status = None
         self._executor = concurrent.futures.ThreadPoolExecutor(max_workers=4, thread_name_prefix='game-rpc')
         self._poller = None
@@ -258,7 +260,8 @@ class GameCluster(object):
             timeout=config.get_value('game.rpc_timeout', default=DEFAULT_TIMEOUT),
             interval=config.get_value('game.status_interval', default=DEFAULT_INTERVAL),
             broadcast_secret=config.get_value('game.broadcast_secret', default=''),
-            kick_secret=config.get_value('game.kick_secret', default=''))
+            kick_secret=config.get_value('game.kick_secret', default=''),
+            admin_rpc_mode=config.get_value('game.admin_rpc_mode', default='legacy'))
 
     @property
     def enabled(self):
@@ -312,9 +315,21 @@ class GameCluster(object):
             raise GameClusterError('%s failed: the website is shutting down.' % method)
 
     def admin_call_blocking(self, action, *arguments):
-        """Use a fresh, one-use game challenge to authorize an administrative action."""
+        """Use the selected administrative RPC mode without falling back from signing."""
         if action not in ('broadcastSystemMessage', 'kickChannel'):
             raise GameClusterError('Unknown administrative game action.')
+        if self.admin_rpc_mode == 'legacy':
+            if self.broadcast_secret or self.kick_secret:
+                raise GameClusterError('Signing credentials are set; set game.admin_rpc_mode to signed '
+                    'instead of using unsigned RPC.')
+            if action == 'broadcastSystemMessage':
+                if len(arguments) != 1 or not isinstance(arguments[0], str):
+                    raise GameClusterError('Invalid system message.')
+                return self.call_blocking('cluster.systemMessage', admin_rpc.format_system_message(arguments[0]))
+            return self.call_blocking('cluster.kickChannel', *arguments)
+        if self.admin_rpc_mode != 'signed':
+            raise GameClusterError('game.admin_rpc_mode must be legacy or signed.')
+
         secret_name = 'broadcast_secret' if action == 'broadcastSystemMessage' else 'kick_secret'
         secret = getattr(self, secret_name)
         if not admin_rpc.valid_secret(secret):

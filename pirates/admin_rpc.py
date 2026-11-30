@@ -9,6 +9,7 @@ import unicodedata
 PROTOCOL = 'poc-admin-v1'
 MESSAGE_MAX_LENGTH = 400
 SECRET_MIN_BYTES = 32
+SYSTEM_PREFIX = '[System]'
 
 
 def validate_message(message, max_length=MESSAGE_MAX_LENGTH):
@@ -21,6 +22,13 @@ def validate_message(message, max_length=MESSAGE_MAX_LENGTH):
     if not message or len(message) > max_length:
         raise ValueError('The message must contain 1 to %d characters.' % max_length)
     return message
+
+
+def format_system_message(message):
+    suffix = message[len(SYSTEM_PREFIX):]
+    if message[:len(SYSTEM_PREFIX)].lower() == SYSTEM_PREFIX.lower() and (not suffix or suffix[0].isspace()):
+        return SYSTEM_PREFIX + suffix
+    return SYSTEM_PREFIX + ' ' + message
 
 
 def valid_secret(secret):

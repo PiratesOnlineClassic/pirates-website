@@ -166,6 +166,7 @@ class StaffDashboardHandler(StaffHandlerBase):
             format_age=status_pages.format_age,
             ACCESS_GAME_MASTER=page.ACCESS_GAME_MASTER,
             SYSTEM_MESSAGE_MAX_LENGTH=SYSTEM_MESSAGE_MAX_LENGTH,
+            admin_rpc=admin_rpc,
             admin_dashboard=False)
 
 
@@ -193,6 +194,7 @@ class AdminDashboardHandler(StaffHandlerBase):
             format_age=status_pages.format_age,
             format_timestamp=status_pages.format_timestamp,
             SYSTEM_MESSAGE_MAX_LENGTH=SYSTEM_MESSAGE_MAX_LENGTH,
+            admin_rpc=admin_rpc,
             admin_dashboard=True)
 
 
@@ -291,7 +293,7 @@ class GameActionHandlerBase(StaffHandlerBase):
 
 @page.website_page('/staff/game/message')
 class StaffSystemMessageHandler(GameActionHandlerBase):
-    """Sends a signed system message to every connected game client."""
+    """Sends a system message to every connected game client."""
 
     @page.require_access(page.ACCESS_ADMIN)
     async def post(self):
@@ -310,7 +312,7 @@ class StaffSystemMessageHandler(GameActionHandlerBase):
 
 @page.website_page('/staff/game/kick')
 class StaffKickHandler(GameActionHandlerBase):
-    """Disconnects a pirate, a raw channel or everybody with authenticated RPC."""
+    """Disconnects a pirate, a raw channel or everybody."""
 
     DEFAULT_MESSAGE = 'You have been logged out by an administrator.'
 

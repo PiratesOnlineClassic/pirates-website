@@ -4,6 +4,7 @@
     },
     "game": {
         "account_server_secret": "the same value as account-server-secret in the game's config/server.prc",
+        "admin_rpc_mode": "legacy",
         "broadcast_secret": "",
         "kick_secret": ""
     }

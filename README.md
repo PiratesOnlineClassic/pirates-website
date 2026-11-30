@@ -24,6 +24,7 @@ and merged over whichever config you start with; copy `config/local.example.json
 |---|---|
 | `tornado.cookie_secret` | Signs session cookies. Long and random, and never committed. |
 | `game.account_server_secret` | Shared with the game, see below. |
+| `game.admin_rpc_mode` | `legacy` by default, or `signed` after both services and the updater are prepared; see [Administration](#administration). |
 | `game.broadcast_secret` / `game.kick_secret` | Separate, random game RPC credentials for announcements and kicks; see [Administration](#administration). |
 | `mail.*` | Resend or SMTP for account emails. With `mail.enabled` off they're logged instead. |
 | `site.url` | The site's public address, used in emailed links. |
@@ -137,36 +138,48 @@ registration days use UTC; the game's today/peak/creation counters are
 game-reported snapshots and reset on UberDOG restart. Missing, stale or offline
 game statistics are shown as unavailable, not zero.
 
-To enable game controls:
+Game controls default to `game.admin_rpc_mode: "legacy"` when no signing
+secrets are configured. They use the existing IP-whitelisted `cluster` methods,
+so either the website or game can be upgraded first. **The whitelist is not
+authentication:** any whitelisted host can issue these actions. Keep
+`game.rpc_url` private behind a firewall and VPN or TLS tunnel; RPC itself
+does not provide TLS. The dashboard warns while legacy mode is in use.
 
-1. Generate **two different** long random secrets (for example with
-   `python3 -c 'import secrets; print(secrets.token_hex(32))'`). Each must be
-   at least 32 UTF-8 bytes. Never reuse the account-server or cookie secret.
-2. Set `game.broadcast_secret` and `game.kick_secret` in the website's private
-   `config/local.json`. On the game host, put the matching values in separate
-   protected files and set `rpc-broadcast-secret-file` and
-   `rpc-kick-secret-file` in the game's private PRC configuration. The game
-   service account must be able to read those files. Restrict the broadcast
-   file to the game service and any authorized update sender; do not grant the
-   update sender the kick file. See the game's `docs/configuration.md`.
-3. Keep `game.rpc_url` reachable only over a private network, VPN or TLS
-   tunnel; keep the game's IP whitelist and firewall in place. RPC does not
-   itself provide TLS. Restart UberDOG and the website after configuring them.
+To opt into signing without breaking a staggered rollout:
 
-Both controls use HMAC-SHA256 with a fresh, 30-second, one-use game challenge,
-binding the method and all arguments. Outstanding challenges are invalidated on
-restart. Old unsigned `cluster.systemMessage`, `cluster.systemMessageChannel`
-and `cluster.kickChannel` RPCs are refused, including on loopback; clients must
-upgrade. During a staggered website/game rollout, controls can be unavailable;
-there is no unsigned fallback. Other legacy RPC methods remain IP-whitelisted,
-so the RPC endpoint must never be treated as a public service.
+1. Deploy both compatible website and game changes in legacy mode. Generate
+   **two different** random secrets of at least 32 UTF-8 bytes, for example
+   with `python3 -c 'import secrets; print(secrets.token_hex(32))'`. Never
+   reuse the account-server or cookie secret.
+2. On the game host, save them in separate protected files, set
+   `rpc-broadcast-secret-file` and `rpc-kick-secret-file` in the private PRC,
+   and restart UberDOG. Keep legacy RPC enabled during this transition. The
+   game service must read both files; grant other announcement senders access
+   only to the broadcast credential where possible.
+3. Set `game.admin_rpc_mode` to `"signed"` and set `game.broadcast_secret`
+   and `game.kick_secret` to the corresponding values in the website's private
+   `config/local.json`; restart the website and verify the signed controls.
+   Signed mode never falls back to legacy if a secret is absent, invalid,
+   rejected or the game is old/unavailable. In legacy mode, **any configured
+   secret disables both controls** until the mode is corrected or the secrets
+   are removed, rather than silently sending unsigned requests.
+4. Configure and verify the signed update sender before optionally disabling
+   legacy game RPC. Follow the exact updater settings and ordering in the
+   game's `docs/deployment.md`. Merely setting secrets does not disable legacy
+   RPC on the game: whitelisted hosts can still use it until signed-only mode
+   is explicitly enabled.
+
+Signed controls use HMAC-SHA256 with a fresh, 30-second, one-use game challenge
+binding the method and arguments. Outstanding challenges are invalidated on
+restart. Other legacy RPC methods still rely on the IP whitelist, even in
+signed-only mode, so never expose the RPC endpoint publicly.
 
 Announcements accept 1–400 single-line characters without Unicode control or
-formatting characters and are displayed to
-connected clients as `[System]` messages. The website records the operator,
-message and pending/submitted/unconfirmed outcome in `staff_audit` before and after the
-request. An accepted response means UberDOG submitted the global datagram, not
-that every client received it. A timeout may happen after submission; inspect
+formatting characters. Both modes show a single `[System]` prefix to connected
+clients, including when the operator already supplied it. The website records
+the operator, message and pending/submitted/unconfirmed outcome in `staff_audit`
+before and after the request. An accepted response means UberDOG submitted the
+global datagram, not that every client received it. A timeout may happen after submission; inspect
 the game log and audit before retrying. The reusable, authenticated local
 announcement command is documented in the game's `docs/deployment.md`; it
 needs only the broadcast credential.
@@ -182,7 +195,7 @@ Without those settings the cross-repository cases are skipped.
 proxy), email verification, mail and file logging. Before launch:
 
 * set a fresh `tornado.cookie_secret` and `game.account_server_secret` in `config/local.json`,
-* configure separate announcement and kick secrets if game administration is needed,
+* configure separate announcement and kick secrets when opting into signed game administration,
 * set `site.url` to the real address and configure Resend or SMTP as described above,
 * publish launcher 2.1.0 before deploying the download links and 2.1.0
   minimum launcher version; older launchers cannot read GitHub release manifests,

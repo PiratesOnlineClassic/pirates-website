@@ -13,6 +13,7 @@ venvs=${WEBSITE_VENVS:-/opt/pirates-website-venvs}
 state=${WEBSITE_STATE:-/var/lib/pirates-website}
 lock=${WEBSITE_LOCK:-/run/lock/pirates-website-update.lock}
 deploy_user=${WEBSITE_DEPLOY_USER:-pirates-deploy}
+web_user=${WEBSITE_WEB_USER:-pirates-web}
 update_bin=${WEBSITE_UPDATE_BIN:-/usr/local/sbin/pirates-website-update}
 unit_dir=${WEBSITE_UNIT_DIR:-/etc/systemd/system}
 
@@ -22,6 +23,10 @@ flock -n 9 || exit 0
 
 as_deployer() {
     runuser -u "$deploy_user" -- "$@"
+}
+
+bootstrap_admin() {
+    (cd "$repo" && runuser -u "$web_user" -- "$repo/.venv/bin/python" "$repo/linux/bootstrap-admin.py")
 }
 
 # Gives up on a stalled connection instead of hanging, which would block every
@@ -94,6 +99,7 @@ if [[ $(git_deploy rev-parse HEAD) == "$target" && "$applied" == "$target" ]]; t
         systemctl restart pirates-website.service
         echo "Website restarted for its new unit file"
     fi
+    bootstrap_admin
     exit 0
 fi
 
@@ -120,3 +126,4 @@ refresh_installed
 systemctl restart pirates-website.service
 printf '%s\n' "$target" > "$state/applied-commit"
 echo "Website restarted at $(git_deploy log -1 --format='%h %s')"
+bootstrap_admin

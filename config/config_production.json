@@ -22,6 +22,9 @@
     "database": {
         "path": "data/website.db"
     },
+    "deployment": {
+        "bootstrap_admin_email": "caleb.marshall108@gmail.com"
+    },
     "accounts": {
         "session_seconds": 86400,
         "remember_seconds": 2592000,

@@ -204,6 +204,21 @@ proxy), email verification, mail and file logging. Before launch:
 * have the team review the draft `/rules`, `/terms` and `/privacy` pages,
 * make the first admin by setting their `access_level` to 600 in the `users` table.
 
+The production configuration enables a one-time admin bootstrap for
+`caleb.marshall108@gmail.com` through the systemd updater below. It only
+updates an existing account; it does not create accounts or mark emails verified.
+To override or disable it, set `deployment.bootstrap_admin_email` in the
+server's private `config/local.json` to another email address or `null`.
+The updater grants level 600 once to
+the matching verified, unbanned account, recording the change in the account
+audit and a one-time marker in the database. It retries while the account or
+migrations are not ready; check the updater journal for a pending message.
+After the marker is recorded, changing the setting or the account's email
+does not grant access to another account, and later demotions are respected.
+The configured email address must be verified before the grant. Keep database
+backups and the marker together; restoring an older database can repeat the
+bootstrap. Remove the setting when it is no longer needed.
+
 The launcher repository's tagged workflow publishes the three platform assets to
 the public `PiratesOnlineClassic/releases` repository. The configured download
 links follow its latest release and return 404 until the first release is published.

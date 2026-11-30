@@ -101,7 +101,7 @@
             {% end %}
         </main>
 
-        {% set footer_discord_url = handler.config.get_value('site.footer_discord_url', default='') or '' %}
+        {% set footer_discord_url = handler.config.get_value('site.footer_discord_url', default=handler.config.get_value('site.discord_url', default='')) or '' %}
         <footer class="site-footer">
             <div class="container footer-grid">
                 <div class="footer-brand">

@@ -48,6 +48,31 @@ class InfoPageTests(WebsiteTestCase):
         self.assertIn('aria-current="page"', body)
 
 
+class DiscordLinksTests(WebsiteTestCase):
+    config_overrides = {'site': {'discord_url': 'https://example.test/invite'}}
+
+    def test_footer_uses_the_configured_invite(self):
+        body = self.body(self.get('/help'))
+        self.assertIn('<a class="footer-discord" href="https://example.test/invite"', body)
+        self.assertIn('<li><a href="https://example.test/invite" rel="noopener">Discord</a></li>', body)
+
+    def test_home_and_launcher_use_the_configured_invite(self):
+        body = self.body(self.get('/'))
+        self.assertIn('<a class="home-discord-link" href="https://example.test/invite"', body)
+        response = self.get('/api/launcher/info')
+        self.assertEqual(json.loads(response.body)['links']['community'], 'https://example.test/invite')
+
+
+class FooterDiscordOverrideTests(WebsiteTestCase):
+    config_overrides = {'site': {'discord_url': 'https://example.test/invite',
+                                 'footer_discord_url': 'https://example.test/footer'}}
+
+    def test_footer_override_is_preserved(self):
+        body = self.body(self.get('/help'))
+        self.assertIn('<a class="footer-discord" href="https://example.test/footer"', body)
+        self.assertIn('<li><a href="https://example.test/footer" rel="noopener">Discord</a></li>', body)
+
+
 class DownloadPageTests(WebsiteTestCase):
 
     def test_missing_downloads_are_coming_soon(self):

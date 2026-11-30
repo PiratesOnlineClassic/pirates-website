@@ -24,12 +24,15 @@ import copy
 import functools
 import json
 import logging
+import re
 import time
 import urllib.parse
 import xml.sax.saxutils
 import xmlrpc.client
 
 import tornado.ioloop
+
+from pirates import admin_rpc
 
 logger = logging.getLogger()
 
@@ -238,10 +241,12 @@ def format_duration(seconds):
 
 class GameCluster(object):
 
-    def __init__(self, rpc_url, timeout=DEFAULT_TIMEOUT, interval=DEFAULT_INTERVAL):
+    def __init__(self, rpc_url, timeout=DEFAULT_TIMEOUT, interval=DEFAULT_INTERVAL, broadcast_secret='', kick_secret=''):
         self.rpc_url = rpc_url or ''
         self.timeout = float(timeout)
         self.interval = float(interval)
+        self.broadcast_secret = broadcast_secret
+        self.kick_secret = kick_secret
         self.status = None
         self._executor = concurrent.futures.ThreadPoolExecutor(max_workers=4, thread_name_prefix='game-rpc')
         self._poller = None
@@ -251,7 +256,9 @@ class GameCluster(object):
     def from_config(cls, config):
         return cls(config.get_value('game.rpc_url', default=''),
             timeout=config.get_value('game.rpc_timeout', default=DEFAULT_TIMEOUT),
-            interval=config.get_value('game.status_interval', default=DEFAULT_INTERVAL))
+            interval=config.get_value('game.status_interval', default=DEFAULT_INTERVAL),
+            broadcast_secret=config.get_value('game.broadcast_secret', default=''),
+            kick_secret=config.get_value('game.kick_secret', default=''))
 
     @property
     def enabled(self):
@@ -303,6 +310,32 @@ class GameCluster(object):
         except RuntimeError:
             # the executor has been shut down:
             raise GameClusterError('%s failed: the website is shutting down.' % method)
+
+    def admin_call_blocking(self, action, *arguments):
+        """Use a fresh, one-use game challenge to authorize an administrative action."""
+        if action not in ('broadcastSystemMessage', 'kickChannel'):
+            raise GameClusterError('Unknown administrative game action.')
+        secret_name = 'broadcast_secret' if action == 'broadcastSystemMessage' else 'kick_secret'
+        secret = getattr(self, secret_name)
+        if not admin_rpc.valid_secret(secret):
+            raise GameClusterError('game.%s is missing or too short.' % secret_name)
+        if action == 'kickChannel' and secret == self.broadcast_secret:
+            raise GameClusterError('game.kick_secret must differ from game.broadcast_secret.')
+        challenge = self.call_blocking('admin.getChallenge')
+        nonce, issued_at = challenge.get('challenge'), challenge.get('issued_at')
+        if (not isinstance(nonce, str) or re.fullmatch(r'[0-9a-f]{64}', nonce) is None
+                or not isinstance(issued_at, str) or not issued_at.isascii()
+                or not issued_at.isdigit() or len(issued_at) > 16):
+            raise GameClusterError('The game returned an invalid administrative challenge.')
+        signature = admin_rpc.sign(secret, action, issued_at, nonce, arguments)
+        return self.call_blocking('admin.' + action, *arguments, issued_at, nonce, signature)
+
+    async def admin_call(self, action, *arguments):
+        try:
+            return await tornado.ioloop.IOLoop.current().run_in_executor(
+                self._executor, functools.partial(self.admin_call_blocking, action, *arguments))
+        except RuntimeError:
+            raise GameClusterError('%s failed: the website is shutting down.' % action)
 
     # The cached status:
 

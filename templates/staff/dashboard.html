@@ -19,6 +19,7 @@
         <a class="btn btn-small" href="/staff/names/history">Name history</a>
         <a class="btn btn-small" href="/staff/names/blacklist">Name blacklist</a>
         <a class="btn btn-small" href="/status">Status page</a>
+        {% if has_access(ACCESS_ADMIN) %}<a class="btn btn-small" href="/staff/admin">Admin analytics &amp; controls</a>{% end %}
     </nav>
 
     <section class="staff-stats" aria-label="At a glance">
@@ -71,42 +72,7 @@
             {% end %}
 
             {% if has_access(ACCESS_ADMIN) %}
-            <h3 class="staff-subtitle">System message</h3>
-            <form class="form" method="post" action="/staff/game/message">
-                {% module xsrf_form_html() %}
-                <div class="form-group">
-                    <label for="system-message">Message to every pirate in every district</label>
-                    <textarea id="system-message" name="message" class="staff-textarea-short" maxlength="{{ SYSTEM_MESSAGE_MAX_LENGTH }}" required></textarea>
-                </div>
-                <label class="checkbox"><input type="checkbox" name="confirm" value="yes" required> I'm sure, send it to everyone</label>
-                <button class="btn btn-gold" type="submit">Send system message</button>
-            </form>
-
-            <h3 class="staff-subtitle">Kick</h3>
-            <form class="form" method="post" action="/staff/game/kick">
-                {% module xsrf_form_html() %}
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="kick-type">Who</label>
-                        <select id="kick-type" name="target_type">
-                            <option value="avatar">A pirate, by avatar id</option>
-                            <option value="channel">A channel</option>
-                            <option value="everyone">Everyone (maintenance)</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label for="kick-target">Avatar id or channel</label>
-                        <input id="kick-target" type="text" name="target" inputmode="numeric" pattern="[0-9]*">
-                        <div class="form-help">Not needed to kick everyone.</div>
-                    </div>
-                </div>
-                <div class="form-group">
-                    <label for="kick-message">Message they see</label>
-                    <input id="kick-message" type="text" name="message" maxlength="200" placeholder="You have been logged out by an administrator.">
-                </div>
-                <label class="checkbox"><input type="checkbox" name="confirm" value="yes" required> I'm sure, disconnect them</label>
-                <button class="btn btn-danger" type="submit">Kick</button>
-            </form>
+            {% include "_game_controls.html" %}
             {% end %}
         </section>
 

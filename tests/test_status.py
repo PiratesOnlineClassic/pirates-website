@@ -54,6 +54,9 @@ class FakeCluster(object):
 
         return {'code': 200, 'message': 'Success'}
 
+    async def admin_call(self, action, *params):
+        return await self.call('admin.' + action, *params)
+
 
 class StatusTestCase(WebsiteTestCase):
 
@@ -311,11 +314,11 @@ class StaffGameActionTests(StatusTestCase):
         self.sign_in_admin()
         response = self.post('/staff/game/message', {'message': 'Servers restart in 5 minutes!', 'confirm': 'yes'})
         self.assertEqual(response.code, 302)
-        self.assertEqual(self.cluster.calls, [('cluster.systemMessage', 'Servers restart in 5 minutes!')])
+        self.assertEqual(self.cluster.calls, [('admin.broadcastSystemMessage', 'Servers restart in 5 minutes!')])
         rows = self.audit_rows()
         self.assertEqual(rows[0]['action'], 'game.system_message')
         self.assertEqual(rows[0]['username'], 'admin')
-        self.assertEqual(rows[0]['details'], 'Servers restart in 5 minutes!')
+        self.assertEqual(rows[0]['details'], 'Servers restart in 5 minutes! (submitted)')
 
     def test_system_message_needs_confirmation(self):
         self.sign_in_admin()
@@ -331,9 +334,9 @@ class StaffGameActionTests(StatusTestCase):
         self.post('/staff/game/kick', {'target_type': 'avatar', 'target': 'abc', 'confirm': 'yes'})
         self.post('/staff/game/kick', {'target_type': 'avatar', 'target': '5'})
         self.assertEqual(self.cluster.calls, [
-            ('cluster.kickChannel', 100000001 + (1 << 32), 151, 'You have been logged out by an administrator.'),
-            ('cluster.kickChannel', 4000, 151, 'Bye'),
-            ('cluster.kickChannel', 10, 151, 'You have been logged out by an administrator.'),
+            ('admin.kickChannel', 100000001 + (1 << 32), 151, 'You have been logged out by an administrator.'),
+            ('admin.kickChannel', 4000, 151, 'Bye'),
+            ('admin.kickChannel', 10, 151, 'You have been logged out by an administrator.'),
         ])
         self.assertEqual([row['target'] for row in self.audit_rows()], ['avatar 100000001', 'channel 4000', 'everyone'])
 
@@ -343,8 +346,8 @@ class StaffGameActionTests(StatusTestCase):
         self.post('/staff/game/message', {'message': 'Hello', 'confirm': 'yes'})
         rows = self.audit_rows()
         self.assertEqual(len(rows), 1)
-        self.assertIn('failed', rows[0]['details'])
-        self.assertIn('did not accept', self.body(self.get('/staff')))
+        self.assertIn('unconfirmed', rows[0]['details'])
+        self.assertIn('Could not confirm', self.body(self.get('/staff')))
 
     def test_only_admins(self):
         self.sign_in_as(self.create_user('gm', access_level=page.ACCESS_LEAD_GAME_MASTER))

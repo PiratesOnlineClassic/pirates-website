@@ -24,6 +24,7 @@ and merged over whichever config you start with; copy `config/local.example.json
 |---|---|
 | `tornado.cookie_secret` | Signs session cookies. Long and random, and never committed. |
 | `game.account_server_secret` | Shared with the game, see below. |
+| `game.broadcast_secret` / `game.kick_secret` | Separate, random game RPC credentials for announcements and kicks; see [Administration](#administration). |
 | `mail.*` | Resend or SMTP for account emails. With `mail.enabled` off they're logged instead. |
 | `site.url` | The site's public address, used in emailed links. |
 | `site.downloads.{windows,mac,linux}` | `{"url", "version", "size", "sha256"}` for the download page; defaults link to the latest public launcher release. Missing entries show "Coming soon". |
@@ -115,12 +116,73 @@ rpc-whitelist-ip <the website's address>
 * `/api/launcher/info` includes up to five published news posts. A news database
   or import failure is logged and returns `news: null` instead of an empty list.
 
+## Administration
+
+The existing staff dashboard is at `/staff`. Only accounts with access level
+**600** can open `/staff/admin`, use its additional aggregate website/game
+analytics, or submit the existing system-message and kick controls. Moderators
+retain their existing staff tools. Every request checks the current database
+access level and ban state; browser mutations require Tornado's CSRF token and
+an explicit confirmation. An administrator may promote a lower-level account
+through `/staff/users`; that action is recorded in its account audit. For the
+first administrator, back up the website database, positively identify the
+account by ID, and change only that row's `users.access_level` to `600` using a
+controlled SQLite operation. Direct database changes bypass the UI audit and
+must be recorded separately. Existing sessions are checked against the current
+account on each request.
+
+The dashboard derives its counts from existing website records and the cached
+game status. Unexpired website sessions are not online game players. Website
+registration days use UTC; the game's today/peak/creation counters are
+game-reported snapshots and reset on UberDOG restart. Missing, stale or offline
+game statistics are shown as unavailable, not zero.
+
+To enable game controls:
+
+1. Generate **two different** long random secrets (for example with
+   `python3 -c 'import secrets; print(secrets.token_hex(32))'`). Each must be
+   at least 32 UTF-8 bytes. Never reuse the account-server or cookie secret.
+2. Set `game.broadcast_secret` and `game.kick_secret` in the website's private
+   `config/local.json`. On the game host, put the matching values in separate
+   protected files and set `rpc-broadcast-secret-file` and
+   `rpc-kick-secret-file` in the game's private PRC configuration. The game
+   service account must be able to read those files. Restrict the broadcast
+   file to the game service and any authorized update sender; do not grant the
+   update sender the kick file. See the game's `docs/configuration.md`.
+3. Keep `game.rpc_url` reachable only over a private network, VPN or TLS
+   tunnel; keep the game's IP whitelist and firewall in place. RPC does not
+   itself provide TLS. Restart UberDOG and the website after configuring them.
+
+Both controls use HMAC-SHA256 with a fresh, 30-second, one-use game challenge,
+binding the method and all arguments. Outstanding challenges are invalidated on
+restart. Old unsigned `cluster.systemMessage`, `cluster.systemMessageChannel`
+and `cluster.kickChannel` RPCs are refused, including on loopback; clients must
+upgrade. During a staggered website/game rollout, controls can be unavailable;
+there is no unsigned fallback. Other legacy RPC methods remain IP-whitelisted,
+so the RPC endpoint must never be treated as a public service.
+
+Announcements accept 1–400 single-line characters without Unicode control or
+formatting characters and are displayed to
+connected clients as `[System]` messages. The website records the operator,
+message and pending/submitted/unconfirmed outcome in `staff_audit` before and after the
+request. An accepted response means UberDOG submitted the global datagram, not
+that every client received it. A timeout may happen after submission; inspect
+the game log and audit before retrying. The reusable, authenticated local
+announcement command is documented in the game's `docs/deployment.md`; it
+needs only the broadcast credential.
+
+To run the cross-repository browser-to-game integration tests, set
+`POC_ADMIN_GAME_REPO` to a game checkout and `POC_ADMIN_GAME_PYTHON` to its
+Python interpreter, then run `python -m pytest -q tests/test_admin_panel.py`.
+Without those settings the cross-repository cases are skipped.
+
 ## Production
 
 `config/config_production.json` turns on secure cookies, `X-Forwarded-*` headers (run it behind a TLS reverse
 proxy), email verification, mail and file logging. Before launch:
 
 * set a fresh `tornado.cookie_secret` and `game.account_server_secret` in `config/local.json`,
+* configure separate announcement and kick secrets if game administration is needed,
 * set `site.url` to the real address and configure Resend or SMTP as described above,
 * publish launcher 2.1.0 before deploying the download links and 2.1.0
   minimum launcher version; older launchers cannot read GitHub release manifests,

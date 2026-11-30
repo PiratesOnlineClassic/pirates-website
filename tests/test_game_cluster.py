@@ -1,4 +1,5 @@
 import json
+import secrets
 import socket
 import threading
 import time
@@ -294,6 +295,34 @@ class GameClusterTests(AsyncTestCase):
         cluster.start()
         self.assertIsNone(cluster._poller)
         cluster.stop()
+
+
+class AdminClientValidationTests(unittest.TestCase):
+
+    def test_bad_challenges_and_unconfigured_secrets_fail_before_a_mutation(self):
+        secret = secrets.token_hex(32)
+        cluster = game_cluster.GameCluster('http://127.0.0.1:6484/PRPC2', broadcast_secret=secret)
+        self.addCleanup(cluster.stop)
+        with patch.object(cluster, 'call_blocking', return_value={'code': 200, 'challenge': 'bad', 'issued_at': '1'}) \
+                as call:
+            with self.assertRaises(game_cluster.GameClusterError):
+                cluster.admin_call_blocking('broadcastSystemMessage', 'Hello')
+            call.assert_called_once_with('admin.getChallenge')
+        cluster.broadcast_secret = ''
+        with patch.object(cluster, 'call_blocking') as call:
+            with self.assertRaises(game_cluster.GameClusterError):
+                cluster.admin_call_blocking('broadcastSystemMessage', 'Hello')
+            call.assert_not_called()
+
+    def test_kick_credential_must_be_distinct(self):
+        secret = secrets.token_hex(32)
+        cluster = game_cluster.GameCluster('http://127.0.0.1:6484/PRPC2',
+            broadcast_secret=secret, kick_secret=secret)
+        self.addCleanup(cluster.stop)
+        with patch.object(cluster, 'call_blocking') as call:
+            with self.assertRaises(game_cluster.GameClusterError):
+                cluster.admin_call_blocking('kickChannel', 10, 151, 'Bye')
+            call.assert_not_called()
 
 
 class ApplicationGameClusterTests(WebsiteTestCase):

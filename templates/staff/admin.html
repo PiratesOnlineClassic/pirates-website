@@ -1,0 +1,110 @@
+{% extends "../base.html" %}
+{% block page_title %}Admin - {{ site_name }}{% end %}
+{% block page_css %}<link rel="stylesheet" href="{{ static_url("css/staff.css") }}">{% end %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1>Administrator dashboard</h1>
+        <p>Aggregate website activity, live game health and administrator controls.</p>
+    </div>
+    <nav class="staff-nav" aria-label="Administration">
+        <a class="btn btn-small" href="/staff">Staff dashboard</a>
+        <a class="btn btn-small" href="/staff/users">Manage accounts</a>
+        <a class="btn btn-small" href="/staff/names">Name queue</a>
+        <a class="btn btn-small" href="/staff/news">Manage news</a>
+        <a class="btn btn-small" href="/status">Public status</a>
+    </nav>
+
+    <section class="staff-stats" aria-label="Website overview">
+        <div class="panel staff-stat"><span class="staff-stat-value">{{ analytics['accounts']['total'] }}</span><span class="staff-stat-label">website accounts</span></div>
+        <div class="panel staff-stat"><span class="staff-stat-value">{{ analytics['accounts']['created_week'] }}</span><span class="staff-stat-label">registrations in the last 7 days</span></div>
+        <div class="panel staff-stat"><span class="staff-stat-value">{{ analytics['accounts']['signed_in_week'] }}</span><span class="staff-stat-label">accounts signed in on the website or launcher in 7 days</span></div>
+        <div class="panel staff-stat"><span class="staff-stat-value">{{ analytics['names']['pending'] }}</span><span class="staff-stat-label">names awaiting review</span></div>
+    </section>
+
+    <div class="grid grid-2">
+        <section class="panel" aria-labelledby="accounts-title">
+            <h2 class="panel-title" id="accounts-title">Website activity</h2>
+            <ul class="staff-list">
+                <li><span>Verified accounts</span><strong>{{ analytics['accounts']['verified'] }}</strong></li>
+                <li><span>Unverified accounts</span><strong>{{ analytics['accounts']['total'] - analytics['accounts']['verified'] }}</strong></li>
+                <li><span>Banned accounts</span><strong>{{ analytics['accounts']['banned'] }}</strong></li>
+                <li><span>Unexpired website sessions</span><strong>{{ analytics['sessions'] }}</strong></li>
+                <li><span>Name requests reviewed in the last 7 days</span><strong>{{ analytics['names']['reviewed_week'] }}</strong></li>
+                <li><span>News posts (published / scheduled / draft)</span><strong>{{ analytics['posts']['published'] }} / {{ analytics['posts']['scheduled'] }} / {{ analytics['posts']['draft'] }}</strong></li>
+            </ul>
+            <p class="muted">Sessions are unexpired website sessions, not a count of players online. Registration days are UTC.</p>
+            <h3 class="staff-subtitle">Registrations by day (UTC)</h3>
+            <table class="table staff-table">
+                <thead><tr><th scope="col">Day</th><th scope="col">Accounts created</th></tr></thead>
+                <tbody>{% for day in analytics['registrations'] %}<tr><td>{{ day['date'] }}</td><td>{{ day['count'] }}</td></tr>{% end %}</tbody>
+            </table>
+        </section>
+
+        <section class="panel" id="game" aria-labelledby="game-title">
+            <h2 class="panel-title" id="game-title">Game health &amp; controls</h2>
+            {% if status is None %}
+            <p class="muted">{{ 'Game status is unavailable or still being checked.' if game_enabled else 'Game RPC is not configured.' }}</p>
+            {% elif status['online'] %}
+            <p><span class="badge badge-success">Online</span> <strong>{{ status['population'] }}</strong> pirates online <span class="muted">· checked {{ format_age(status['updated_at'], now) }}</span></p>
+            {% else %}
+            <p><span class="badge badge-danger">Offline</span> No live districts or game RPC unavailable. <span class="muted">Checked {{ format_age(status['updated_at'], now) }}</span></p>
+            {% end %}
+            {% if status and status['districts'] %}
+            <table class="table staff-table">
+                <thead><tr><th scope="col">District</th><th scope="col">Pirates</th><th scope="col">Status</th></tr></thead>
+                <tbody>{% for district in status['districts'] %}<tr><td>{{ district['name'] }}</td><td>{{ district['population'] }}</td><td>{{ district['status'] }}</td></tr>{% end %}</tbody>
+            </table>
+            {% end %}
+            {% if status and status['online'] and not stats %}
+            <p class="muted">Live game statistics are unavailable; district status is shown separately.</p>
+            {% end %}
+            {% include "_game_controls.html" %}
+        </section>
+    </div>
+
+    <section class="panel staff-audit" aria-labelledby="live-title">
+        <h2 class="panel-title" id="live-title">Live game analytics</h2>
+        {% if stats %}
+        <p class="muted">Game-reported totals are snapshots. Peaks and creation counters reset when UberDOG restarts; today is UTC.</p>
+        <div class="staff-stats">
+            {% for value, label, detail in game_tiles %}
+            <div class="staff-stat"><span class="staff-stat-value">{{ value }}</span><span class="staff-stat-label">{{ label }}</span>{% if detail %}<span class="muted">{{ detail }}</span>{% end %}</div>
+            {% end %}
+            {% if stats['accounts'] is not None %}<div class="staff-stat"><span class="staff-stat-value">{{ stats['accounts'] }}</span><span class="staff-stat-label">game accounts</span></div>{% end %}
+            {% if stats['created_today'] and stats['created_today']['pirates'] is not None %}<div class="staff-stat"><span class="staff-stat-value">{{ stats['created_today']['pirates'] }}</span><span class="staff-stat-label">pirates created today (UTC)</span></div>{% end %}
+        </div>
+        {% if stats['areas'] %}
+        <h3 class="staff-subtitle">Players by area</h3>
+        <ul class="staff-list">{% for area in stats['areas'] %}<li><span>{{ area['name'] }}</span><strong>{{ area['population'] }}</strong></li>{% end %}</ul>
+        {% end %}
+        {% if stats['events'] %}<p>Active events: {{ ', '.join(stats['events']) }}</p>{% end %}
+        {% else %}
+        <p class="muted">Game analytics are unavailable until a live game reports them.</p>
+        {% end %}
+    </section>
+
+    <section class="panel staff-audit" aria-labelledby="audit-title">
+        <h2 class="panel-title" id="audit-title">Recent staff actions</h2>
+        {% if audit_rows %}
+        <div class="staff-table-wrap"><table class="table staff-table">
+            <thead><tr><th scope="col">When</th><th scope="col">Who</th><th scope="col">Action</th><th scope="col">Target</th><th scope="col">Details</th></tr></thead>
+            <tbody>{% for row in audit_rows %}
+                <tr><td class="staff-nowrap" title="{{ format_timestamp(row['created_at']) }}">{{ format_age(row['created_at'], now) }}</td><td>{{ row['username'] or 'unknown' }}</td><td><code>{{ row['action'] }}</code></td><td>{{ row['target'] }}</td><td>{{ row['details'] }}</td></tr>
+            {% end %}</tbody>
+        </table></div>
+        {% else %}<p class="muted">No staff actions recorded.</p>{% end %}
+        <a class="btn btn-secondary btn-small" href="/staff#audit">Full staff audit log</a>
+        <h3 class="staff-subtitle">Recent account moderation</h3>
+        {% if account_audit %}
+        <div class="staff-table-wrap"><table class="table staff-table">
+            <thead><tr><th scope="col">When</th><th scope="col">Who</th><th scope="col">Action</th><th scope="col">Account</th><th scope="col">Details</th></tr></thead>
+            <tbody>{% for row in account_audit %}
+                <tr><td class="staff-nowrap" title="{{ format_timestamp(row['created_at']) }}">{{ format_age(row['created_at'], now) }}</td><td>{{ row['staff_username'] }}</td><td><code>{{ row['action'] }}</code></td><td>{{ row['target_username'] }}</td><td>{{ row['details'] }}</td></tr>
+            {% end %}</tbody>
+        </table></div>
+        {% else %}<p class="muted">No account actions recorded.</p>{% end %}
+    </section>
+</div>
+{% end %}

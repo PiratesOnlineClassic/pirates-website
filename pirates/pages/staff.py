@@ -9,7 +9,7 @@ import datetime
 
 import tornado.web
 
-from pirates import db, game_cluster, page
+from pirates import admin_rpc, db, game_cluster, page
 from pirates.pages import status as status_pages
 
 db.register_schema('staff', [
@@ -29,7 +29,7 @@ db.register_schema('staff', [
 ])
 
 AUDIT_PAGE_SIZE = 25
-SYSTEM_MESSAGE_MAX_LENGTH = 400
+SYSTEM_MESSAGE_MAX_LENGTH = admin_rpc.MESSAGE_MAX_LENGTH
 NOTICE_TITLE_MAX_LENGTH = 120
 NOTICE_BODY_MAX_LENGTH = 2000
 
@@ -42,7 +42,7 @@ NEWS_ORDER_COLUMNS = ('published_at', 'created_at', 'id')
 def audit(handler, action, target='', details=''):
     """Writes a staff action to the audit log, as done by the handler's signed in user."""
     user = handler.current_user
-    handler.db.execute(
+    return handler.db.insert(
         'INSERT INTO staff_audit (user_id, username, action, target, details, ip, created_at) '
         'VALUES (?, ?, ?, ?, ?, ?, ?)',
         (user['id'] if user else None, user['username'] if user else '', action, str(target)[:256],
@@ -84,11 +84,50 @@ def parse_utc_datetime(value):
     raise ValueError(value)
 
 
+def admin_statistics(database, now):
+    """Aggregate existing website records without collecting additional personal data."""
+    week_ago = now - 7 * 86400
+    accounts = database.query_one(
+        'SELECT COUNT(*) AS total, '
+        'COUNT(CASE WHEN email_verified = 1 THEN 1 END) AS verified, '
+        'COUNT(CASE WHEN banned = 1 THEN 1 END) AS banned, '
+        'COUNT(CASE WHEN created_at >= ? AND created_at <= ? THEN 1 END) AS created_week, '
+        'COUNT(CASE WHEN last_login_at >= ? AND last_login_at <= ? THEN 1 END) AS signed_in_week '
+        'FROM users', (week_ago, now, week_ago, now))
+    sessions = database.query_one('SELECT COUNT(*) AS count FROM sessions WHERE expires_at > ?', (now,))['count']
+    names = database.query_one(
+        "SELECT COUNT(CASE WHEN status = 'PENDING' AND removed_at IS NULL THEN 1 END) AS pending, "
+        "COUNT(CASE WHEN reviewed_at >= ? AND reviewed_at <= ? THEN 1 END) AS reviewed_week "
+        'FROM name_requests', (week_ago, now))
+    posts = database.query_one(
+        "SELECT COUNT(CASE WHEN status != 'draft' AND published_at <= ? THEN 1 END) AS published, "
+        "COUNT(CASE WHEN status = 'scheduled' AND published_at > ? THEN 1 END) AS scheduled, "
+        "COUNT(CASE WHEN status = 'draft' THEN 1 END) AS draft FROM news_posts", (now, now))
+
+    today = now - now % 86400
+    first_day = today - 6 * 86400
+    rows = database.query('SELECT CAST(created_at / 86400 AS INTEGER) AS day, COUNT(*) AS count FROM users '
+        'WHERE created_at >= ? AND created_at <= ? GROUP BY day', (first_day, now))
+    by_day = {row['day']: row['count'] for row in rows}
+    registrations = []
+    for day in range(first_day, today + 1, 86400):
+        registrations.append({
+            'date': datetime.datetime.fromtimestamp(day, datetime.timezone.utc).strftime('%d %b'),
+            'count': by_day.get(day // 86400, 0),
+        })
+    return {'accounts': accounts, 'sessions': sessions, 'names': names, 'posts': posts,
+        'registrations': registrations}
+
+
 class StaffHandlerBase(page.WebsiteHandlerBase):
     NavSection = 'staff'
 
     def back_to_dashboard(self, anchor=''):
         self.redirect('/staff' + ('#' + anchor if anchor else ''))
+
+    def back_to_game(self):
+        destination = '/staff/admin' if self.get_body_argument('return_to', '') == 'admin' else '/staff'
+        self.redirect(destination + '#game')
 
 
 @page.website_page('/staff')
@@ -126,7 +165,35 @@ class StaffDashboardHandler(StaffHandlerBase):
             format_timestamp=status_pages.format_timestamp,
             format_age=status_pages.format_age,
             ACCESS_GAME_MASTER=page.ACCESS_GAME_MASTER,
-            SYSTEM_MESSAGE_MAX_LENGTH=SYSTEM_MESSAGE_MAX_LENGTH)
+            SYSTEM_MESSAGE_MAX_LENGTH=SYSTEM_MESSAGE_MAX_LENGTH,
+            admin_dashboard=False)
+
+
+@page.website_page('/staff/admin')
+class AdminDashboardHandler(StaffHandlerBase):
+    """Additional aggregate analytics and existing game controls, for administrators only."""
+
+    @page.require_access(page.ACCESS_ADMIN)
+    def get(self):
+        now = db.now()
+        status = game_cluster.get_cached_status(self.application)
+        stats = status.get('stats') if status and status.get('online') else None
+        self.set_header('Cache-Control', 'private, no-store')
+        self.render_page('staff/admin.html',
+            analytics=admin_statistics(self.db, now),
+            status=status,
+            game_enabled=bool(self.game_cluster and self.game_cluster.enabled),
+            game_tiles=status_pages.stat_tiles(stats, status['population']) if stats else [],
+            stats=stats,
+            audit_rows=self.db.query('SELECT username, action, target, details, created_at FROM staff_audit '
+                'ORDER BY id DESC LIMIT 20'),
+            account_audit=self.db.query('SELECT staff_username, target_username, action, details, created_at '
+                'FROM account_audit ORDER BY id DESC LIMIT 10'),
+            now=now,
+            format_age=status_pages.format_age,
+            format_timestamp=status_pages.format_timestamp,
+            SYSTEM_MESSAGE_MAX_LENGTH=SYSTEM_MESSAGE_MAX_LENGTH,
+            admin_dashboard=True)
 
 
 @page.website_page('/staff/notices')
@@ -191,69 +258,80 @@ class StaffNoticesHandler(StaffHandlerBase):
 
 class GameActionHandlerBase(StaffHandlerBase):
 
+    def raw_message(self):
+        # Tornado's get_argument replaces some control bytes before validation.
+        values = self.request.body_arguments.get('message', [])
+        if len(values) > 1:
+            raise tornado.web.HTTPError(400)
+        return self.decode_argument(values[0], name='message') if values else ''
+
     def confirmed(self):
         if self.get_argument('confirm', '') != 'yes':
             self.flash('Tick the confirmation box to do that.', 'danger')
             return False
 
-        if not (self.game_cluster and self.game_cluster.enabled):
-            self.flash('The website is not connected to the game (game.rpc_url is not set).', 'danger')
-            return False
-
         return True
 
     async def run_action(self, action, target, details, method, *params):
+        audit_id = audit(self, action, target, '%s (pending)' % details)
         try:
-            await self.game_cluster.call(method, *params)
+            if not (self.game_cluster and self.game_cluster.enabled):
+                raise game_cluster.GameClusterError('game.rpc_url is not set.')
+            await self.game_cluster.admin_call(method, *params)
         except game_cluster.GameClusterError as e:
-            audit(self, action, target, '%s (failed: %s)' % (details, e))
-            self.flash('The game server did not accept that: %s' % e, 'danger')
+            self.db.execute('UPDATE staff_audit SET details = ? WHERE id = ?',
+                (('%s (unconfirmed: %s)' % (details, e))[:1000], audit_id))
+            self.flash('Could not confirm the game action: %s. It may have been submitted; check before retrying.' % e,
+                'danger')
             return False
 
-        audit(self, action, target, details)
+        self.db.execute('UPDATE staff_audit SET details = ? WHERE id = ?', (('%s (submitted)' % details)[:1000], audit_id))
         return True
 
 
 @page.website_page('/staff/game/message')
 class StaffSystemMessageHandler(GameActionHandlerBase):
-    """Sends a system message to every pirate in every district (cluster.systemMessage)."""
+    """Sends a signed system message to every connected game client."""
 
     @page.require_access(page.ACCESS_ADMIN)
     async def post(self):
-        message = self.get_argument('message', '').strip()
-        if not message:
-            self.flash('Write the message to send first.', 'danger')
-        elif len(message) > SYSTEM_MESSAGE_MAX_LENGTH:
-            self.flash('System messages can be at most %d characters long.' % SYSTEM_MESSAGE_MAX_LENGTH, 'danger')
-        elif self.confirmed():
-            if await self.run_action('game.system_message', 'all districts', message, 'cluster.systemMessage', message):
-                self.flash('The system message was sent to every district.', 'success')
+        try:
+            message = admin_rpc.validate_message(self.raw_message())
+        except ValueError as error:
+            self.flash(str(error), 'danger')
+        else:
+            if self.confirmed() and await self.run_action(
+                    'game.system_message', 'all clients', message, 'broadcastSystemMessage', message):
+                self.flash('The game accepted the system message for broadcast; client delivery is not acknowledged.',
+                    'success')
 
-        self.back_to_dashboard('game')
+        self.back_to_game()
 
 
 @page.website_page('/staff/game/kick')
 class StaffKickHandler(GameActionHandlerBase):
-    """Disconnects a pirate, a raw channel or everybody from the game (cluster.kickChannel)."""
+    """Disconnects a pirate, a raw channel or everybody with authenticated RPC."""
 
     DEFAULT_MESSAGE = 'You have been logged out by an administrator.'
 
     @page.require_access(page.ACCESS_ADMIN)
     async def post(self):
         target_type = self.get_argument('target_type', 'avatar')
-        message = self.get_argument('message', '').strip()[:200] or self.DEFAULT_MESSAGE
+        message = self.raw_message()[:200]
+        if not message:
+            message = self.DEFAULT_MESSAGE
         try:
             if target_type == 'everyone':
                 channel, target = game_cluster.CHANNEL_ALL_CLIENTS, 'everyone'
             elif target_type == 'avatar':
                 avatar_id = int(self.get_argument('target', ''))
-                if avatar_id <= 0:
+                if not 0 < avatar_id < 2 ** 32:
                     raise ValueError
 
                 channel, target = game_cluster.avatar_channel(avatar_id), 'avatar %d' % avatar_id
             elif target_type == 'channel':
                 channel = int(self.get_argument('target', ''))
-                if channel <= 0:
+                if not 0 < channel < 2 ** 64:
                     raise ValueError
 
                 target = 'channel %d' % channel
@@ -261,12 +339,19 @@ class StaffKickHandler(GameActionHandlerBase):
                 raise ValueError
         except ValueError:
             self.flash('Enter the avatar id or channel to kick.', 'danger')
-            self.back_to_dashboard('game')
+            self.back_to_game()
+            return
+
+        try:
+            message = admin_rpc.validate_message(message, max_length=200)
+        except ValueError as error:
+            self.flash(str(error), 'danger')
+            self.back_to_game()
             return
 
         if self.confirmed():
-            if await self.run_action('game.kick', target, message, 'cluster.kickChannel', channel,
+            if await self.run_action('game.kick', target, message, 'kickChannel', channel,
                     game_cluster.KICK_REASON_ADMIN, message):
-                self.flash('Kicked %s from the game.' % target, 'success')
+                self.flash('The game accepted the kick for %s.' % target, 'success')
 
-        self.back_to_dashboard('game')
+        self.back_to_game()

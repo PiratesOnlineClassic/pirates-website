@@ -147,6 +147,48 @@ Found something else? Report it on our Discord with the steps to make it happen 
         CAST(strftime('%s', 'now') AS INTEGER)
     );
     """,
+    """
+    INSERT INTO news_posts (title, slug, category, summary, body, cover_image, pinned, status,
+        created_at, updated_at, published_at)
+    VALUES (
+        'Captain''s Log: Smoother Seas and New Shores Ahead',
+        'captains-log-smoother-seas-new-shores',
+        'patch-notes',
+        'A look at recent launcher, sailing, authentication and server improvements, plus the new shores being prepared for a future client build.',
+        'Ahoy, crew! We''ve been busy below decks, tightening the rigging, mending the fleet and charting new waters. Here''s a full account of the latest work on Pirates Online Classic.
+
+## In the latest releases
+
+- **Smoother seas:** The ocean surface update now runs about 2.5 times faster on the CPU, keeping more of yer machine free for the world around ye.
+- **A better first voyage:** The tutorial now unlocks the Sweep skill before asking ye to spend a point on it.
+- **A tidier client:** Game resources are packed into phase archives for a cleaner, more dependable install.
+- **A sharper launcher:** The launcher checks for updates even after starting from its cache, verifies game files against the official release, and brings the Ship''s Log aboard. Launcher version **2.2.2** includes the Windows self-update fixes.
+- **Safer sign-in:** The account name and authentication token now travel separately. The game server can verify tokens with the website instead of trusting a username alone.
+- **Clearer status:** The website and game server now share status information, with support for live player and server statistics.
+- **World details restored:** Wreck target practice is back, and tavern NPCs behave properly in headless server sessions. Interior lighting is also limited to the active interior.
+- **Sturdier server operations:** Server data is kept outside the code checkout, missing checkouts can be recovered, installs ensure the Python runtime is ready, and critical server errors trigger an automatic restart.
+
+## Shipwright work
+
+We''ve corrected several ship lifecycle problems: boarding waits for the required world updates before hiding the loading screen; empty player ships are put away when their last crew member departs; and an owner''s ships are unloaded cleanly at logout so they can be restored on the next voyage. A further server-side fix keeps the ship''s AI attached while it is put away, allowing its cannons and steering wheel to be rebuilt when the ship is deployed again.
+
+These ship fixes are in the server code and will reach the fleet with the server update.
+
+## New shores on the chart
+
+Bilgewater and four mysterious isles have been added to the world data, with their supporting models, buildings and music now in the resource library. They''re being prepared for a future client build; hold fast for the word that these waters are ready to explore.
+
+Fair winds, steady hands and sharp eyes, mates. We''ll see ye out there!
+
+*The Pirates Online Classic crew*',
+        '',
+        0,
+        'published',
+        CAST(strftime('%s', 'now') AS INTEGER),
+        CAST(strftime('%s', 'now') AS INTEGER),
+        CAST(strftime('%s', 'now') AS INTEGER)
+    );
+    """,
 ])
 
 

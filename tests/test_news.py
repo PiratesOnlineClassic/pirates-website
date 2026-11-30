@@ -141,9 +141,13 @@ class PublicNewsTests(NewsTestCase):
         body = self.body(self.get('/news'))
         self.assertIn('Welcome Aboard, Pirates!', body)
         self.assertIn('Patch Notes: Launch Day', body)
+        self.assertIn('Captain&#x27;s Log: Smoother Seas and New Shores Ahead', body)
         response = self.get('/news/welcome-aboard')
         self.assertEqual(response.code, 200)
         self.assertIn('<h2>What awaits ye</h2>', self.body(response))
+        update = self.get('/news/captains-log-smoother-seas-new-shores')
+        self.assertEqual(update.code, 200)
+        self.assertIn('four mysterious isles', self.body(update))
 
     def test_list_pins_first_and_hides_drafts_and_future_posts(self):
         self.clear_posts()
@@ -340,7 +344,7 @@ class StaffNewsPermissionTests(NewsTestCase):
                      '/staff/news/preview'):
             self.assertEqual(self.post(path, self.form()).code, 403, path)
 
-        self.assertEqual(self.database.query_one('SELECT COUNT(*) AS count FROM news_posts')['count'], 2)
+        self.assertEqual(self.database.query_one('SELECT COUNT(*) AS count FROM news_posts')['count'], 3)
 
     def test_players_are_refused(self):
         self.sign_in_with_access(100)
@@ -453,7 +457,7 @@ class StaffNewsEditorTests(NewsTestCase):
             response = self.post('/staff/news/new', self.form(action='schedule', publish_at=value))
             self.assertEqual(response.code, 400, value)
 
-        self.assertEqual(self.database.query_one('SELECT COUNT(*) AS count FROM news_posts')['count'], 2)
+        self.assertEqual(self.database.query_one('SELECT COUNT(*) AS count FROM news_posts')['count'], 3)
 
     def test_validation(self):
         response = self.post('/staff/news/new', self.form(title='', summary='', body='', category='pirate-gossip',
@@ -490,7 +494,7 @@ class StaffNewsEditorTests(NewsTestCase):
         body = self.body(response)
         self.assertIn('<h2>Preview &lt;script&gt;</h2>', body)
         self.assertIn('nothing is saved yet', body)
-        self.assertEqual(self.database.query_one('SELECT COUNT(*) AS count FROM news_posts')['count'], 2)
+        self.assertEqual(self.database.query_one('SELECT COUNT(*) AS count FROM news_posts')['count'], 3)
 
     def test_live_preview(self):
         response = self.post('/staff/news/preview', {'body': '**hi** <script>alert(1)</script>'})

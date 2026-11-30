@@ -204,12 +204,17 @@ proxy), email verification, mail and file logging. Before launch:
 * have the team review the draft `/rules`, `/terms` and `/privacy` pages,
 * make the first admin by setting their `access_level` to 600 in the `users` table.
 
-The production configuration enables a one-time admin bootstrap for
-`caleb.marshall108@gmail.com` through the systemd updater below. It only
-updates an existing account; it does not create accounts or mark emails verified.
-To override or disable it, set `deployment.bootstrap_admin_email` in the
-server's private `config/local.json` to another email address or `null`.
-The updater grants level 600 once to
+On the first website startup after this update, a one-time database migration
+grants level 600 to `caleb.marshall108@gmail.com` if that account already exists,
+is verified and is not banned. This grant is independent of configuration and
+records an account audit entry. It does not create accounts or mark emails
+verified. The game reads the website's access level on authentication and
+updates existing game accounts, so sign in again to receive the new level.
+Later demotions are respected; the migration does not run again.
+
+For a separate deployment bootstrap, put
+`"deployment": {"bootstrap_admin_email": "owner@example.com"}` in the
+server's private `config/local.json`. The updater grants level 600 once to
 the matching verified, unbanned account, recording the change in the account
 audit and a one-time marker in the database. It retries while the account or
 migrations are not ready; check the updater journal for a pending message.

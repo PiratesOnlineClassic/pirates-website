@@ -129,6 +129,22 @@ class GameAuthenticationTests(LauncherApiTestCase):
         stored = self.database.query_one("SELECT token_hash FROM account_tokens WHERE purpose = 'play'")
         self.assertEqual(stored['token_hash'], security.hash_token(self.credentials['token']))
 
+    def test_owner_migration_reaches_game_authentication_without_deployment_config(self):
+        self.database.execute('UPDATE users SET email = ? WHERE id = ?',
+                              ('caleb.marshall108@gmail.com', self.user_id))
+        _, self.credentials = self.login('captain', 'correct horse battery')
+        self.database.execute("DELETE FROM schema_versions WHERE name = 'owner_admin_grant'")
+        self.database.migrate()
+
+        response, result = self.verify()
+        self.assertEqual(response.code, 200)
+        self.assertEqual(result['userId'], self.user_id)
+        self.assertEqual(result['accessLevel'], 600)
+        response, credentials = self.login('captain', 'correct horse battery')
+        self.assertEqual(response.code, 200)
+        token = security.read_play_token('test-account-secret', credentials['token'])
+        self.assertEqual(token['accesslevel'], 600)
+
     def test_wrong_username_unissued_and_modified_tokens_are_rejected(self):
         for username, token in (
                 ('someoneelse', self.credentials['token']),

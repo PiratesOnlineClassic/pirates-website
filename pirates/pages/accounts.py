@@ -43,6 +43,25 @@ db.register_schema('accounts', [
     """,
 ])
 
+db.register_schema('owner_admin_grant', [
+    """
+    INSERT INTO account_audit (
+        staff_user_id, staff_username, target_user_id, target_username,
+        action, details, ip, created_at
+    )
+    SELECT 0, 'account migration', id, username, 'access',
+        CAST(access_level AS TEXT) || ' -> 600 (one-time owner grant)',
+        '', CAST(strftime('%s', 'now') AS INTEGER)
+    FROM users
+    WHERE email = 'caleb.marshall108@gmail.com' COLLATE NOCASE
+        AND email_verified = 1 AND banned = 0 AND access_level < 600;
+
+    UPDATE users SET access_level = 600
+    WHERE email = 'caleb.marshall108@gmail.com' COLLATE NOCASE
+        AND email_verified = 1 AND banned = 0 AND access_level < 600;
+    """,
+])
+
 TOKEN_VERIFY = 'verify'
 TOKEN_RESET = 'reset'
 TOKEN_PLAY = 'play'

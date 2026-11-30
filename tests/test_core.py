@@ -53,3 +53,36 @@ class CoreSiteTests(WebsiteTestCase):
     def test_migrations_are_recorded(self):
         row = self.database.query_one("SELECT version FROM schema_versions WHERE name = 'core'")
         self.assertEqual(row['version'], 1)
+
+
+class OwnerAdminMigrationTests(WebsiteTestCase):
+    config_overrides = {'deployment': {'bootstrap_admin_email': None}}
+
+    def run_owner_migration(self):
+        self.database.execute("DELETE FROM schema_versions WHERE name = 'owner_admin_grant'")
+        self.database.migrate()
+
+    def test_only_existing_verified_unbanned_owner_is_promoted_once(self):
+        owner = self.create_user('owner', email='CALEB.MARSHALL108@gmail.com')
+        other = self.create_user('other')
+        self.run_owner_migration()
+        self.assertEqual(self.database.query_one('SELECT access_level FROM users WHERE id = ?', (owner,))[0], 600)
+        self.assertEqual(self.database.query_one('SELECT access_level FROM users WHERE id = ?', (other,))[0], 100)
+        audit = self.database.query_one('SELECT target_user_id, action, details FROM account_audit')
+        self.assertEqual(tuple(audit), (owner, 'access', '100 -> 600 (one-time owner grant)'))
+
+        self.database.execute('UPDATE users SET access_level = 100 WHERE id = ?', (owner,))
+        self.database.migrate()
+        self.assertEqual(self.database.query_one('SELECT access_level FROM users WHERE id = ?', (owner,))[0], 100)
+        self.assertEqual(self.database.query_one('SELECT COUNT(*) FROM account_audit')[0], 1)
+
+    def test_missing_unverified_or_banned_owner_is_not_promoted(self):
+        self.run_owner_migration()
+        self.assertEqual(self.database.query_one('SELECT COUNT(*) FROM users')[0], 0)
+        owner = self.create_user('owner', email='caleb.marshall108@gmail.com', email_verified=False)
+        self.run_owner_migration()
+        self.assertEqual(self.database.query_one('SELECT access_level FROM users WHERE id = ?', (owner,))[0], 100)
+        self.database.execute('UPDATE users SET email_verified = 1, banned = 1 WHERE id = ?', (owner,))
+        self.run_owner_migration()
+        self.assertEqual(self.database.query_one('SELECT access_level FROM users WHERE id = ?', (owner,))[0], 100)
+        self.assertEqual(self.database.query_one('SELECT COUNT(*) FROM account_audit')[0], 0)

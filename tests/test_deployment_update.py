@@ -303,12 +303,10 @@ def test_updater_runs_bootstrap_against_website_database(tmp_path):
     (repo / 'pirates' / '__init__.py').write_text('')
     shutil.copyfile(SCRIPT.parent.parent / 'pirates' / 'config.py', repo / 'pirates' / 'config.py')
     database = setup_bootstrap(repo)
-    shutil.copyfile(SCRIPT.parent.parent / 'config' / 'config_production.json',
-                    repo / 'config' / 'config_production.json')
     (repo / 'config' / 'local.json').write_text(json.dumps({
         'database': {'path': 'website.db'},
     }))
-    database.execute('INSERT INTO users VALUES (2, ?, ?, 100, 1, 0)', ('other', 'owner@example.test'))
+    database.execute('INSERT INTO users VALUES (2, ?, ?, 100, 1, 0)', ('other', 'other@example.test'))
     database.commit()
 
     result = run_update({**env, 'RUN_BOOTSTRAP_FOR_REAL': '1'})
@@ -317,7 +315,7 @@ def test_updater_runs_bootstrap_against_website_database(tmp_path):
     assert database.execute('SELECT id, access_level FROM users').fetchall() == [(2, 100)]
 
     database.execute('INSERT INTO users VALUES (1, ?, ?, 100, 1, 0)',
-                     ('captain', 'caleb.marshall108@gmail.com'))
+                     ('captain', 'owner@example.test'))
     database.commit()
     result = run_update({**env, 'RUN_BOOTSTRAP_FOR_REAL': '1'})
     assert result.returncode == 0, result.stderr

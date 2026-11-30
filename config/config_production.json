@@ -5,9 +5,12 @@
         "notice": "",
         "discord_url": "https://discord.gg/7q5xX33zR",
         "downloads": {
-            "windows": {"url": "https://github.com/PiratesOnlineClassic/releases/releases/latest/download/PiratesOnlineClassicLauncher-windows-x86_64.zip"},
-            "mac": {"url": "https://github.com/PiratesOnlineClassic/releases/releases/latest/download/PiratesOnlineClassicLauncher-macos.zip"},
-            "linux": {"url": "https://github.com/PiratesOnlineClassic/releases/releases/latest/download/PiratesOnlineClassicLauncher-linux-x86_64.AppImage"}
+            "windows": {"url": "https://github.com/PiratesOnlineClassic/releases/releases/latest/download/PiratesOnlineClassicLauncher-windows-x86_64-setup.exe"},
+            "mac": {"url": "https://github.com/PiratesOnlineClassic/releases/releases/latest/download/PiratesOnlineClassicLauncher-macos.dmg"},
+            "linux": {
+                "url": "https://github.com/PiratesOnlineClassic/releases/releases/latest/download/PiratesOnlineClassicLauncher-linux-x86_64.AppImage",
+                "deb_url": "https://github.com/PiratesOnlineClassic/releases/releases/latest/download/PiratesOnlineClassicLauncher-linux-x86_64.deb"
+            }
         }
     },
     "tornado": {

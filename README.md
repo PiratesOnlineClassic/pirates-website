@@ -28,7 +28,10 @@ and merged over whichever config you start with; copy `config/local.example.json
 | `game.broadcast_secret` / `game.kick_secret` | Separate, random game RPC credentials for announcements and kicks; see [Administration](#administration). |
 | `mail.*` | Resend or SMTP for account emails. With `mail.enabled` off they're logged instead. |
 | `site.url` | The site's public address, used in emailed links. |
-| `site.downloads.{windows,mac,linux}` | `{"url", "version", "size", "sha256"}` for the download page; defaults link to the latest public launcher release. Missing entries show "Coming soon". |
+| `site.downloads.{windows,mac,linux}` | `{"url", "version", "size", "sha256"}` for the download page; defaults link to the latest public launcher release (Windows setup, macOS DMG, Linux AppImage). Linux also accepts `deb_url` for a Debian / Ubuntu installer. Missing entries show "Coming soon". |
+
+Publish the matching launcher installer assets before deploying download-link changes;
+GitHub's latest-release links return 404 until those assets are available.
 
 Data lives in a SQLite database at `database.path` (`data/website.db`); each section of the site adds its tables
 with migrations on start up.

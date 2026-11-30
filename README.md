@@ -138,8 +138,8 @@ the links if a different distribution host is needed.
 ### Ubuntu service and automatic updates
 
 The files in `linux/` provide a systemd service that starts at boot and restarts
-the website after an exit, plus a timer that checks `origin/master` every 15
-minutes. This restarts the **service**, not the VPS. Follow these steps on the
+the website after an exit, plus a timer that checks `origin/master` every
+minute. This restarts the **service**, not the VPS. Follow these steps on the
 website VPS as root; they assume a new installation at `/opt/pirates-website`.
 If an installation already exists, back it up and adapt the paths and ownership
 instead of replacing it.
@@ -184,18 +184,39 @@ curl -fsS http://127.0.0.1:8888/ -o /dev/null
 
 The first update builds a virtual environment and starts the website. Later
 checks fetch `master`, reject tracked local changes or non-fast-forward history,
-install the target commit's dependencies in a separate environment, then
-fast-forward and restart only when the commit changed. Failures are reported in
+make sure an environment with the target commit's `requirements.txt` exists
+(built once per distinct `requirements.txt`, so most deploys reuse one), then
+fast-forward and restart only when the commit changed. The website applies
+database migrations as it starts, and serves static files from the checkout,
+so nothing else needs to run. Failures are reported in
 `journalctl -u pirates-website-update.service`; the timer retries on its next
 run. `journalctl -u pirates-website.service` shows service failures. A successful
 systemd restart does not prove the application is healthy; monitor the site and
 its logs. Updates are not automatically rolled back if the new version fails.
 
 Only trusted maintainers should push to `master`: their changes deploy
-automatically. Old environments under `/opt/pirates-website-venvs` are retained
-and should be pruned manually after verifying the current environment. Unit and
-updater changes are **not** installed automatically: after reviewing them,
-repeat the two `install` commands above and run `systemctl daemon-reload`.
+automatically, including changes to `linux/`. Every run installs the
+checkout's `update-website.sh` and unit files if they changed (reloading systemd
+and restarting the website for a changed `pirates-website.service`), and keeps
+the timer enabled; the updater runs as root, so treat `master` accordingly. Old
+environments under `/opt/pirates-website-venvs` are retained and should be
+pruned manually after verifying the current environment.
+
+Updaters installed before checks ran every minute don't install themselves, so
+upgrade an existing server once, as root:
+
+```bash
+runuser -u pirates-deploy -- git -C /opt/pirates-website pull --ff-only origin master
+install -o root -g root -m 755 /opt/pirates-website/linux/update-website.sh /usr/local/sbin/pirates-website-update
+install -o root -g root -m 644 /opt/pirates-website/linux/pirates-website.service /opt/pirates-website/linux/pirates-website-update.service /opt/pirates-website/linux/pirates-website-update.timer /etc/systemd/system/
+systemctl daemon-reload
+systemctl enable pirates-website.service pirates-website-update.timer
+systemctl restart pirates-website-update.timer
+systemctl start pirates-website-update.service
+```
+
+Check it with `systemctl list-timers pirates-website-update.timer` (the next
+run should be under a minute away) and `journalctl -u pirates-website-update -n 50`.
 
 ## Layout
 

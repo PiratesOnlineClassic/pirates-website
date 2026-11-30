@@ -6,3 +6,5 @@ After=network-online.target
 [Service]
 Type=oneshot
 ExecStart=/usr/local/sbin/pirates-website-update
+# A stuck run would block every later one, so give up on it eventually.
+TimeoutStartSec=30min

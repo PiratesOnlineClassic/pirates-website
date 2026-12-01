@@ -106,8 +106,8 @@ class LatestLauncherDownloadTests(WebsiteTestCase):
     def test_links_to_latest_launcher_release_for_each_platform(self):
         body = self.body(self.get('/download'))
         base = 'https://github.com/PiratesOnlineClassic/releases/releases/latest/download/'
-        assets = {'windows': 'PiratesOnlineClassicLauncher-windows-x86_64-setup.exe',
-                  'mac': 'PiratesOnlineClassicLauncher-macos.dmg',
+        assets = {'windows': 'PiratesOnlineClassicLauncher-windows-x86_64.zip',
+                  'mac': 'PiratesOnlineClassicLauncher-macos.zip',
                   'linux': 'PiratesOnlineClassicLauncher-linux-x86_64.AppImage'}
         for asset in assets.values():
             self.assertIn('href="' + base + asset + '"', body)
@@ -118,11 +118,14 @@ class LatestLauncherDownloadTests(WebsiteTestCase):
                 downloads = json.load(config_file)['site']['downloads']
             self.assertEqual({key: value['url'] for key, value in downloads.items()},
                              {key: base + asset for key, asset in assets.items()}, name)
-            self.assertEqual(downloads['linux']['deb_url'],
-                             base + 'PiratesOnlineClassicLauncher-linux-x86_64.deb', name)
-        self.assertIn('href="' + base + 'PiratesOnlineClassicLauncher-linux-x86_64.deb"', body)
-        self.assertIn('run the setup wizard', body)
-        self.assertIn('drag the launcher into Applications', body)
+            self.assertNotIn('deb_url', downloads['linux'], name)
+        for unpublished_asset in ('PiratesOnlineClassicLauncher-windows-x86_64-setup.exe',
+                                  'PiratesOnlineClassicLauncher-macos.dmg',
+                                  'PiratesOnlineClassicLauncher-linux-x86_64.deb'):
+            self.assertNotIn('href="' + base + unpublished_asset + '"', body)
+        self.assertIn('extract the entire ZIP', body)
+        self.assertIn('extract the ZIP', body)
+        self.assertNotIn('run the setup wizard', body)
 
 
 class HelpPageTests(WebsiteTestCase):

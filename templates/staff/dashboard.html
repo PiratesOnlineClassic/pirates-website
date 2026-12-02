@@ -18,6 +18,7 @@
         <a class="btn btn-small" href="/staff/news">News</a>
         <a class="btn btn-small" href="/staff/names/history">Name history</a>
         <a class="btn btn-small" href="/staff/names/blacklist">Name blacklist</a>
+        <a class="btn btn-small" href="#holidays">Holidays &amp; events</a>
         <a class="btn btn-small" href="/status">Status page</a>
         {% if has_access(ACCESS_ADMIN) %}<a class="btn btn-small" href="/staff/admin">Admin analytics &amp; controls</a>{% end %}
     </nav>
@@ -148,6 +149,67 @@
             </section>
         </div>
     </div>
+
+    <section class="panel staff-audit" id="holidays" aria-labelledby="staff-holidays-title">
+        <h2 class="panel-title" id="staff-holidays-title">Holidays &amp; events</h2>
+        {% if handler.get_argument('holiday_feedback', '') == '1' %}
+        {% for category, message in flashes %}
+        <div class="alert alert-{{ category }}">{{ message }}</div>
+        {% end %}
+        {% end %}
+        {% if status and status['online'] and status.get('holiday_districts') %}
+        <p class="muted">District reports checked {{ format_age(status['updated_at'], now) }}; changes may take time to appear.</p>
+        {% else %}
+        <p class="alert alert-warning">Holiday status is unavailable. Requests may not reach a running district.</p>
+        {% end %}
+        <p class="muted">Schedules use the game server's local time. Some legacy events may only announce an event or have incomplete gameplay.</p>
+        <p class="muted">Manual starts apply to current districts for the chosen duration and do not extend an already-running holiday. Stopping an active scheduled holiday suppresses it until that scheduled window ends. Manual changes are not restored when a district restarts or joins later.</p>
+        {% if has_access(ACCESS_ADMIN) and handler.config.get_value('game.admin_rpc_mode', default='legacy') == 'signed' %}
+        {% set holiday_secret = handler.config.get_value('game.holiday_secret', default='') %}
+        {% if not admin_rpc.valid_secret(holiday_secret) %}
+        <p class="alert alert-warning">Signed holiday controls need a matching game.holiday_secret of at least 32 bytes.</p>
+        {% elif holiday_secret in (handler.config.get_value('game.broadcast_secret', default=''), handler.config.get_value('game.kick_secret', default='')) %}
+        <p class="alert alert-warning">The holiday signing secret must differ from the broadcast and kick secrets.</p>
+        {% end %}
+        {% end %}
+        <div class="staff-holidays">
+            {% for holiday in holidays %}
+            <details class="staff-holiday">
+                <summary>
+                    <strong>{{ holiday['name'] }}</strong>
+                    <span class="badge {{ 'badge-success' if holiday['state'] == 'Active' else 'badge-warning' if holiday['state'].startswith('Partly') else 'badge-muted' }}">{{ holiday['state'] }}</span>
+                </summary>
+                <p>{{ holiday['details'] }}</p>
+                <p class="muted">Holiday ID {{ holiday['id'] }}. Schedule: {{ holiday['schedule'] }}</p>
+                {% if holiday['active'] %}<p class="muted">Active: {{ ', '.join(holiday['active']) }}</p>{% end %}
+                {% if holiday['inactive'] %}<p class="muted">Inactive: {{ ', '.join(holiday['inactive']) }}</p>{% end %}
+                {% if holiday['unknown'] %}<p class="muted">Unknown: {{ ', '.join(holiday['unknown']) }}</p>{% end %}
+                {% if has_access(ACCESS_ADMIN) %}
+                <div class="staff-holiday-controls">
+                    <form class="form" method="post" action="/staff/game/holiday">
+                        {% module xsrf_form_html() %}
+                        <input type="hidden" name="action" value="start">
+                        <input type="hidden" name="holiday_id" value="{{ holiday['id'] }}">
+                        <div class="form-group">
+                            <label for="holiday-hours-{{ holiday['id'] }}">Duration in hours</label>
+                            <input id="holiday-hours-{{ holiday['id'] }}" type="number" name="hours" min="1" max="{{ MAX_HOLIDAY_HOURS }}" value="24" required>
+                        </div>
+                        <label class="checkbox"><input type="checkbox" name="confirm" value="yes" required> Confirm enable for current districts</label>
+                        <button class="btn btn-gold btn-small" type="submit">Enable {{ holiday['name'] }}</button>
+                    </form>
+                    <form class="form" method="post" action="/staff/game/holiday">
+                        {% module xsrf_form_html() %}
+                        <input type="hidden" name="action" value="stop">
+                        <input type="hidden" name="holiday_id" value="{{ holiday['id'] }}">
+                        <label class="checkbox"><input type="checkbox" name="confirm" value="yes" required> Confirm disable for current districts</label>
+                        <button class="btn btn-secondary btn-small" type="submit">Disable {{ holiday['name'] }}</button>
+                    </form>
+                </div>
+                {% end %}
+            </details>
+            {% end %}
+        </div>
+    </section>
 
     <section class="panel staff-audit" id="audit" aria-labelledby="staff-audit-title">
         <h2 class="panel-title" id="staff-audit-title">Audit log</h2>

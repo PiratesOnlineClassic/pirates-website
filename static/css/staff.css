@@ -85,3 +85,10 @@ a.staff-stat:hover { color: var(--ink); filter: brightness(1.04); }
 .staff-search { margin-bottom: 16px; }
 .staff-audit { margin-top: 24px; }
 .staff-note { margin-top: 16px; font-size: .9rem; }
+
+.staff-holiday { border-top: 1px solid var(--parchment-dark); padding: 12px 0; }
+.staff-holiday summary { cursor: pointer; }
+.staff-holiday summary .badge { margin-left: 8px; }
+.staff-holiday p { margin: 10px 0; }
+.staff-holiday-controls { display: flex; flex-wrap: wrap; gap: 20px; margin-top: 16px; align-items: end; }
+.staff-holiday-controls form { flex: 1 1 220px; }

@@ -152,6 +152,24 @@ def parse_districts(districts):
     return results
 
 
+def parse_holiday_districts(districts):
+    """Keep each district's reported holiday IDs; missing or invalid reports are unknown."""
+    results = []
+    for channel, info in sorted(districts.items()):
+        if not isinstance(info, dict):
+            results.append({'name': 'District %s' % channel, 'holidays': None})
+            continue
+        name = str(info.get('districtName') or 'District %s' % info.get('shardId', channel))
+        holidays = info.get('holidays')
+        if (not isinstance(holidays, list)
+                or any(not isinstance(holiday, int) or isinstance(holiday, bool) or holiday <= 0
+                       for holiday in holidays)):
+            holidays = None
+        results.append({'name': name, 'holidays': holidays})
+    results.sort(key=lambda district: district['name'].lower())
+    return results
+
+
 MAX_AREAS = 40
 MAX_EVENTS = 20
 
@@ -242,13 +260,14 @@ def format_duration(seconds):
 class GameCluster(object):
 
     def __init__(self, rpc_url, timeout=DEFAULT_TIMEOUT, interval=DEFAULT_INTERVAL, broadcast_secret='',
-            kick_secret='', admin_rpc_mode='legacy'):
+            kick_secret='', admin_rpc_mode='legacy', holiday_secret=''):
         self.rpc_url = rpc_url or ''
         self.timeout = float(timeout)
         self.interval = float(interval)
         self.broadcast_secret = broadcast_secret
         self.kick_secret = kick_secret
         self.admin_rpc_mode = admin_rpc_mode
+        self.holiday_secret = holiday_secret
         self.status = None
         self._executor = concurrent.futures.ThreadPoolExecutor(max_workers=4, thread_name_prefix='game-rpc')
         self._poller = None
@@ -261,7 +280,8 @@ class GameCluster(object):
             interval=config.get_value('game.status_interval', default=DEFAULT_INTERVAL),
             broadcast_secret=config.get_value('game.broadcast_secret', default=''),
             kick_secret=config.get_value('game.kick_secret', default=''),
-            admin_rpc_mode=config.get_value('game.admin_rpc_mode', default='legacy'))
+            admin_rpc_mode=config.get_value('game.admin_rpc_mode', default='legacy'),
+            holiday_secret=config.get_value('game.holiday_secret', default=''))
 
     @property
     def enabled(self):
@@ -316,26 +336,37 @@ class GameCluster(object):
 
     def admin_call_blocking(self, action, *arguments):
         """Use the selected administrative RPC mode without falling back from signing."""
-        if action not in ('broadcastSystemMessage', 'kickChannel'):
+        if action not in ('broadcastSystemMessage', 'kickChannel', 'startHoliday', 'stopHoliday'):
             raise GameClusterError('Unknown administrative game action.')
         if self.admin_rpc_mode == 'legacy':
-            if self.broadcast_secret or self.kick_secret:
+            if self.broadcast_secret or self.kick_secret or self.holiday_secret:
                 raise GameClusterError('Signing credentials are set; set game.admin_rpc_mode to signed '
                     'instead of using unsigned RPC.')
             if action == 'broadcastSystemMessage':
                 if len(arguments) != 1 or not isinstance(arguments[0], str):
                     raise GameClusterError('Invalid system message.')
                 return self.call_blocking('cluster.systemMessage', admin_rpc.format_system_message(arguments[0]))
-            return self.call_blocking('cluster.kickChannel', *arguments)
+            if action == 'kickChannel':
+                return self.call_blocking('cluster.kickChannel', *arguments)
+            if action == 'startHoliday':
+                return self.call_blocking('newsManager.startHoliday', *arguments, False)
+            return self.call_blocking('newsManager.stopHoliday', *arguments)
         if self.admin_rpc_mode != 'signed':
             raise GameClusterError('game.admin_rpc_mode must be legacy or signed.')
 
-        secret_name = 'broadcast_secret' if action == 'broadcastSystemMessage' else 'kick_secret'
+        if action == 'broadcastSystemMessage':
+            secret_name = 'broadcast_secret'
+        elif action == 'kickChannel':
+            secret_name = 'kick_secret'
+        else:
+            secret_name = 'holiday_secret'
         secret = getattr(self, secret_name)
         if not admin_rpc.valid_secret(secret):
             raise GameClusterError('game.%s is missing or too short.' % secret_name)
         if action == 'kickChannel' and secret == self.broadcast_secret:
             raise GameClusterError('game.kick_secret must differ from game.broadcast_secret.')
+        if secret_name == 'holiday_secret' and secret in (self.broadcast_secret, self.kick_secret):
+            raise GameClusterError('game.holiday_secret must differ from the broadcast and kick secrets.')
         challenge = self.call_blocking('admin.getChallenge')
         nonce, issued_at = challenge.get('challenge'), challenge.get('issued_at')
         if (not isinstance(nonce, str) or re.fullmatch(r'[0-9a-f]{64}', nonce) is None
@@ -362,7 +393,8 @@ class GameCluster(object):
         return await self._pending
 
     async def _poll(self):
-        status = {'online': False, 'population': 0, 'districts': [], 'stats': None, 'updated_at': int(time.time())}
+        status = {'online': False, 'population': 0, 'districts': [], 'stats': None,
+                  'holiday_districts': None, 'updated_at': int(time.time())}
         try:
             ping = await self.call('cluster.ping', 'pong')
             if ping.get('response') != 'pong':
@@ -371,6 +403,7 @@ class GameCluster(object):
             if not isinstance(shards.get('districts'), dict):
                 raise GameClusterError('The game server returned invalid district status.')
             status['districts'] = parse_districts(shards.get('districts'))
+            status['holiday_districts'] = parse_holiday_districts(shards['districts'])
             status['online'] = bool(status['districts'])
         except GameClusterError as e:
             if self.status is None or self.status['online']:
@@ -424,6 +457,7 @@ def get_cached_status(application):
     The game's status as of the last poll:
         {'online': bool, 'population': int,
          'districts': [{'name': str, 'population': int, 'status': 'open'|'busy'|'full'}, ...],
+         'holiday_districts': [{'name': str, 'holidays': [int, ...] or None}, ...] or None,
          'stats': parse_stats' statistics, or None when the game sent none,
          'updated_at': int (unix time)}
     or None before the first poll has finished (or when no game.rpc_url is set).

@@ -124,7 +124,7 @@ rpc-whitelist-ip <the website's address>
 
 The existing staff dashboard is at `/staff`. Only accounts with access level
 **600** can open `/staff/admin`, use its additional aggregate website/game
-analytics, or submit the existing system-message and kick controls. Moderators
+analytics, or submit system-message, kick and holiday controls. Moderators
 retain their existing staff tools. Every request checks the current database
 access level and ban state; browser mutations require Tornado's CSRF token and
 an explicit confirmation. An administrator may promote a lower-level account
@@ -141,8 +141,22 @@ registration days use UTC; the game's today/peak/creation counters are
 game-reported snapshots and reset on UberDOG restart. Missing, stale or offline
 game statistics are shown as unavailable, not zero.
 
+The `/staff#holidays` section describes each game holiday, its configured
+schedule and the latest reported state in each district. Missing district
+reports are unknown, not inactive. Administrators can request a start for
+1–8,760 hours (24 by default) or a stop; these actions require confirmation and
+are recorded in the staff audit. The request is sent to currently connected
+districts, but their acceptance is not acknowledged. Check the refreshed
+district reports before retrying. Starting an already-active holiday does not
+extend it; stopping an active scheduled holiday suppresses it until that
+scheduled window ends. Manual changes are not persisted across district
+restarts and do not automatically reach districts joining later. The game may
+start a holiday again in a later scheduled window. Some legacy events may only
+announce an event or have incomplete gameplay.
+
 Game controls default to `game.admin_rpc_mode: "legacy"` when no signing
-secrets are configured. They use the existing IP-whitelisted `cluster` methods,
+secrets are configured. They use the existing IP-whitelisted `cluster` and
+`newsManager` methods,
 so either the website or game can be upgraded first. **The whitelist is not
 authentication:** any whitelisted host can issue these actions. Keep
 `game.rpc_url` private behind a firewall and VPN or TLS tunnel; RPC itself
@@ -164,13 +178,26 @@ To opt into signing without breaking a staggered rollout:
    `config/local.json`; restart the website and verify the signed controls.
    Signed mode never falls back to legacy if a secret is absent, invalid,
    rejected or the game is old/unavailable. In legacy mode, **any configured
-   secret disables both controls** until the mode is corrected or the secrets
+   secret disables all game controls** until the mode is corrected or the secrets
    are removed, rather than silently sending unsigned requests.
 4. Configure and verify the signed update sender before optionally disabling
    legacy game RPC. Follow the exact updater settings and ordering in the
    game's `docs/deployment.md`. Merely setting secrets does not disable legacy
    RPC on the game: whitelisted hosts can still use it until signed-only mode
    is explicitly enabled.
+
+For signed holiday controls, deploy the compatible website and game first, then
+generate a **third**, distinct random secret (at least 32 UTF-8 bytes). Save it
+in a protected game-host file configured as `rpc-holiday-secret-file`, set
+`game.holiday_secret` to the same value in the website's private
+`config/local.json`, and restart UberDOG and the website. `rpc-holiday-secret`
+in a private PRC is also supported, with the file taking precedence. A missing,
+short, reused or mismatched holiday secret disables signed holiday actions
+without affecting the signed broadcast or kick credentials. On the updated
+game, signed-only mode also rejects the old unsigned `newsManager.startHoliday`
+and `newsManager.stopHoliday` methods; migrate other holiday-control clients
+before enabling it. An already signed-only game needs the new secret before
+holiday controls will work.
 
 Signed controls use HMAC-SHA256 with a fresh, 30-second, one-use game challenge
 binding the method and arguments. Outstanding challenges are invalidated on
@@ -182,7 +209,7 @@ formatting characters. Both modes show a single `[System]` prefix to connected
 clients, including when the operator already supplied it. The website records
 the operator, message and pending/submitted/unconfirmed outcome in `staff_audit`
 before and after the request. An accepted response means UberDOG submitted the
-global datagram, not that every client received it. A timeout may happen after submission; inspect
+global datagram, not that every client or district received it. A timeout may happen after submission; inspect
 the game log and audit before retrying. The reusable, authenticated local
 announcement command is documented in the game's `docs/deployment.md`; it
 needs only the broadcast credential.

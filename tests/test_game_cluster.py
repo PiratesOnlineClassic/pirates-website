@@ -62,6 +62,8 @@ class FakeGameServer(object):
         self.server.register_function(self.system_message, 'cluster.systemMessage')
         self.server.register_function(self.kick_channel, 'cluster.kickChannel')
         self.server.register_function(self.get_shards, 'districtTracker.getShards')
+        self.server.register_function(self.start_holiday, 'newsManager.startHoliday')
+        self.server.register_function(self.stop_holiday, 'newsManager.stopHoliday')
         self.server.register_function(lambda: result(code=503, message='Invalid setting name'), 'settingsMgr.setSetting')
         self.thread = threading.Thread(target=self.server.serve_forever, kwargs={'poll_interval': 0.05}, daemon=True)
         self.thread.start()
@@ -85,6 +87,14 @@ class FakeGameServer(object):
     def get_shards(self):
         self.calls.append(('districtTracker.getShards',))
         return result(districts=self.shards)
+
+    def start_holiday(self, holiday_id, duration, announce=False):
+        self.calls.append(('newsManager.startHoliday', holiday_id, duration, announce))
+        return result()
+
+    def stop_holiday(self, holiday_id):
+        self.calls.append(('newsManager.stopHoliday', holiday_id))
+        return result()
 
     def close(self):
         self.server.shutdown()
@@ -120,6 +130,20 @@ class DistrictParsingTests(unittest.TestCase):
             {'name': 'Zebra', 'population': 3, 'status': 'busy'},
         ])
         self.assertEqual(game_cluster.parse_districts(None), [])
+
+    def test_holiday_districts_preserve_unknown_and_partial_reports(self):
+        districts = game_cluster.parse_holiday_districts({
+            '1': {'districtName': 'Abassa', 'holidays': [1, 13]},
+            '2': {'districtName': 'Cortola', 'holidays': []},
+            '3': {'districtName': 'Lost', 'holidays': [True]},
+            '4': {'districtName': 'Old server'},
+        })
+        self.assertEqual(districts, [
+            {'name': 'Abassa', 'holidays': [1, 13]},
+            {'name': 'Cortola', 'holidays': []},
+            {'name': 'Lost', 'holidays': None},
+            {'name': 'Old server', 'holidays': None},
+        ])
 
     def test_parse_stats(self):
         stats = game_cluster.parse_stats(GAME_STATS)
@@ -186,10 +210,14 @@ class GameClusterTests(AsyncTestCase):
         yield self.cluster.admin_call('broadcastSystemMessage', 'Hello')
         yield self.cluster.admin_call('broadcastSystemMessage', '[System] Already labelled')
         yield self.cluster.admin_call('kickChannel', game_cluster.avatar_channel(123), 151, 'Bye')
+        yield self.cluster.admin_call('startHoliday', 20, 86400)
+        yield self.cluster.admin_call('stopHoliday', 20)
         self.assertEqual(self.game.calls, [
             ('cluster.systemMessage', '[System] Hello'),
             ('cluster.systemMessage', '[System] Already labelled'),
             ('cluster.kickChannel', game_cluster.avatar_channel(123), 151, 'Bye'),
+            ('newsManager.startHoliday', 20, 86400, False),
+            ('newsManager.stopHoliday', 20),
         ])
 
     @gen_test
@@ -222,6 +250,10 @@ class GameClusterTests(AsyncTestCase):
         self.assertLessEqual(abs(status['updated_at'] - time.time()), 2)
         # a game without gameStats.getStats still reports its districts:
         self.assertIsNone(status['stats'])
+        self.assertEqual(status['holiday_districts'], [
+            {'name': 'Abassa', 'holidays': []},
+            {'name': 'Cortola', 'holidays': []},
+        ])
 
     @gen_test
     def test_refresh_includes_the_game_statistics(self):
@@ -342,6 +374,24 @@ class AdminClientValidationTests(unittest.TestCase):
         with patch.object(cluster, 'call_blocking') as call:
             with self.assertRaises(game_cluster.GameClusterError):
                 cluster.admin_call_blocking('kickChannel', 10, 151, 'Bye')
+            call.assert_not_called()
+
+    def test_holiday_signing_never_reuses_other_credentials_or_downgrades(self):
+        broadcast = secrets.token_hex(32)
+        kick = secrets.token_hex(32)
+        cluster = game_cluster.GameCluster('http://127.0.0.1:6484/PRPC2',
+            broadcast_secret=broadcast, kick_secret=kick, admin_rpc_mode='signed')
+        self.addCleanup(cluster.stop)
+        with patch.object(cluster, 'call_blocking') as call:
+            for secret in ('', 'short', broadcast, kick):
+                cluster.holiday_secret = secret
+                with self.subTest(secret=secret), self.assertRaises(game_cluster.GameClusterError):
+                    cluster.admin_call_blocking('startHoliday', 1, 3600)
+            cluster.admin_rpc_mode = 'legacy'
+            cluster.broadcast_secret = cluster.kick_secret = ''
+            cluster.holiday_secret = secrets.token_hex(32)
+            with self.assertRaises(game_cluster.GameClusterError):
+                cluster.admin_call_blocking('stopHoliday', 1)
             call.assert_not_called()
 
     def test_conflicting_invalid_and_partial_settings_never_use_unsigned_rpc(self):

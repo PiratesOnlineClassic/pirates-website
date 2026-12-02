@@ -8,6 +8,7 @@ import unittest
 import xmlrpc.client
 
 from pirates import db, page
+from pirates.pages import staff
 from tests.test_status import ONLINE_WITH_STATS, StatusTestCase
 from tests.helpers import WebsiteTestCase
 
@@ -42,6 +43,8 @@ class AdminDashboardTests(StatusTestCase):
         self.database.execute('UPDATE users SET access_level = ? WHERE id = ?', (page.ACCESS_GAME_MASTER, operator))
         self.assertEqual(self.get('/staff/admin').code, 403)
         self.assertEqual(self.post('/staff/game/message', {'message': 'Hello', 'confirm': 'yes'}).code, 403)
+        self.assertEqual(self.post('/staff/game/holiday',
+            {'action': 'start', 'holiday_id': '13', 'hours': '24', 'confirm': 'yes'}).code, 403)
         self.assertEqual(cluster.calls, [])
 
     def test_dashboard_uses_existing_aggregates_and_live_game_statistics(self):
@@ -198,6 +201,85 @@ class AdminDashboardTests(StatusTestCase):
         self.assertEqual(seen, ['Notice (pending)'])
         self.assertEqual(self.database.query_one('SELECT details FROM staff_audit')['details'], 'Notice (submitted)')
 
+    def test_staff_can_read_holiday_details_but_only_admins_can_change_them(self):
+        self.sign_in_as(self.create_fixture_user(access_level=page.ACCESS_MODERATOR))
+        cluster = self.set_status(dict(ONLINE_WITH_STATS, holiday_districts=[
+            {'name': 'Abassa', 'holidays': [13]},
+            {'name': 'Cortola <b>', 'holidays': []},
+            {'name': 'Old district', 'holidays': None},
+        ]))
+        body = self.body(self.get('/staff'))
+        self.assertIn('Holidays &amp; events', body)
+        self.assertIn('Halloween', body)
+        self.assertIn('Jolly Curse', body)
+        self.assertIn('Abassa', body)
+        self.assertIn('Old district', body)
+        self.assertIn('Unknown', body)
+        self.assertNotIn('action="/staff/game/holiday"', body)
+        response = self.post('/staff/game/holiday',
+            {'action': 'start', 'holiday_id': '13', 'hours': '24', 'confirm': 'yes'})
+        self.assertEqual(response.code, 403)
+        self.assertEqual(cluster.calls, [])
+
+    def test_holiday_state_distinguishes_active_partial_and_missing_reports(self):
+        def state(reports, holiday_id):
+            status = {'online': True, 'holiday_districts': reports}
+            return next(holiday for holiday in staff.holiday_views(status) if holiday['id'] == holiday_id)
+
+        one = {'name': 'Abassa', 'holidays': [13]}
+        two = {'name': 'Cortola', 'holidays': []}
+        unknown = {'name': 'Old district', 'holidays': None}
+        self.assertEqual(state([one], 13)['state'], 'Active')
+        self.assertEqual(state([two], 13)['state'], 'Inactive')
+        self.assertEqual(state([one, two], 13)['state'], 'Partly active')
+        partial = state([one, two, unknown], 13)
+        self.assertEqual(partial['state'], 'Partly active / unknown')
+        self.assertEqual(partial['active'], ['Abassa'])
+        self.assertEqual(partial['inactive'], ['Cortola'])
+        self.assertEqual(partial['unknown'], ['Old district'])
+        self.assertEqual(state([two, unknown], 13)['state'], 'Unknown')
+        self.assertEqual(state([], 13)['state'], 'Unknown')
+        self.assertEqual(staff.holiday_views({'online': False, 'holiday_districts': [two]})[0]['state'], 'Unknown')
+
+    def test_holiday_controls_validate_and_audit_submitted_actions(self):
+        self.sign_in_admin()
+        cluster = self.set_status(None)
+        body = self.body(self.get('/staff'))
+        self.assertIn('Holiday status is unavailable', body)
+        self.assertIn('action="/staff/game/holiday"', body)
+        response = self.request('/staff/game/holiday', method='POST',
+            body='action=start&holiday_id=13&hours=24&confirm=yes')
+        self.assertEqual(response.code, 403)
+        for action, holiday_id, hours, confirm in (
+                ('start', '8', '24', 'yes'), ('start', '13', '0', 'yes'),
+                ('start', '13', '-1', 'yes'), ('start', '13', '8761', 'yes'),
+                ('start', '13', '1.5', 'yes'), ('start', '13', '24', ''),
+                ('stop', '9999', '', 'yes'), ('other', '13', '', 'yes')):
+            with self.subTest(action=action, holiday_id=holiday_id, hours=hours):
+                self.post('/staff/game/holiday', {'action': action, 'holiday_id': holiday_id,
+                    'hours': hours, 'confirm': confirm})
+        self.assertEqual(cluster.calls, [])
+        self.assertEqual(self.database.query('SELECT * FROM staff_audit'), [])
+
+        response = self.post('/staff/game/holiday',
+            {'action': 'start', 'holiday_id': '20', 'hours': '24', 'confirm': 'yes'})
+        self.assertEqual(response.headers['Location'], '/staff?holiday_feedback=1#holidays')
+        self.post('/staff/game/holiday', {'action': 'stop', 'holiday_id': '20', 'confirm': 'yes'})
+        self.assertEqual(cluster.calls, [('admin.startHoliday', 20, 86400), ('admin.stopHoliday', 20)])
+        rows = self.database.query('SELECT action, target, details FROM staff_audit ORDER BY id')
+        self.assertEqual([row['action'] for row in rows], ['game.holiday.start', 'game.holiday.stop'])
+        self.assertTrue(all('(submitted)' in row['details'] for row in rows))
+        body = self.body(self.get('/staff?holiday_feedback=1'))
+        self.assertIn('not acknowledged', body.split('id="holidays"', 1)[1])
+
+    def test_failed_holiday_requests_are_unconfirmed_and_audited(self):
+        self.sign_in_admin()
+        cluster = self.set_status(None)
+        cluster.fail = True
+        self.post('/staff/game/holiday', {'action': 'stop', 'holiday_id': '13', 'confirm': 'yes'})
+        self.assertIn('unconfirmed:', self.database.query_one('SELECT details FROM staff_audit')['details'])
+        self.assertIn('Could not confirm', self.body(self.get('/staff')))
+
 
 GAME_REPO = os.environ.get('POC_ADMIN_GAME_REPO')
 GAME_PYTHON = os.environ.get('POC_ADMIN_GAME_PYTHON')
@@ -210,7 +292,9 @@ class RealGameFixture(WebsiteTestCase):
     def setUp(self):
         self.secret = secrets.token_hex(32)
         self.kick_secret = secrets.token_hex(32)
+        self.holiday_secret = secrets.token_hex(32)
         env = dict(os.environ, POC_ADMIN_TEST_SECRET=self.secret, POC_ADMIN_TEST_KICK_SECRET=self.kick_secret,
+            POC_ADMIN_TEST_HOLIDAY_SECRET=self.holiday_secret,
             POC_ADMIN_TEST_REQUIRE_SIGNED='1' if self.require_signatures else '0', PYTHONDONTWRITEBYTECODE='1')
         self.process = subprocess.Popen([GAME_PYTHON, '-m', 'tests.test_admin_rpc', '--serve'],
             cwd=GAME_REPO, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)
@@ -230,7 +314,7 @@ class RealGameFixture(WebsiteTestCase):
             self.fail('The real game RPC fixture did not start.')
         self.url = 'http://127.0.0.1:%d/PRPC2' % port
         self.config_overrides = {'game': {'rpc_url': self.url, 'rpc_timeout': 2, 'admin_rpc_mode': 'signed',
-            'broadcast_secret': self.secret, 'kick_secret': self.kick_secret}}
+            'broadcast_secret': self.secret, 'kick_secret': self.kick_secret, 'holiday_secret': self.holiday_secret}}
         super().setUp()
         self.sign_in_as(self.create_user('crew_' + secrets.token_hex(5), access_level=page.ACCESS_ADMIN))
 
@@ -253,6 +337,10 @@ class RealGameFixture(WebsiteTestCase):
     def packets(self):
         with xmlrpc.client.ServerProxy(self.url) as game:
             return json.loads(game.test.snapshot())['packets']
+
+    def game_snapshot(self):
+        with xmlrpc.client.ServerProxy(self.url) as game:
+            return json.loads(game.test.snapshot())
 
 
 class RealGameForwardingTests(RealGameFixture):
@@ -284,10 +372,36 @@ class RealGameForwardingTests(RealGameFixture):
                 cluster.admin_rpc_mode = mode
                 cluster.broadcast_secret = self.secret if mode == 'signed' else ''
                 cluster.kick_secret = self.kick_secret if mode == 'signed' else ''
+                cluster.holiday_secret = self.holiday_secret if mode == 'signed' else ''
                 self.post('/staff/game/message', {'message': message, 'confirm': 'yes', 'return_to': 'admin'})
             signed, legacy = self.packets()[-2:]
             self.assertEqual(signed['message'], legacy['message'])
             self.assertEqual(signed['message'].count('[System]'), 1)
+
+    def test_holiday_controls_reach_real_game_in_signed_and_legacy_modes(self):
+        self.get('/staff')
+        self.assertEqual(sorted(staff.HOLIDAYS), self.game_snapshot()['holiday_ids'])
+        cluster = self._app.game_cluster
+        for mode in ('signed', 'legacy'):
+            cluster.admin_rpc_mode = mode
+            cluster.broadcast_secret = self.secret if mode == 'signed' else ''
+            cluster.kick_secret = self.kick_secret if mode == 'signed' else ''
+            cluster.holiday_secret = self.holiday_secret if mode == 'signed' else ''
+            self.post('/staff/game/holiday',
+                {'action': 'start', 'holiday_id': '20', 'hours': '24', 'confirm': 'yes'})
+            self.post('/staff/game/holiday', {'action': 'stop', 'holiday_id': '20', 'confirm': 'yes'})
+        self.assertEqual(self.game_snapshot()['holidays'], [
+            ['startHoliday', [20, 86400, True]], ['stopHoliday', [20]],
+            ['startHoliday', [20, 86400, True]], ['stopHoliday', [20]],
+        ])
+
+    def test_wrong_holiday_secret_does_not_fall_back_to_legacy(self):
+        self.get('/staff')
+        self._app.game_cluster.holiday_secret = secrets.token_hex(32)
+        self.post('/staff/game/holiday', {'action': 'start', 'holiday_id': '13', 'hours': '24', 'confirm': 'yes'})
+        self.assertEqual(self.game_snapshot()['holidays'], [])
+        self.assertIn('unconfirmed:', self.database.query_one('SELECT details FROM staff_audit')['details'])
+        self.assertIn('Could not confirm', self.body(self.get('/staff')))
 
     def test_wrong_secret_and_server_outage_are_visible_and_audited(self):
         self.get('/staff/admin')
@@ -317,9 +431,18 @@ class SignedOnlyGameForwardingTests(RealGameFixture):
         game = self._app.config['game']
         game.update(admin_rpc_mode='legacy', broadcast_secret='', kick_secret='')
         cluster = self._app.game_cluster
-        cluster.admin_rpc_mode, cluster.broadcast_secret, cluster.kick_secret = 'legacy', '', ''
+        cluster.admin_rpc_mode, cluster.broadcast_secret, cluster.kick_secret, cluster.holiday_secret = 'legacy', '', '', ''
         self.post('/staff/game/message', {'message': 'Legacy notice', 'confirm': 'yes', 'return_to': 'admin'})
         self.assertEqual(len(self.packets()), 1)
         row = self.database.query_one('SELECT details FROM staff_audit ORDER BY id DESC')
         self.assertIn('Signed administration is required', row['details'])
         self.assertIn('Could not confirm', self.body(self.get('/staff/admin')))
+
+    def test_strict_game_rejects_unsigned_holiday_action(self):
+        self.get('/staff')
+        cluster = self._app.game_cluster
+        cluster.admin_rpc_mode, cluster.broadcast_secret, cluster.kick_secret, cluster.holiday_secret = 'legacy', '', '', ''
+        self.post('/staff/game/holiday', {'action': 'start', 'holiday_id': '1', 'hours': '24', 'confirm': 'yes'})
+        self.assertEqual(self.game_snapshot()['holidays'], [])
+        self.assertIn('Signed administration is required',
+            self.database.query_one('SELECT details FROM staff_audit ORDER BY id DESC')['details'])

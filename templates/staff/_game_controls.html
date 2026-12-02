@@ -1,7 +1,8 @@
 {% set admin_mode = handler.config.get_value('game.admin_rpc_mode', default='legacy') %}
 {% set broadcast_secret = handler.config.get_value('game.broadcast_secret', default='') %}
 {% set kick_secret = handler.config.get_value('game.kick_secret', default='') %}
-{% if admin_mode == 'legacy' and not broadcast_secret and not kick_secret %}
+{% set holiday_secret = handler.config.get_value('game.holiday_secret', default='') %}
+{% if admin_mode == 'legacy' and not broadcast_secret and not kick_secret and not holiday_secret %}
 <p class="alert alert-warning">Game controls use legacy unsigned RPC: any whitelisted host can issue these actions. Restrict the RPC network and configure signed mode after both services are upgraded.</p>
 {% elif admin_mode == 'legacy' %}
 <p class="alert alert-warning">Signing credentials are configured but game.admin_rpc_mode is legacy. Game controls are disabled to prevent an unsigned downgrade.</p>

@@ -121,6 +121,7 @@ def status_json(application, database):
     if status is None:
         # The game hasn't been polled yet:
         status = {'online': None, 'population': 0, 'districts': [], 'updated_at': None}
+    status.pop('holiday_districts', None)
     status.setdefault('stats', None)
 
     now = db.now()

@@ -32,6 +32,46 @@ AUDIT_PAGE_SIZE = 25
 SYSTEM_MESSAGE_MAX_LENGTH = admin_rpc.MESSAGE_MAX_LENGTH
 NOTICE_TITLE_MAX_LENGTH = 120
 NOTICE_BODY_MAX_LENGTH = 2000
+MAX_HOLIDAY_HOURS = 365 * 24
+
+# IDs match pirates.ai.HolidayGlobals in the game. Descriptions distinguish
+# implemented effects from legacy event announcements.
+HOLIDAYS = {
+    1: ('Double Reputation - all', 'Doubles combat reputation for all pirates.', 'Historical 2008 dates; manual only.'),
+    2: ('Blackjack Friday', 'Announces the Blackjack Friday event; its legacy gameplay may vary.',
+        'Fridays, 15:00 to 21:00.'),
+    3: ('Free Hat Week', 'Makes Free Hat Week items and holiday objects available.',
+        'Historical 2008 dates; manual only.'),
+    4: ('Valentine Flirt', 'Adds the flirt emote to the SpeedChat menu.', 'Yearly, February 14 to 18.'),
+    5: ("St. Patrick's Day", 'Enables holiday tattoos and green hair.', 'Yearly, March 14 to 18.'),
+    6: ('Double Reputation - paid', 'Doubles combat reputation for paid accounts.',
+        'Historical 2008 dates; manual only.'),
+    7: ("Mother's Day", "Makes Mother's Day tattoos available.", 'Yearly, May 10 to 12.'),
+    9: ("Father's Day", "Announces the legacy Father's Day quest; quest availability may vary.",
+        'Yearly, June 13 to 16.'),
+    10: ('Fourth of July', 'Enables the Fourth of July fireworks show.',
+         'Yearly, July 3 at 18:00 to July 7.'),
+    11: ('Half-Off Customization', 'Halves customization prices for paid accounts.',
+         'Historical 2008 dates; manual only.'),
+    12: ('All Access Weekend', 'Enables all-access treatment in supported shops.',
+         'Historical 2008 dates; manual only.'),
+    13: ('Halloween', 'Changes the world to the Halloween time-of-day cycle.',
+         'Yearly, October 31 at 03:00 to November 3.'),
+    14: ('Double Gold - all', 'Doubles gold credited to pirates for all accounts.',
+         'Historical 2008 dates; manual only.'),
+    15: ('Double Gold - paid', 'Doubles gold credited to paid accounts; it can stack with Double Gold - all.',
+         'Historical 2008 dates; manual only.'),
+    16: ("Jolly Roger's Curse", 'Enables the Jolly Curse moon cycle and its warnings.',
+         'Historical 2008 dates; manual only.'),
+    17: ("Founders' Feast", "Enables Founders' Feast holiday objects, including festivities in Tortuga.",
+         'Historical 2008 dates; manual only.'),
+    18: ('Thanksgiving Free Item', 'Makes the Thanksgiving holiday clothing available.',
+         'Historical 2008 dates; manual only.'),
+    19: ('Cursed Night', 'Enables the Jolly Curse time-of-day cycle.',
+         'Historical 2008 dates; manual only.'),
+    20: ('Jolly Curse (Automatic)', 'Enables the Jolly Curse moon cycle and its warnings; not a Christmas event.',
+         'Historical December 2008 dates; manual only.'),
+}
 
 # The tables the news section might keep its posts in, newest first by the
 # first of these columns it has:
@@ -119,6 +159,30 @@ def admin_statistics(database, now):
         'registrations': registrations}
 
 
+def holiday_views(status):
+    reports = status.get('holiday_districts') if status and status.get('online') else None
+    result = []
+    for holiday_id, (name, details, schedule) in HOLIDAYS.items():
+        active = [district['name'] for district in reports or []
+                  if district['holidays'] is not None and holiday_id in district['holidays']]
+        inactive = [district['name'] for district in reports or []
+                    if district['holidays'] is not None and holiday_id not in district['holidays']]
+        unknown = [district['name'] for district in reports or [] if district['holidays'] is None]
+        if not reports or (unknown and not active):
+            state = 'Unknown'
+        elif unknown:
+            state = 'Partly active / unknown'
+        elif not active:
+            state = 'Inactive'
+        elif inactive:
+            state = 'Partly active'
+        else:
+            state = 'Active'
+        result.append({'id': holiday_id, 'name': name, 'details': details, 'schedule': schedule,
+                       'state': state, 'active': active, 'inactive': inactive, 'unknown': unknown})
+    return result
+
+
 class StaffHandlerBase(page.WebsiteHandlerBase):
     NavSection = 'staff'
 
@@ -152,10 +216,14 @@ class StaffDashboardHandler(StaffHandlerBase):
                 'AND expires_at > ?', (now - 86400, now))['count'],
         }
 
+        status = game_cluster.get_cached_status(self.application)
+        self.set_header('Cache-Control', 'private, no-store')
         self.render_page('staff/dashboard.html',
             counts=counts,
             news=latest_news(self.db),
-            status=game_cluster.get_cached_status(self.application),
+            status=status,
+            holidays=holiday_views(status),
+            MAX_HOLIDAY_HOURS=MAX_HOLIDAY_HOURS,
             game_enabled=bool(self.game_cluster and self.game_cluster.enabled),
             notices=status_pages.get_notices(self.db, now),
             audit_rows=audit_rows[:AUDIT_PAGE_SIZE],
@@ -357,3 +425,41 @@ class StaffKickHandler(GameActionHandlerBase):
                 self.flash('The game accepted the kick for %s.' % target, 'success')
 
         self.back_to_game()
+
+
+@page.website_page('/staff/game/holiday')
+class StaffHolidayHandler(GameActionHandlerBase):
+    """Starts or stops a game holiday across the current districts."""
+
+    def back_to_holidays(self):
+        self.redirect('/staff?holiday_feedback=1#holidays')
+
+    @page.require_access(page.ACCESS_ADMIN)
+    async def post(self):
+        action = self.get_body_argument('action', '')
+        holiday_text = self.get_body_argument('holiday_id', '')
+        if (action not in ('start', 'stop') or not holiday_text.isascii() or not holiday_text.isdigit()
+                or len(holiday_text) > 5 or int(holiday_text) not in HOLIDAYS):
+            self.flash('Select a valid holiday and action.', 'danger')
+            self.back_to_holidays()
+            return
+
+        holiday_id = int(holiday_text)
+        name = HOLIDAYS[holiday_id][0]
+        if action == 'start':
+            hours_text = self.get_body_argument('hours', '')
+            if (not hours_text.isascii() or not hours_text.isdigit() or len(hours_text) > 5
+                    or not 1 <= int(hours_text) <= MAX_HOLIDAY_HOURS):
+                self.flash('Choose a duration between 1 and %d hours.' % MAX_HOLIDAY_HOURS, 'danger')
+                self.back_to_holidays()
+                return
+            hours = int(hours_text)
+            details, method, params = '%d hour(s)' % hours, 'startHoliday', (holiday_id, hours * 3600)
+        else:
+            details, method, params = 'Stop requested', 'stopHoliday', (holiday_id,)
+
+        if self.confirmed() and await self.run_action(
+                'game.holiday.' + action, '%s (%d)' % (name, holiday_id), details, method, *params):
+            self.flash('The game accepted the holiday request for %s; district changes are not acknowledged. '
+                       'Check the reported status before retrying.' % name, 'success')
+        self.back_to_holidays()

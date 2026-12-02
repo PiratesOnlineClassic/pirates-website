@@ -187,6 +187,10 @@ class StatusApiTests(StatusTestCase):
         self.set_status(ONLINE)
         self.assertIsNone(json.loads(self.get('/api/status').body)['stats'])
 
+    def test_internal_holiday_district_reports_are_not_in_public_json(self):
+        self.set_status(dict(ONLINE, holiday_districts=[{'name': 'Abassa', 'holidays': [13]}]))
+        self.assertNotIn('holiday_districts', json.loads(self.get('/api/status').body))
+
     def test_cors_preflight(self):
         response = self.request('/api/status', method='OPTIONS')
         self.assertEqual(response.code, 204)

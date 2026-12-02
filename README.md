@@ -81,6 +81,10 @@ python3 -m pytest -q
 GitHub Actions runs them on every push. Pushing a version tag such as `v1.0.0`
 also publishes a GitHub Release once the tests pass.
 
+To include the client-to-website crash-report integration test, set
+`POC_CRASH_CLIENT_REPO` to the game checkout and run
+`python3 -m unittest tests.test_client_crashes`.
+
 ## Connecting the game
 
 The site is the game's account server. In the game's `config/server.prc`:
@@ -119,6 +123,15 @@ rpc-whitelist-ip <the website's address>
   failed call, leaves `stats` as `null` and the district status unchanged.
 * `/api/launcher/info` includes up to five published news posts. A news database
   or import failure is logged and returns `news: null` instead of an empty list.
+* Python errors that terminate the client are submitted to `/api/client/crashes` without
+  account credentials, including a bounded traceback and platform, Python and
+  client versions. The endpoint accepts JSON without a login because play
+  tokens expire during long sessions; submissions are untrusted and limited
+  to 60 per IP per hour. Deploy this website endpoint before clients that use
+  it. Administrators can review reports at `/staff/crashes`; reports are
+  removed after 90 days (the cleanup runs at startup and daily), or sooner
+  when the 5,000-report limit is exceeded. Tracebacks may contain sensitive
+  error details even though the client redacts known credentials.
 
 ## Administration
 

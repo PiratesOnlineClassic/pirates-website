@@ -4,6 +4,7 @@
 
 {% block info_heading %}Privacy Policy{% end %}
 {% block info_lede %}We collect as little as we can, we never sell it, and you can delete your account whenever you like. Here are the details.{% end %}
+{% block info_updated %}Draft updated 1 December 2026{% end %}
 
 {% block info_toc %}
 <li><a href="#summary">The short version</a></li>
@@ -44,6 +45,10 @@
     <li>Your pirates and their progress: names, appearance, inventory, quests, ships, friends, crews and guilds.</li>
     <li>Chat and names, which the game filters and moderators may review when there's a report.</li>
     <li>Game server logs, which record sign-ins, the IP address you connect from, staff commands, and activity that looks like cheating or abuse.</li>
+    <li>When an uncaught Python error terminates the client, it automatically sends a crash traceback, operating system type,
+        Python version and client version to the website. Tracebacks can include file paths or information in the error
+        message. The client attempts to remove known launcher credentials before sending; no account or log file is intentionally attached.
+        Set <code>POC_CRASH_REPORT_URL</code> to an empty value to disable sending.</li>
 </ul>
 <h3>Website logs</h3>
 <p>Like almost every website, our servers keep short-term logs of requests, including the IP address, the page requested, the time and your browser's user-agent. We use these to fix problems and to defend against attacks.</p>
@@ -90,6 +95,8 @@
     <li><strong>Account information</strong>: for as long as your account exists.</li>
     <li><strong>Sessions</strong>: until they expire (a day, or 30 days if you chose to stay signed in) or you sign out, after which they are removed.</li>
     <li><strong>Website and game server logs</strong>: for a limited time, normally no more than 90 days, unless we need them longer to investigate a specific security problem or rule break.</li>
+    <li><strong>Client crash reports</strong>: eligible for deletion after 90 days, or sooner if more than 5,000 reports arrive.
+        Cleanup runs at startup and daily. Only administrators can review them.</li>
     <li><strong>Moderation records</strong>: notes about serious rule breaks and bans may be kept after an account is deleted, so that the ban can be enforced.</li>
     <li><strong>Backups</strong>: copies in our backups are overwritten on a regular cycle.</li>
 </ul>

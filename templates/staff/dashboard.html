@@ -20,7 +20,10 @@
         <a class="btn btn-small" href="/staff/names/blacklist">Name blacklist</a>
         <a class="btn btn-small" href="#holidays">Holidays &amp; events</a>
         <a class="btn btn-small" href="/status">Status page</a>
-        {% if has_access(ACCESS_ADMIN) %}<a class="btn btn-small" href="/staff/admin">Admin analytics &amp; controls</a>{% end %}
+        {% if has_access(ACCESS_ADMIN) %}
+        <a class="btn btn-small" href="/staff/admin">Admin analytics &amp; controls</a>
+        <a class="btn btn-small" href="/staff/crashes">Client crash reports</a>
+        {% end %}
     </nav>
 
     <section class="staff-stats" aria-label="At a glance">

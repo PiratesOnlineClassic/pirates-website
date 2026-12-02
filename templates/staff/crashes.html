@@ -1,0 +1,47 @@
+{% extends "../base.html" %}
+{% block page_title %}Client crashes - Staff - {{ site_name }}{% end %}
+{% block page_css %}<link rel="stylesheet" href="{{ static_url("css/staff.css") }}">{% end %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1>Client crash reports</h1>
+        <p>{{ total }} {{ report_status }} report{{ '' if total == 1 else 's' }}, newest first.</p>
+    </div>
+    <nav class="staff-nav" aria-label="Crash reports">
+        <a class="btn btn-small" href="/staff/admin">Administrator dashboard</a>
+        <a class="btn btn-small" href="/staff/crashes">Pending</a>
+        <a class="btn btn-small" href="/staff/crashes?status=reviewed">Reviewed</a>
+    </nav>
+    <p class="muted">Reports are unverified and may contain sensitive details. They expire after 90 days;
+        only the newest 5,000 are kept.</p>
+    {% if reports %}
+    {% for report in reports %}
+    <section class="panel staff-crash" aria-labelledby="crash-{{ report['id'] }}">
+        <h2 class="panel-title" id="crash-{{ report['id'] }}">Report #{{ report['id'] }}</h2>
+        <p class="muted">{{ format_timestamp(report['created_at']) }} &middot;
+            {{ report['platform'] }} &middot; Python {{ report['python_version'] }} &middot;
+            client {{ report['client_version'] }}
+            {% if report['reviewed_at'] %}&middot; reviewed {{ format_timestamp(report['reviewed_at']) }}{% end %}
+        </p>
+        <details>
+            <summary>View traceback</summary>
+            <pre class="staff-crash-trace">{{ report['traceback'] }}</pre>
+        </details>
+        {% if report_status == 'pending' %}
+        <form method="post" action="/staff/crashes/{{ report['id'] }}/review">
+            {% module xsrf_form_html() %}
+            <button class="btn btn-gold btn-small" type="submit">Mark reviewed</button>
+        </form>
+        {% end %}
+    </section>
+    {% end %}
+    <nav class="pagination" aria-label="Crash report pages">
+        {% if page_number > 1 %}<a class="btn btn-secondary btn-small" href="/staff/crashes?status={{ report_status }}&amp;page={{ page_number - 1 }}">Newer</a>{% end %}
+        {% if has_more %}<a class="btn btn-secondary btn-small" href="/staff/crashes?status={{ report_status }}&amp;page={{ page_number + 1 }}">Older</a>{% end %}
+    </nav>
+    {% else %}
+    <section class="panel"><p class="muted">There are no {{ report_status }} crash reports.</p></section>
+    {% end %}
+</div>
+{% end %}

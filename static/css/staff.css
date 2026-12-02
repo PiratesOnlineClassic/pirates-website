@@ -86,6 +86,11 @@ a.staff-stat:hover { color: var(--ink); filter: brightness(1.04); }
 .staff-audit { margin-top: 24px; }
 .staff-note { margin-top: 16px; font-size: .9rem; }
 
+.staff-crash { margin-bottom: 16px; }
+.staff-crash details { margin-bottom: 12px; }
+.staff-crash summary { cursor: pointer; }
+.staff-crash-trace { white-space: pre-wrap; overflow-wrap: anywhere; }
+
 .staff-holiday { border-top: 1px solid var(--parchment-dark); padding: 12px 0; }
 .staff-holiday summary { cursor: pointer; }
 .staff-holiday summary .badge { margin-left: 8px; }

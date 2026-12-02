@@ -122,5 +122,6 @@ class IosInfoHandler(IosConfigMixin, LauncherHandlerBase):
             'version': self.ios_release['version'] if available else '',
             'minimumVersion': ios.get('minimum_version', ''),
             'installUrl': self.install_url() if available else '',
+            'ipaUrl': self.ios_release['ipaUrl'] if available else '',
             'pageUrl': self.site_url('/ios'),
         })

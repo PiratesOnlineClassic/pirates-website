@@ -33,11 +33,15 @@ class ConfiguredIosTests(WebsiteTestCase):
     def test_app_update_feed_and_install_page_share_the_install_link(self):
         info = json.loads(self.body(self.get('/api/ios/info')))
         self.assertEqual((info['version'], info['minimumVersion']), ('1.0.3', '1.0.1'))
+        self.assertEqual(info['ipaUrl'], IPA)
         scheme, query = info['installUrl'].split('?', 1)
         self.assertEqual(scheme, 'itms-services://')
         self.assertEqual(urllib.parse.parse_qs(query)['url'], ['https://pirates.example.test/ios/manifest.plist'])
         body = self.body(self.get('/ios'))
         self.assertIn(info['installUrl'].replace('&', '&amp;'), body)
+        self.assertIn(IPA, body)
+        self.assertIn('Download IPA for sideloading', body)
+        self.assertIn('AltStore or Sideloadly', body)
         self.assertIn('not made, endorsed or supported by Disney', body)
         self.assertIn('href="/ios"', self.body(self.get('/download')))
 

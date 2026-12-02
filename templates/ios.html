@@ -7,13 +7,15 @@
     <header class="page-header page-header-center">
         <span class="eyebrow">Test build</span>
         <h1>{{ site_name }} for iPhone</h1>
-        <p>Open this page in Safari on your iPhone and tap Install. The app checks for a newer build every time it starts and offers to install it.</p>
+        <p>Choose the install method that fits your iPhone. The app checks for updates when it starts and links you back here.</p>
     </header>
 
     <section class="panel panel-dark text-center">
         {% if available %}
         <p class="muted">Version {{ release['version'] }}</p>
-        <a class="btn btn-gold btn-lg" href="{{ install_url }}" rel="nofollow">Install on iPhone</a>
+        <a class="btn btn-gold btn-lg" href="{{ install_url }}" rel="nofollow">Install on a registered iPhone</a>
+        <p class="muted">This one-tap install works only on devices registered for the Ad Hoc build.</p>
+        <p><a class="btn btn-secondary btn-lg" href="{{ release['ipaUrl'] }}" rel="nofollow">Download IPA for sideloading</a></p>
         {% else %}
         <p class="muted">The iPhone build is still in the shipyard.</p>
         <span class="btn btn-lg disabled" aria-disabled="true">Coming soon</span>
@@ -24,7 +26,8 @@
         <div class="panel">
             <h2 class="panel-title">Before you install</h2>
             <ul>
-                <li>This is a private test build: it only installs on iPhones the team has registered. If the install fails, ask the crew on Discord to add your device.</li>
+                <li>For an iPhone that is not registered, download the IPA and install it with a sideloading tool such as AltStore or Sideloadly, signing it with your own Apple ID. The Ad Hoc install button above will not work on an unregistered device.</li>
+                <li>Sideloaded apps must be refreshed or re-signed according to your Apple ID and sideloading tool. To update, download the new IPA and install it again with that tool; updates are not automatic for sideloaded copies.</li>
                 <li>Sign in with your {{ site_name }} account, the same one you use with the launcher.</li>
                 <li>{{ site_name }} is a non-commercial fan recreation. It is not made, endorsed or supported by Disney or any of its partners.</li>
             </ul>

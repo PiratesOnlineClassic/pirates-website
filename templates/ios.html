@@ -22,6 +22,33 @@
         {% end %}
     </section>
 
+    {% if registration %}
+    <section class="section">
+        <div class="panel" id="register">
+            <h2 class="panel-title">Register your iPhone</h2>
+            {% if enroll_message %}
+            <div class="alert alert-{{ enroll_message[0] }}" role="alert">{{ enroll_message[1] }}</div>
+            {% end %}
+            {% if not current_user %}
+            <p>Apple only lets this build install on iPhones registered with our developer account. <a href="/account/login?next=%2Fios">Sign in</a> to register yours.</p>
+            {% elif device_state == 'ready' %}
+            <p>Your {{ device['product'] }} is registered and the current build is signed for it. Use the install button above.</p>
+            {% elif device_state in ('pending', 'signing') %}
+            <p>Your {{ device['product'] }} is registered. The build is being re-signed to include it, which usually takes about 15 minutes. Check back here, then use the install button above.</p>
+            {% else %}
+            {% if device_state == 'failed' %}
+            <div class="alert alert-warning" role="alert">Registering your iPhone didn't work. You can try again.</div>
+            {% end %}
+            <p>Open this page in Safari on your iPhone and tap the button. Allow the download, then open <strong>Settings</strong>, tap <strong>Profile Downloaded</strong> and <strong>Install</strong>. iOS calls the profile unverified; it only shares the iPhone's device ID with us and doesn't stay installed.</p>
+            <p>One iPhone per account. {{ slots_left }} of this year's device slots are left.</p>
+            {% if slots_left %}
+            <a class="btn btn-gold" href="/ios/enroll.mobileconfig" rel="nofollow">Register this iPhone</a>
+            {% end %}
+            {% end %}
+        </div>
+    </section>
+    {% end %}
+
     <section class="section">
         <div class="panel">
             <h2 class="panel-title">Before you install</h2>

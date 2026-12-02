@@ -29,6 +29,7 @@ and merged over whichever config you start with; copy `config/local.example.json
 | `mail.*` | Resend or SMTP for account emails. With `mail.enabled` off they're logged instead. |
 | `site.url` | The site's public address, used in emailed links. |
 | `site.downloads.{windows,mac,linux}` | `{"url", "version", "size", "sha256"}` for the download page; defaults link to the latest public launcher release (Windows ZIP, macOS ZIP, Linux AppImage). Linux also accepts `deb_url` for a Debian / Ubuntu installer once published. Missing entries show "Coming soon". |
+| `ios.registration` | Lets signed-in players register one iPhone each for the Ad Hoc build: `issuer_id`, `key_id` and `private_key` (the `.p8` contents) of an App Store Connect API key with the Developer role or higher, `github_token` (fine-grained, Actions read and write on `github_repository`), `github_repository`, optional `resign_workflow` (`resign-ios.yml`), `resign_ref` (`ios`) and `max_devices` (100, Apple's yearly iPhone limit). |
 
 Publish the matching launcher assets before deploying download-link changes;
 GitHub's latest-release links return 404 until those assets are available.

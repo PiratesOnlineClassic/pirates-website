@@ -7,5 +7,15 @@
         "admin_rpc_mode": "legacy",
         "broadcast_secret": "",
         "kick_secret": ""
+    },
+    "ios": {
+        "registration": {
+            "issuer_id": "",
+            "key_id": "",
+            "private_key": "",
+            "github_token": "",
+            "github_repository": "PiratesOnlineClassic/pirates-online-classic",
+            "max_devices": 100
+        }
     }
 }

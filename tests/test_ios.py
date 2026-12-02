@@ -41,7 +41,8 @@ class ConfiguredIosTests(WebsiteTestCase):
         self.assertIn(info['installUrl'].replace('&', '&amp;'), body)
         self.assertIn(IPA, body)
         self.assertIn('Download IPA for sideloading', body)
-        self.assertIn('AltStore or Sideloadly', body)
+        self.assertIn('AltStore', body)
+        self.assertIn('Sideloadly', body)
         self.assertIn('not made, endorsed or supported by Disney', body)
         self.assertIn('href="/ios"', self.body(self.get('/download')))
 

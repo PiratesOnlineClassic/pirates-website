@@ -15,8 +15,10 @@ class LauncherApiTestCase(WebsiteTestCase):
             'manifest_urls': {'windows': 'https://download.example.test/windows/manifest.json'}},
     }
 
-    def login(self, username, password, version='2.1.0', as_json=True):
+    def login(self, username, password, version='2.1.0', as_json=True, platform=None):
         fields = {'username': username, 'password': password, 'version': version}
+        if platform is not None:
+            fields['platform'] = platform
         if as_json:
             response = self.post_json('/api/launcher/login', json.dumps(fields))
         else:
@@ -78,6 +80,23 @@ class LauncherLoginTests(LauncherApiTestCase):
             response, body = self.login('jacksparrow', 'correct horse battery', version=version)
             self.assertEqual(response.code, 426)
             self.assertEqual(body['errorCode'], launcher.ERROR_OUTDATED)
+
+    def test_ios_app_is_not_held_to_the_launcher_version(self):
+        self.create_user('jacksparrow')
+        response, body = self.login('jacksparrow', 'correct horse battery', version='1.0.0', platform='ios')
+        self.assertEqual(response.code, 200)
+        self.assertTrue(body['success'])
+
+
+class LauncherIosMinimumVersionTests(LauncherApiTestCase):
+    config_overrides = dict(LauncherApiTestCase.config_overrides, ios={'minimum_version': '1.1.0'})
+
+    def test_outdated_ios_apps_are_turned_away(self):
+        self.create_user('jacksparrow')
+        response, body = self.login('jacksparrow', 'correct horse battery', version='1.0.0', platform='ios')
+        self.assertEqual(response.code, 426)
+        self.assertEqual(body['errorCode'], launcher.ERROR_OUTDATED)
+        self.assertIn('app', body['reason'])
 
 
 class LauncherVerificationTests(LauncherApiTestCase):

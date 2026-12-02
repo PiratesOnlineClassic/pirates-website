@@ -48,6 +48,10 @@
         "log_path": "logs/",
         "file_logging": true
     },
+    "ios": {
+        "release_info_url": "https://github.com/PiratesOnlineClassic/pirates-online-classic/releases/download/ios-latest/ios.json",
+        "minimum_version": ""
+    },
     "launcher": {
         "version": "2.1.0",
         "minimum_version": "2.1.0",

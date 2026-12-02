@@ -5,7 +5,8 @@ The API the game launcher (PiratesOnlineClassic/poc-launcher) talks to.
                                launcher, the oldest one still allowed, where the game files are,
                                the latest news and the game's status.
     POST /api/launcher/login   signs a player in with their username (or email) and password and
-                               hands back the username and separate play token.
+                               hands back the username and separate play token. The iOS app sends
+                               platform "ios" and is held to ios.minimum_version instead.
     POST /api/csm/auth/verify  verifies the issued username/token pair for signed UberDOG requests.
 
 Both answer JSON. Sign ins follow the website's own rules: the same rate limits, bans and email
@@ -162,7 +163,12 @@ class LauncherLoginHandler(LauncherHandlerBase):
         password = self.argument('password')
         account_key = 'login:' + identifier.lower()
 
-        if is_outdated(self.argument('version'), self.launcher_config.get('minimum_version', '')):
+        if self.argument('platform').strip().lower() == 'ios':
+            if is_outdated(self.argument('version'), (self.config.get_value('ios', default={}) or {}).get('minimum_version', '')):
+                self.refuse(ERROR_OUTDATED, 'This app is out of date. Please install the newest one from '
+                    'the website.', 426)
+                return
+        elif is_outdated(self.argument('version'), self.launcher_config.get('minimum_version', '')):
             self.refuse(ERROR_OUTDATED, 'Your launcher is out of date. Please download the newest one from '
                 'the website.', 426)
             return

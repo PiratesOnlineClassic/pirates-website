@@ -59,6 +59,9 @@
         </article>
         {% end %}
     </section>
+    {% if (handler.config.get_value('ios', default={}) or {}).get('release_info_url') or (handler.config.get_value('ios', default={}) or {}).get('ipa_url') %}
+    <p class="download-note text-center">On an iPhone? <a href="/ios">Install the iPhone test build</a>.</p>
+    {% end %}
     <p class="download-note text-center">Downloads are only ever offered on this page. If someone sends you a "{{ site_name }}" installer from anywhere else, don't run it.</p>
 
     <section class="section download-steps" aria-labelledby="steps-title">
